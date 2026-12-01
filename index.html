@@ -401,7 +401,7 @@
     <h1>Every agent gets a <span class="lit-word">pane</span>.</h1>
     <p class="sub">omp, Codex and Claude Code side by side in one Windows window. <b>Watch them work, hand off between them, push when they're done</b>, without living in a terminal.</p>
     <div class="cta">
-      <a class="primary dl" href="https://github.com/ademiru/ObliOne-releases/releases/latest">
+      <a class="primary dl" href="https://github.com/ademiru/ObliOne-releases/releases/latest/download/ObliOne-setup.exe" download>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
         Download for Windows <small class="dl-meta"></small>
       </a>
@@ -522,7 +522,7 @@
     <h2>Get ObliOne</h2>
     <div class="palette" role="listbox" aria-label="Download">
       <div class="q"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="7" cy="7" r="4.5" /> <path d="M10.5 10.5l3 3" /> </svg><span class="typed" id="typed"></span><kbd>Esc</kbd></div>
-      <a class="opt sel dl" id="opt-dl" href="https://github.com/ademiru/ObliOne-releases/releases/latest">
+      <a class="opt sel dl" id="opt-dl" href="https://github.com/ademiru/ObliOne-releases/releases/latest/download/ObliOne-setup.exe" download>
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></span>
         <span class="t"><b id="opt-dl-title">Download ObliOne for Windows</b><small id="opt-dl-meta">Signed installer · updates itself</small></span>
         <span class="ret">⏎</span>
@@ -606,11 +606,10 @@ setTheme(localStorage.getItem("oblione.site.theme") || "oled");
 fetch("https://api.github.com/repos/ademiru/ObliOne-releases/releases/latest")
   .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
   .then((release) => {
-    const exe = release.assets.find((a) => a.name.endsWith("-setup.exe"));
+    const exe = release.assets.find((a) => a.name === "ObliOne-setup.exe");
     if (!exe) return;
     const version = release.tag_name.replace(/^v/, "");
     const mb = `${(exe.size / 1048576).toFixed(1)} MB`;
-    for (const a of document.querySelectorAll("a.dl")) a.href = exe.browser_download_url;
     for (const s of document.querySelectorAll(".dl-meta")) s.textContent = `v${version} · ${mb}`;
     $("opt-dl-title").textContent = `Download ObliOne ${version} for Windows`;
     $("opt-dl-meta").textContent = `${exe.name} · ${mb}`;
