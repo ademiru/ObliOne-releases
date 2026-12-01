@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="en" data-theme="oled">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ObliOne — every agent gets a pane</title>
+<meta name="description" content="ObliOne is a Windows-native workspace for AI coding agents: omp, Codex and Claude Code side by side in lit split panes, with ObliChat, a built-in browser and git that needs no git.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="ObliOne — every agent gets a pane">
+<meta property="og:description" content="omp, Codex and Claude Code side by side, in one window. Plus ObliChat: one chat for every model.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* The app's own two themes: the same variables as its styles.css. */
+  [data-theme="oled"] {
+    --bg: #000; --pane: #0a0a0c; --raise: #0e0e10; --raise-2: #151518;
+    --line: #1a1a1e; --line-strong: #26262b;
+    --fg: #d4d4d8; --fg-strong: #f4f4f5; --muted: #8a8a93; --faint: #55555c;
+    --pink: #f84fcc; --violet: #9362f4; --cyan: #00dbe4;
+    --working: #e8a33d; --done: #5fd38a; --blocked: #f84fcc; --error: #ff6b6b;
+    --menu: #0c0c0e; --primary: #f4f4f5; --primary-hover: #fff; --on-primary: #000; --pill: 9px;
+  }
+  [data-theme="pastel"] {
+    --bg: #18181b; --pane: #1f1f23; --raise: #27272c; --raise-2: #303036;
+    --line: #2b2b31; --line-strong: #3b3b43;
+    --fg: #e7e5e4; --fg-strong: #fafaf9; --muted: #aaa49f; --faint: #79736e;
+    --pink: #ffa07a; --violet: #c8b6ff; --cyan: #a5b4fc;
+    --working: #fbbf77; --done: #a3e4b8; --blocked: #ffa8c5; --error: #ff9494;
+    --menu: #232327; --primary: #ffb48f; --primary-hover: #ffc6aa; --on-primary: #1c1917; --pill: 999px;
+  }
+  :root {
+    --ui: "Geist", "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+    --edge: linear-gradient(90deg, var(--pink), var(--violet), var(--cyan), var(--violet), var(--pink));
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); transition: background 0.4s; scroll-behavior: smooth; overflow-x: clip; }
+  body { margin: 0; color: var(--fg); font: 400 16px/1.6 var(--ui); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .wrap { position: relative; z-index: 1; width: min(1200px, 100% - 40px); margin: 0 auto; }
+  .i { width: 16px; height: 16px; flex: none; display: block; }
+  canvas.pix { image-rendering: pixelated; pointer-events: none; }
+
+  /* The whole page sits in one pixel night sky: stars, shooting stars, cursor sparks. */
+  #field { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; }
+  /* Film grain over the whole page, very faint, so flat black never looks dead. */
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Small labels: mono small caps, wide tracking, quiet. */
+  .pixel { font: 500 11px/1 var(--mono); letter-spacing: 0.18em; text-transform: uppercase; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 12px; height: 30px; margin: 0 0 26px; padding: 0 14px 0 11px;
+    border: 1px solid var(--line-strong); border-radius: var(--pill);
+    background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(6px);
+    color: var(--muted);
+  }
+  /* A 2×2 cluster of light pixels that takes turns glowing: the site's pixel motif, small. */
+  .eyebrow i {
+    position: relative; width: 3px; height: 3px; margin: 0 5px 3px 0; background: var(--cyan);
+    box-shadow: 4px 0 0 var(--violet), 0 4px 0 var(--pink), 4px 4px 0 var(--cyan);
+    animation: cluster 2.4s steps(1) infinite;
+  }
+  @keyframes cluster {
+    25% { box-shadow: 4px 0 0 color-mix(in srgb, var(--violet) 30%, transparent), 0 4px 0 var(--pink), 4px 4px 0 var(--cyan); }
+    50% { box-shadow: 4px 0 0 var(--violet), 0 4px 0 color-mix(in srgb, var(--pink) 30%, transparent), 4px 4px 0 var(--cyan); }
+    75% { box-shadow: 4px 0 0 var(--violet), 0 4px 0 var(--pink), 4px 4px 0 color-mix(in srgb, var(--cyan) 30%, transparent); }
+  }
+  .head2 .eyebrow { margin: 0 0 26px; max-width: none; font-size: 11px; }
+
+  /* ---------- top ---------- */
+  .top { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .wordmark { height: 26px; width: auto; color: var(--fg-strong); display: block; overflow: visible; }
+  .wordmark .obli { opacity: 0; transform: translateY(6px); animation: rise 0.5s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: calc(var(--i) * 70ms); }
+  .wordmark .one { stroke-dasharray: 1; stroke-dashoffset: 1; animation: write 1.3s 0.35s cubic-bezier(.45,0,.2,1) forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @keyframes write { to { stroke-dashoffset: 0; } }
+  .top nav { display: flex; gap: 6px; align-items: center; }
+  .top nav .links { display: flex; gap: 2px; margin-right: 8px; }
+  .seg { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line-strong); border-radius: var(--pill); font: 500 12.5px var(--ui); background: color-mix(in srgb, var(--bg) 70%, transparent); }
+  .seg button { padding: 5px 12px; border-radius: var(--pill); color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--fg-strong); color: var(--on-primary); }
+  .ghost { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: var(--pill); color: var(--muted); font-size: 14px; }
+  .ghost:hover { color: var(--fg-strong); background: var(--raise-2); }
+  .ghost svg { width: 16px; height: 16px; fill: currentColor; }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; text-align: center; padding: 64px 0 0; }
+  .hero > * { position: relative; z-index: 1; }
+  .hero > canvas.sky { position: absolute; z-index: 0; left: 50%; top: -72px; width: 100vw; height: 1100px; transform: translateX(-50%); }
+  h1 { margin: 0 auto; max-width: 900px; font: 600 clamp(42px, 7vw, 92px)/0.98 var(--ui); letter-spacing: -0.045em; color: var(--fg-strong); }
+  .lit-word { position: relative; display: inline-block; padding: 0 0.16em 0.04em; margin-left: 0.04em; }
+  .lit-word::before {
+    content: ""; position: absolute; inset: 0.08em -0.02em -0.04em; border-radius: 0.16em; padding: 2px;
+    background: var(--edge) 0 0 / 200% 100%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: drift 6s linear infinite;
+  }
+  @keyframes drift { to { background-position: -200% 0; } }
+  .sub { max-width: 620px; margin: 26px auto 0; color: var(--muted); font-size: 18.5px; }
+  .sub b { color: var(--fg); font-weight: 500; }
+  .cta { display: flex; gap: 12px; justify-content: center; margin-top: 34px; flex-wrap: wrap; }
+  .primary { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px; border-radius: var(--pill); background: var(--primary); color: var(--on-primary); font-weight: 600; font-size: 15.5px; transition: transform 0.15s, background 0.15s; }
+  .primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+  .primary svg { width: 17px; height: 17px; }
+  .primary small { font: 500 12.5px var(--mono); opacity: 0.6; }
+  .kbdhint { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px; color: var(--muted); font-size: 14.5px; border: 1px solid var(--line-strong); border-radius: var(--pill); background: color-mix(in srgb, var(--bg) 75%, transparent); }
+  .kbdhint:hover { color: var(--fg-strong); }
+  kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 5px; background: var(--raise); color: var(--fg); font: 500 11.5px var(--mono); }
+  .try { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 64px 0 150px; color: var(--faint); }
+  .try::before, .try::after { content: ""; width: 48px; border-top: 1px solid var(--line-strong); }
+  .try b { color: var(--muted); font-weight: 500; }
+
+  /* ---------- the app, as it really looks ---------- */
+  .stage { position: relative; margin: 0 auto; }
+  .app {
+    position: relative; display: grid; grid-template-columns: 236px 1fr; height: 620px;
+    border: 1px solid var(--line-strong); border-radius: 14px; background: var(--bg); overflow: hidden;
+    font-size: 13px; text-align: left; box-shadow: 0 50px 140px -40px #000, 0 0 0 1px #000;
+    transition: grid-template-columns 0.2s cubic-bezier(.2,.9,.3,1);
+    user-select: none;
+  }
+  .app.rail { grid-template-columns: 60px 1fr; }
+  .sb { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--line); background: var(--bg); }
+  .sb-brand { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 12px 0 16px; }
+  .sb-brand .mark { height: 15px; width: auto; color: var(--fg-strong); }
+  .ib { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: var(--muted); }
+  .ib:hover { background: var(--raise-2); color: var(--fg-strong); }
+  .jump { display: flex; align-items: center; gap: 8px; height: 34px; margin: 0 10px 12px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 9px; color: var(--faint); font-size: 12.5px; }
+  .jump:hover { color: var(--muted); border-color: var(--faint); }
+  .jump kbd { margin-left: auto; height: auto; min-width: 0; padding: 0; border: 0; background: none; font-size: 10px; color: var(--faint); }
+  .side-head { display: flex; align-items: center; justify-content: space-between; padding: 0 12px 6px 18px; color: var(--faint); font: 500 10.5px var(--ui); letter-spacing: 0.12em; text-transform: uppercase; }
+  .spaces { display: flex; flex-direction: column; gap: 2px; padding: 0 10px; }
+  .srow { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 8px; border-radius: 8px; color: var(--fg); font-size: 13.5px; text-align: left; width: 100%; }
+  .srow:hover { background: var(--raise); }
+  .srow.on { background: var(--raise-2); color: var(--fg-strong); font-weight: 500; }
+  .srow .br { margin-left: auto; font: 400 10.5px var(--mono); color: var(--faint); }
+  .badge { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 6px; color: #000; font: 700 8.5px var(--ui); }
+  .arow { display: flex; align-items: center; gap: 9px; height: 30px; margin-left: 18px; padding: 0 8px 0 12px; border-left: 1px solid var(--line-strong); color: var(--muted); font-size: 12.5px; cursor: pointer; }
+  .arow:hover { color: var(--fg-strong); }
+  .arow.focus { color: var(--fg-strong); }
+  .arow .what { margin-left: auto; font-size: 11px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; transition: background 0.3s; }
+  .dot.working { background: var(--working); animation: pulse 1.2s ease-in-out infinite; }
+  .dot.done { background: var(--done); }
+  .dot.blocked { background: var(--blocked); animation: pulse 0.7s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.3; } }
+  .sb-hint { margin: 10px 18px; color: var(--faint); font-size: 12px; line-height: 1.5; }
+  .sb-hint code { font: 500 11px var(--mono); color: var(--muted); }
+  .usage { margin: auto 10px 6px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--raise); font-size: 12px; }
+  .usage .h { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; color: var(--fg-strong); font-weight: 600; }
+  .usage .h small { margin-left: auto; font-weight: 400; color: var(--faint); }
+  .usage .r { display: flex; justify-content: space-between; color: var(--muted); }
+  .usage .r b { color: var(--fg-strong); }
+  .meter { height: 4px; border-radius: 2px; background: var(--line-strong); margin: 5px 0 8px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--fg-strong); border-radius: 2px; transition: width 1s; }
+  .meter.low i { background: var(--error); }
+  .settings { display: flex; align-items: center; gap: 10px; height: 40px; margin: 0 10px 10px; padding: 0 10px; border-radius: 8px; color: var(--muted); font-size: 13px; }
+  .settings:hover { background: var(--raise); color: var(--fg-strong); }
+  .settings kbd { margin-left: auto; border: 0; background: none; font-size: 10.5px; color: var(--faint); height: auto; }
+  .app.rail .sb-brand .mark, .app.rail .jump span, .app.rail .jump kbd, .app.rail .side-head, .app.rail .srow span:not(.badge), .app.rail .arow, .app.rail .sb-hint, .app.rail .usage, .app.rail .settings span, .app.rail .settings kbd { display: none; }
+  .app.rail .jump { justify-content: center; padding: 0; }
+  .app.rail .sb-brand { justify-content: center; padding: 0; }
+
+  .main { display: flex; flex-direction: column; min-width: 0; }
+  .tb { display: flex; align-items: center; gap: 6px; height: 52px; padding: 0 8px 0 12px; }
+  .tb .space { display: inline-flex; align-items: center; gap: 8px; padding-right: 12px; margin-right: 4px; border-right: 1px solid var(--line); color: var(--fg-strong); font-weight: 600; font-size: 13px; }
+  .tabs { display: flex; gap: 4px; min-width: 0; overflow: hidden; }
+  .tab { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px 0 12px; border: 1px solid transparent; border-radius: 10px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .tab:hover { background: var(--raise); color: var(--fg); }
+  .tab.on { background: var(--pane); border-color: var(--line-strong); color: var(--fg-strong); font-weight: 500; }
+  .tab .x { opacity: 0; color: var(--faint); }
+  .tab:hover .x, .tab.on .x { opacity: 1; }
+  .tb .omp { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 8px; color: var(--muted); }
+  .tb .omp:hover { background: var(--raise-2); color: var(--fg-strong); }
+  .tb .omp svg { width: 15px; height: 13px; }
+  .tb .fill { flex: 1; }
+  .tb .lab { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 10px; border-radius: 8px; color: var(--muted); font-size: 13px; }
+  .tb .lab:hover { background: var(--raise-2); color: var(--fg-strong); }
+  .tb .sep { width: 1px; height: 18px; background: var(--line); margin: 0 6px; }
+  .wc { display: flex; }
+  .wc span { display: grid; place-items: center; width: 34px; height: 32px; color: var(--muted); }
+
+  .work { position: relative; flex: 1; display: grid; gap: 8px; padding: 0 8px 8px; min-height: 0; }
+  .pane { position: relative; display: flex; flex-direction: column; min-height: 0; min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--pane); overflow: hidden; box-shadow: inset 0 1px 0 rgba(255,255,255,.035); cursor: default; }
+  .pane.focused::after {
+    content: ""; position: absolute; inset: -1px; border-radius: 12px; padding: 1px;
+    background: var(--edge) 0 0 / 200% 100%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: drift 8s linear infinite; pointer-events: none;
+  }
+  .ph { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12.5px; flex: none; }
+  .ph b { color: var(--fg-strong); font-weight: 600; white-space: nowrap; }
+  .ph .kind { width: 14px; height: 14px; display: grid; place-items: center; }
+  .ph .kind svg { width: 14px; height: 14px; }
+  .ph .path { font: 400 11px var(--mono); color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .ph .tools { margin-left: auto; display: flex; gap: 2px; opacity: 0; transition: opacity 0.15s; }
+  .pane:hover .tools, .pane.focused .tools { opacity: 1; }
+  .ph .tools span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--faint); cursor: pointer; }
+  .ph .tools span:hover { background: var(--raise-2); color: var(--fg-strong); }
+  .ph .tools .i { width: 14px; height: 14px; }
+  .pb { flex: 1; padding: 10px 14px; font: 400 12.5px/1.7 var(--mono); color: var(--fg); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+  .pb .l { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+  .c-dim { color: var(--faint); } .c-ok { color: var(--done); } .c-acc { color: var(--pink); } .c-v { color: var(--violet); } .c-cy { color: var(--cyan); } .c-w { color: var(--working); } .c-b { color: var(--fg-strong); font-weight: 700; } .c-er { color: var(--error); }
+  .caret { display: inline-block; width: 7px; height: 14px; vertical-align: -2px; background: var(--fg-strong); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .pb.reader { justify-content: flex-start; font: 400 13.5px/1.65 var(--ui); padding: 18px 22px; }
+  .pb.reader h4 { margin: 0 0 8px; font: 600 20px var(--ui); color: var(--fg-strong); letter-spacing: -0.02em; }
+  .pb.reader p { margin: 0 0 10px; color: var(--fg); }
+  .pb.reader code { font: 400 12px var(--mono); padding: 1px 5px; border-radius: 4px; background: var(--raise-2); }
+  .browser { padding: 0; justify-content: flex-start; font-family: var(--ui); }
+  .browser .url { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-bottom: 1px solid var(--line); font: 400 12px var(--mono); color: var(--muted); }
+  .browser .url span { flex: 1; padding: 4px 10px; border-radius: 7px; background: var(--raise); }
+  .browser .site { flex: 1; display: grid; place-items: center; background: #f6f3ee; color: #1c1917; }
+  .browser .site div { text-align: center; }
+  .browser .site b { display: block; font: 700 26px var(--ui); letter-spacing: -0.03em; }
+  .browser .site small { color: #78716c; font-size: 12.5px; }
+  .browser .site canvas { width: 160px; height: 90px; display: block; margin: 0 auto 12px; border-radius: 8px; }
+
+  .launch { position: absolute; z-index: 5; top: 46px; width: 250px; padding: 6px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--menu); box-shadow: 0 18px 50px -12px #000; display: none; }
+  .launch.open { display: block; }
+  .launch button { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px; border-radius: 8px; color: var(--fg); font-size: 13px; text-align: left; }
+  .launch button:hover { background: var(--raise-2); color: var(--fg-strong); }
+  .launch button svg { width: 15px; height: 15px; }
+  .launch button kbd { margin-left: auto; border: 0; background: none; height: auto; font-size: 10.5px; color: var(--faint); }
+  .launch hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
+  .toast { position: absolute; z-index: 6; right: 18px; bottom: 18px; width: 300px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--menu); box-shadow: 0 18px 50px -12px #000; font-size: 12.5px; color: var(--muted); opacity: 0; transform: translateY(10px); transition: opacity 0.35s, transform 0.35s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: none; pointer-events: auto; }
+  .toast strong { display: block; color: var(--fg-strong); font-size: 13px; margin-bottom: 2px; }
+  .toast .acts { display: flex; gap: 6px; margin-top: 10px; }
+  .toast .acts span { padding: 4px 12px; border-radius: var(--pill); border: 1px solid var(--line-strong); font-size: 11.5px; color: var(--fg); }
+  .toast .acts span:first-child { background: var(--primary); color: var(--on-primary); border-color: transparent; font-weight: 600; }
+
+  /* ---------- room between sections ---------- */
+  .gap { height: 200px; }
+
+  /* ---------- section heads ---------- */
+  .head2 { text-align: center; max-width: 720px; margin: 0 auto 44px; }
+  h2 { margin: 0; font: 600 clamp(34px, 4.6vw, 58px)/1.02 var(--ui); letter-spacing: -0.04em; color: var(--fg-strong); }
+  .head2 p { margin: 18px auto 0; max-width: 600px; color: var(--muted); font-size: 18px; }
+
+  /* ---------- ObliChat ---------- */
+  .chatsec { display: grid; grid-template-columns: 330px 1fr; gap: 28px; align-items: stretch; }
+  .feats { display: flex; flex-direction: column; gap: 6px; }
+  .feat { display: flex; gap: 14px; padding: 14px; border-radius: 14px; border: 1px solid transparent; text-align: left; transition: background 0.15s, border-color 0.15s; }
+  .feat:hover, .feat.on { background: color-mix(in srgb, var(--raise) 85%, transparent); border-color: var(--line); }
+  .feat canvas { width: 30px; height: 30px; flex: none; margin-top: 2px; }
+  .feat b { display: block; color: var(--fg-strong); font-weight: 600; font-size: 15px; }
+  .feat span { color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+  .chat { display: flex; flex-direction: column; height: 640px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--pane); overflow: hidden; box-shadow: 0 40px 120px -40px #000; }
+  .chat .ph { height: 40px; }
+  .topics { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border-bottom: 1px solid var(--line); }
+  .topics .n { font: 500 12px var(--mono); color: var(--faint); }
+  .topics .t { display: inline-flex; align-items: center; gap: 4px; color: var(--fg-strong); font-weight: 500; font-size: 14px; }
+  .topics .new { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--pill); font-size: 12.5px; color: var(--fg); }
+  .topics .new:hover { background: var(--raise-2); }
+  .tx { flex: 1; overflow-y: auto; padding: 18px 22px 8px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: none; }
+  /* Messages keep their own height; the transcript scrolls instead of squeezing them. */
+  .tx > * { flex: none; }
+  .tx::-webkit-scrollbar { display: none; }
+  .mu { align-self: flex-end; max-width: 78%; padding: 9px 13px; border-radius: 14px 14px 4px 14px; background: var(--raise-2); color: var(--fg-strong); font-size: 14px; line-height: 1.5; }
+  .mu .att { display: block; width: 150px; height: 90px; margin-bottom: 8px; border-radius: 8px; image-rendering: pixelated; border: 1px solid var(--line-strong); }
+  .ma { max-width: 92%; color: var(--fg); font-size: 14.5px; line-height: 1.6; }
+  .ma code { font: 400 12.5px var(--mono); padding: 1px 5px; border-radius: 4px; background: var(--raise-2); }
+  .think { display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: 13px; }
+  .tool { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
+  .tool .i { width: 14px; height: 14px; }
+  .tool b { color: var(--fg); font-weight: 500; }
+  .tool code { font: 400 12px var(--mono); color: var(--faint); }
+  .switch { display: flex; align-items: center; gap: 10px; color: var(--faint); font: 400 11.5px var(--mono); }
+  .switch::before, .switch::after { content: ""; flex: 1; border-top: 1px dashed var(--line-strong); }
+  .shimmer { background: linear-gradient(90deg, var(--muted) 0%, var(--fg-strong) 45%, var(--muted) 90%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shim 1.6s linear infinite; }
+  @keyframes shim { from { background-position: 110% 0; } to { background-position: -110% 0; } }
+
+  /* The image card, with the same "creating" field as the app. */
+  .gen { position: relative; width: min(380px, 100%); aspect-ratio: 16 / 10; border: 1px solid var(--line-strong); border-radius: 14px; overflow: hidden; background: #110f19; }
+  .gen .field { position: absolute; inset: -25%; filter: blur(32px); animation: breathe 7s ease-in-out infinite alternate; }
+  .gen .field i { position: absolute; width: 62%; aspect-ratio: 1; border-radius: 50%; mix-blend-mode: screen; background: radial-gradient(circle, var(--b) 0%, transparent 68%); animation: blob var(--t) ease-in-out infinite alternate; }
+  .gen .field i:nth-child(1) { --b: rgba(201,179,255,.95); --t: 9s; --f: -8%, -4%; --o: 30%, 26%; left: 4%; top: 6%; }
+  .gen .field i:nth-child(2) { --b: rgba(157,169,255,.85); --t: 11s; --f: 18%, 8%; --o: -22%, 30%; right: 2%; top: 14%; }
+  .gen .field i:nth-child(3) { --b: rgba(255,160,122,.8); --t: 13s; --f: 10%, 20%; --o: 34%, -24%; left: 12%; bottom: 0; }
+  .gen .field i:nth-child(4) { --b: rgba(255,179,222,.75); --t: 8s; --f: -14%, 12%; --o: 20%, -16%; right: 14%; bottom: 8%; width: 44%; }
+  @keyframes blob { from { transform: translate(var(--f)) scale(.9); } to { transform: translate(var(--o)) scale(1.15); } }
+  @keyframes breathe { from { transform: scale(1); opacity: .85; } to { transform: scale(1.12) rotate(8deg); opacity: 1; } }
+  .gen .pill { position: absolute; z-index: 2; left: 12px; top: 12px; display: inline-flex; gap: 9px; padding: 5px 13px; border-radius: 999px; background: rgba(255,255,255,.94); color: #0b0b0f; font: 700 13px var(--ui); box-shadow: 0 6px 24px rgba(16,8,40,.28); }
+  .gen .pill .shimmer { background-image: linear-gradient(90deg, #0b0b0f 0%, #8b7bd8 45%, #0b0b0f 90%); }
+  .gen .pill small { color: #6e6a80; font-weight: 600; font-size: 13px; }
+  .gen canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; }
+  .gen.done canvas { animation: develop 1.9s cubic-bezier(.16,.8,.24,1) both, unveil 1.4s cubic-bezier(.4,0,.2,1) both;
+    -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 56%); mask-image: linear-gradient(180deg, #000 45%, transparent 56%);
+    -webkit-mask-size: 100% 260%; mask-size: 100% 260%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+  .gen.done .field, .gen.done .pill { animation: fadeout 1.1s ease .15s forwards; }
+  @keyframes develop { from { opacity: .4; filter: blur(14px) saturate(1.6) brightness(1.15); transform: scale(1.06); } 55% { opacity: 1; } to { opacity: 1; filter: none; transform: none; } }
+  @keyframes unveil { from { -webkit-mask-position: 0 100%; mask-position: 0 100%; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+  @keyframes fadeout { to { opacity: 0; } }
+
+  .composer { margin: 8px 14px 14px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--raise); }
+  .composer input { width: 100%; height: 46px; padding: 0 16px; border: 0; outline: 0; background: none; color: var(--fg-strong); font: 400 15px var(--ui); }
+  .composer input::placeholder { color: var(--faint); }
+  .cbar { display: flex; align-items: center; gap: 4px; padding: 0 8px 8px; }
+  .cbar .ib { width: 32px; height: 30px; }
+  .prov { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px; }
+  .prov button { display: grid; place-items: center; width: 30px; height: 28px; border-radius: 7px; opacity: 0.45; transition: opacity .15s, background .15s; }
+  .prov button:hover { opacity: 0.85; }
+  .prov button.on { opacity: 1; background: var(--raise-2); }
+  .prov svg { width: 15px; height: 15px; }
+  .pick { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 8px; border-radius: 8px; color: var(--fg); font-size: 13.5px; }
+  .pick:hover { background: var(--raise-2); }
+  .pick .i { width: 13px; height: 13px; color: var(--faint); }
+  .cbar .fill { flex: 1; }
+  .push { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: 8px; color: var(--muted); font-size: 13px; }
+  .push.armed { color: var(--done); }
+  .push .i { width: 14px; height: 14px; }
+  .send { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--raise-2); color: var(--muted); }
+  .send.ready { background: var(--primary); color: var(--on-primary); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 14px 4px; }
+  .chips button { padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: var(--pill); color: var(--muted); font-size: 12.5px; background: var(--pane); }
+  .chips button:hover { color: var(--fg-strong); border-color: var(--faint); }
+
+  /* ---------- keys ---------- */
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--line); }
+  .key { position: relative; padding: 24px 22px; background: var(--bg); transition: background .2s; }
+  .key:hover { background: var(--raise); }
+  .key canvas { width: 30px; height: 30px; margin-bottom: 16px; display: block; }
+  .key .combo { position: absolute; top: 24px; right: 22px; display: flex; gap: 4px; }
+  .key h3 { margin: 0; font: 600 16px var(--ui); color: var(--fg-strong); letter-spacing: -0.01em; }
+  .key p { margin: 6px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+
+  /* ---------- download ---------- */
+  .get { position: relative; max-width: 640px; margin: 0 auto; text-align: center; }
+  .get > canvas.orb { position: absolute; left: 50%; top: 50%; width: 760px; height: 760px; transform: translate(-50%, -44%); z-index: -1; }
+  .get h2 { margin-bottom: 26px; }
+  .palette { text-align: left; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--menu); overflow: hidden; box-shadow: 0 30px 90px -30px #000; }
+  .palette .q { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--fg-strong); }
+  .palette .q .i { color: var(--muted); }
+  .palette .q .typed::after { content: ""; display: inline-block; width: 1.5px; height: 17px; margin-left: 1px; vertical-align: -3px; background: var(--fg-strong); animation: blink 1s steps(1) infinite; }
+  .palette .q kbd { margin-left: auto; }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: var(--fg); }
+  .opt .ico { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--raise-2); color: var(--fg-strong); flex: none; }
+  .opt .ico svg { width: 15px; height: 15px; }
+  .opt .t { flex: 1; min-width: 0; }
+  .opt .t b { display: block; font-weight: 500; color: var(--fg-strong); }
+  .opt .t small { color: var(--muted); font: 400 12px var(--mono); }
+  .opt .ret { color: var(--faint); font: 500 12px var(--mono); }
+  .opt:hover, .opt.sel { background: var(--raise-2); }
+  .opt.sel .ico { background: var(--primary); color: var(--on-primary); }
+
+  footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 140px; padding: 28px 0 40px; border-top: 1px solid var(--line); color: var(--faint); font-size: 13.5px; }
+  footer a:hover { color: var(--fg); }
+
+  @media (max-width: 1000px) {
+    .chatsec { grid-template-columns: 1fr; }
+    .feats { display: grid; grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; height: 540px; }
+    /* One pane at a time on a phone: the focused one. */
+    .work { grid-template-columns: 1fr !important; grid-template-rows: 1fr !important; }
+    .work .pane { grid-row: auto !important; grid-column: auto !important; }
+    .work .pane:not(.focused) { display: none; }
+    .app .sb { display: none; }
+    .tb .tabs .tab:not(.on), .tb .lab span, .tb .sep, .wc, .tb .space { display: none; }
+    .keys { grid-template-columns: 1fr; }
+    .feats { grid-template-columns: 1fr; }
+    .kbdhint { display: none; }
+    .primary { white-space: nowrap; }
+    .primary small { display: none; }
+    .try::before, .try::after { width: 16px; }
+    .cbar .pick.effort, .push span { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<canvas class="pix" id="field" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header class="top">
+    <a href="./" aria-label="ObliOne"><svg class="wordmark" viewBox="0 0 164 40" role="img" aria-label="ObliOne" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="wmfade" gradientUnits="userSpaceOnUse" x1="70" y1="0" x2="160" y2="0"><stop offset=".72" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".1"/></linearGradient></defs><circle class="obli" style="--i:0" cx="15" cy="20" r="12"/><g class="obli" style="--i:1"><path d="M33.5 6V32"/><circle cx="40" cy="25.5" r="6.5"/></g><path class="obli" style="--i:2" d="M53 6V32"/><g class="obli" style="--i:3"><path d="M60.5 19V32"/><circle cx="60.5" cy="11.5" r="2" fill="currentColor" stroke="none"/></g><path class="one" pathLength="1" transform="translate(-7 0)" stroke="url(#wmfade)" d="M90 9C80 8 74 20 77 27C80 34 94 32 98 21C101 12 95 7 89 10C85 12 88 17 96 17C101 17 103 20 103 24L103 32L103 24C103 19 107 17 110.5 17C114 17 116 19 116 23L116 28C116 31 118 32 121 31C127 29 132 24 131 20C130 16 124 17 122 22C120 28 125 33 132 31C140 29 148 23 160 21"/></svg></a>
+    <nav>
+      <span class="links"><a class="ghost" href="#chat">ObliChat</a><a class="ghost" href="#get">Download</a></span>
+      <div class="seg" role="group" aria-label="Theme">
+        <button data-set="oled" aria-pressed="true">OLED</button>
+        <button data-set="pastel" aria-pressed="false">Pastel</button>
+      </div>
+      <a class="ghost" href="https://github.com/ademiru/ObliOne-releases/releases"><svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>Releases</span></a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <canvas class="pix sky" id="sky" aria-hidden="true"></canvas>
+    <p class="eyebrow pixel"><i></i>An agent workspace for Windows</p>
+    <h1>Every agent gets a <span class="lit-word">pane</span>.</h1>
+    <p class="sub">omp, Codex and Claude Code side by side in one Windows window. <b>Watch them work, hand off between them, push when they're done</b>, without living in a terminal.</p>
+    <div class="cta">
+      <a class="primary dl" href="https://github.com/ademiru/ObliOne-releases/releases/latest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+        Download for Windows <small class="dl-meta"></small>
+      </a>
+      <a class="kbdhint" href="#get"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> everything else</a>
+    </div>
+    <p class="try pixel"><span>Try it</span><b>click spaces, tabs, panes and +</b></p>
+
+    <div class="stage">
+      <div class="app" id="app" aria-label="ObliOne, interactive preview">
+        <aside class="sb">
+          <div class="sb-brand"><svg class="mark" viewBox="0 0 164 40" role="img" aria-label="ObliOne" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="wmfade2" gradientUnits="userSpaceOnUse" x1="70" y1="0" x2="160" y2="0"><stop offset=".72" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".1"/></linearGradient></defs><circle cx="15" cy="20" r="12"/><path d="M33.5 6V32"/><circle cx="40" cy="25.5" r="6.5"/><path d="M53 6V32"/><path d="M60.5 19V32"/><circle cx="60.5" cy="11.5" r="2" fill="currentColor" stroke="none"/><path transform="translate(-7 0)" stroke="url(#wmfade2)" d="M90 9C80 8 74 20 77 27C80 34 94 32 98 21C101 12 95 7 89 10C85 12 88 17 96 17C101 17 103 20 103 24L103 32L103 24C103 19 107 17 110.5 17C114 17 116 19 116 23L116 28C116 31 118 32 121 31C127 29 132 24 131 20C130 16 124 17 122 22C120 28 125 33 132 31C140 29 148 23 160 21"/></svg><button class="ib" id="rail" title="Collapse sidebar"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <rect x="2" y="3" width="12" height="10" rx="2" /> <path d="M6.5 3v10" /> </svg></button></div>
+          <button class="jump" id="jump"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="7" cy="7" r="4.5" /> <path d="M10.5 10.5l3 3" /> </svg><span>Jump to…</span><kbd>Ctrl+Shift+P</kbd></button>
+          <div class="side-head"><span>Spaces</span><button class="ib" title="New space" style="width:22px;height:22px"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 3.5v9M3.5 8h9" /> </svg></button></div>
+          <div class="spaces" id="spaces"></div>
+          <p class="sb-hint" id="hint"></p>
+          <div class="usage">
+            <div class="h"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M2.75 11.25a5.25 5.25 0 1 1 10.5 0" /> <path d="M8 11.25l2.5-3.5" /> <path d="M4.5 12.75h7" /> </svg>Usage<small id="tok">436.7M today</small></div>
+            <div class="r">Claude <b id="u-c">74% left</b></div><div class="meter"><i id="m-c" style="width:74%"></i></div>
+            <div class="r">ChatGPT <b id="u-g">61% left</b></div><div class="meter"><i id="m-g" style="width:61%"></i></div>
+          </div>
+          <button class="settings"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="8" cy="8" r="2" /> <path d="M8 2.5v1.5M8 12v1.5M2.5 8H4M12 8h1.5M4.1 4.1l1.1 1.1M10.8 10.8l1.1 1.1M4.1 11.9l1.1-1.1M10.8 5.2l1.1-1.1" /> </svg><span>Settings</span><kbd>Ctrl+,</kbd></button>
+        </aside>
+        <div class="main">
+          <div class="tb">
+            <span class="space" id="tb-space"></span>
+            <div class="tabs" id="tabs"></div>
+            <button class="ib" id="plus" title="New pane  Ctrl+Shift+O"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 3.5v9M3.5 8h9" /> </svg></button>
+            <button class="omp" id="omp-btn" title="Start omp"><svg viewBox="0 0 12 10" shape-rendering="crispEdges" width="15" height="13"><defs><linearGradient id="pi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f84fcc"/><stop offset=".5" stop-color="#9362f4"/><stop offset="1" stop-color="#00dbe4"/></linearGradient></defs><g fill="url(#pi)"><rect x="0" y="0" width="1.02" height="2.02"/><rect x="1" y="0" width="1.02" height="2.02"/><rect x="2" y="0" width="1.02" height="2.02"/><rect x="3" y="0" width="1.02" height="2.02"/><rect x="4" y="0" width="1.02" height="2.02"/><rect x="5" y="0" width="1.02" height="2.02"/><rect x="6" y="0" width="1.02" height="2.02"/><rect x="7" y="0" width="1.02" height="2.02"/><rect x="8" y="0" width="1.02" height="2.02"/><rect x="9" y="0" width="1.02" height="2.02"/><rect x="10" y="0" width="1.02" height="2.02"/><rect x="11" y="0" width="1.02" height="2.02"/><rect x="3" y="2" width="1.02" height="2.02"/><rect x="4" y="2" width="1.02" height="2.02"/><rect x="7" y="2" width="1.02" height="2.02"/><rect x="8" y="2" width="1.02" height="2.02"/><rect x="3" y="4" width="1.02" height="2.02"/><rect x="4" y="4" width="1.02" height="2.02"/><rect x="7" y="4" width="1.02" height="2.02"/><rect x="8" y="4" width="1.02" height="2.02"/><rect x="3" y="6" width="1.02" height="2.02" opacity=".45"/><rect x="4" y="6" width="1.02" height="2.02" opacity=".45"/><rect x="7" y="6" width="1.02" height="2.02"/><rect x="8" y="6" width="1.02" height="2.02"/><rect x="7" y="8" width="1.02" height="2.02"/><rect x="8" y="8" width="1.02" height="2.02"/></g></svg><span>omp</span></button>
+            <span class="fill"></span>
+            <span class="ib"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="8" cy="8" r="5.5" /> <path d="M2.5 8h11M8 2.5c1.5 1.6 2.2 3.4 2.2 5.5S9.5 11.9 8 13.5C6.5 11.9 5.8 10.1 5.8 8S6.5 4.1 8 2.5z" /> </svg></span><span class="sep"></span>
+            <span class="lab"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M2.75 11.25a5.25 5.25 0 1 1 10.5 0" /> <path d="M8 11.25l2.5-3.5" /> <path d="M4.5 12.75h7" /> </svg><span>Usage</span></span><span class="lab"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M2 4.5a1 1 0 0 1 1-1h3.2l1.5 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" /> </svg><span>Files</span></span>
+            <span class="sep"></span>
+            <span class="wc"><span><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M3.5 8h9" /> </svg></span><span><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <rect x="3.5" y="3.5" width="9" height="9" rx="1.5" /> </svg></span><span><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /> </svg></span></span>
+          </div>
+          <div class="work" id="work"></div>
+        </div>
+        <div class="launch" id="launch">
+          <button data-add="omp"><svg viewBox="0 0 12 10" shape-rendering="crispEdges" width="15" height="13"><defs><linearGradient id="pi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f84fcc"/><stop offset=".5" stop-color="#9362f4"/><stop offset="1" stop-color="#00dbe4"/></linearGradient></defs><g fill="url(#pi)"><rect x="0" y="0" width="1.02" height="2.02"/><rect x="1" y="0" width="1.02" height="2.02"/><rect x="2" y="0" width="1.02" height="2.02"/><rect x="3" y="0" width="1.02" height="2.02"/><rect x="4" y="0" width="1.02" height="2.02"/><rect x="5" y="0" width="1.02" height="2.02"/><rect x="6" y="0" width="1.02" height="2.02"/><rect x="7" y="0" width="1.02" height="2.02"/><rect x="8" y="0" width="1.02" height="2.02"/><rect x="9" y="0" width="1.02" height="2.02"/><rect x="10" y="0" width="1.02" height="2.02"/><rect x="11" y="0" width="1.02" height="2.02"/><rect x="3" y="2" width="1.02" height="2.02"/><rect x="4" y="2" width="1.02" height="2.02"/><rect x="7" y="2" width="1.02" height="2.02"/><rect x="8" y="2" width="1.02" height="2.02"/><rect x="3" y="4" width="1.02" height="2.02"/><rect x="4" y="4" width="1.02" height="2.02"/><rect x="7" y="4" width="1.02" height="2.02"/><rect x="8" y="4" width="1.02" height="2.02"/><rect x="3" y="6" width="1.02" height="2.02" opacity=".45"/><rect x="4" y="6" width="1.02" height="2.02" opacity=".45"/><rect x="7" y="6" width="1.02" height="2.02"/><rect x="8" y="6" width="1.02" height="2.02"/><rect x="7" y="8" width="1.02" height="2.02"/><rect x="8" y="8" width="1.02" height="2.02"/></g></svg>omp<kbd>Ctrl+Shift+O</kbd></button>
+          <button data-add="codex"><svg viewBox="0 0 24 24"><path fill="#e8e8ea" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>Codex</button>
+          <button data-add="claude"><svg viewBox="0 0 24 24"><path fill="#d97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude Code</button>
+          <button data-add="chat"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M3 4.25A1.75 1.75 0 0 1 4.75 2.5h6.5A1.75 1.75 0 0 1 13 4.25v4.5a1.75 1.75 0 0 1-1.75 1.75H7.5L4.5 13v-2.5h0A1.5 1.5 0 0 1 3 9z" /> <path d="M5.75 6.5h4.5" /> </svg>ObliChat</button>
+          <hr>
+          <button data-add="shell"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <rect x="2" y="3" width="12" height="10" rx="2" /> <path d="M5 6.5L7 8l-2 1.5M8.5 10h2.5" /> </svg>PowerShell</button>
+          <button data-add="browser"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="8" cy="8" r="5.5" /> <path d="M2.5 8h11M8 2.5c1.5 1.6 2.2 3.4 2.2 5.5S9.5 11.9 8 13.5C6.5 11.9 5.8 10.1 5.8 8S6.5 4.1 8 2.5z" /> </svg>Browser<kbd>Ctrl+Shift+B</kbd></button>
+        </div>
+        <div class="toast" id="toast"><strong>omp finished in shop</strong>2 files changed · tests pass<div class="acts"><span>Review</span><span>Push</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="gap"></div>
+
+  <section id="chat">
+    <div class="head2">
+      <p class="eyebrow pixel"><i></i>ObliChat</p>
+      <h2>One chat. <span class="lit-word">Every</span> model.</h2>
+      <p>Claude, GPT and omp's models in the same conversation. Switch mid-topic, turn the effort up, paste a screenshot, make an image. No terminal needed.</p>
+    </div>
+    <div class="chatsec">
+      <div class="feats" id="feats">
+        <button class="feat on" data-demo="switch"><canvas class="pix" data-icon="swap"></canvas><div><b>Switch models mid-topic</b><span>From Claude to GPT and back, same conversation. Click a provider below.</span></div></button>
+        <button class="feat" data-demo="effort"><canvas class="pix" data-icon="bolt"></canvas><div><b>Effort, per message</b><span>Low for quick edits, Max for the hard bug. Each provider's own levels.</span></div></button>
+        <button class="feat" data-demo="image"><canvas class="pix" data-icon="image"></canvas><div><b>Images, made and pasted</b><span>Paste screenshots with Ctrl+V. Generated images develop right in the chat.</span></div></button>
+        <button class="feat" data-demo="topics"><canvas class="pix" data-icon="stack"></canvas><div><b>Topics that keep their history</b><span>Start a clean session without losing the old one. Every topic stays until you delete it.</span></div></button>
+        <button class="feat" data-demo="push"><canvas class="pix" data-icon="arrow"></canvas><div><b>Push when done</b><span>Arm it, walk away. When the agent finishes, ObliOne commits and pushes.</span></div></button>
+      </div>
+      <div class="chat">
+        <div class="ph"><span class="kind"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M3 4.25A1.75 1.75 0 0 1 4.75 2.5h6.5A1.75 1.75 0 0 1 13 4.25v4.5a1.75 1.75 0 0 1-1.75 1.75H7.5L4.5 13v-2.5h0A1.5 1.5 0 0 1 3 9z" /> <path d="M5.75 6.5h4.5" /> </svg></span><b>ObliChat</b><span class="path">C:\code\shop</span></div>
+        <div class="topics"><span class="n" id="tn">1/1</span><span class="t" id="tt">Checkout rounding <svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m4 6.5 4 4 4-4" /> </svg></span><button class="new" id="newtopic"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 3.5v9M3.5 8h9" /> </svg>New topic</button></div>
+        <div class="tx" id="tx"></div>
+        <div class="chips" id="chips">
+          <button data-say="Make a pixel-art banner for the shop">Make a pixel-art banner</button>
+          <button data-say="Why does the total round twice?">Why does it round twice?</button>
+        </div>
+        <div class="composer">
+          <input id="ask" placeholder="Ask anything · @ files · / commands · paste images" autocomplete="off">
+          <div class="cbar">
+            <span class="ib"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m12.5 7.5-4.6 4.6a2.75 2.75 0 0 1-3.9-3.9l4.95-4.95a1.85 1.85 0 0 1 2.6 2.6L6.6 10.8a.9.9 0 0 1-1.3-1.3l4.25-4.25" /> </svg></span>
+            <span class="prov" id="prov">
+              <button data-p="omp" title="omp"><svg viewBox="0 0 12 10" shape-rendering="crispEdges" width="15" height="13"><defs><linearGradient id="pi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f84fcc"/><stop offset=".5" stop-color="#9362f4"/><stop offset="1" stop-color="#00dbe4"/></linearGradient></defs><g fill="url(#pi)"><rect x="0" y="0" width="1.02" height="2.02"/><rect x="1" y="0" width="1.02" height="2.02"/><rect x="2" y="0" width="1.02" height="2.02"/><rect x="3" y="0" width="1.02" height="2.02"/><rect x="4" y="0" width="1.02" height="2.02"/><rect x="5" y="0" width="1.02" height="2.02"/><rect x="6" y="0" width="1.02" height="2.02"/><rect x="7" y="0" width="1.02" height="2.02"/><rect x="8" y="0" width="1.02" height="2.02"/><rect x="9" y="0" width="1.02" height="2.02"/><rect x="10" y="0" width="1.02" height="2.02"/><rect x="11" y="0" width="1.02" height="2.02"/><rect x="3" y="2" width="1.02" height="2.02"/><rect x="4" y="2" width="1.02" height="2.02"/><rect x="7" y="2" width="1.02" height="2.02"/><rect x="8" y="2" width="1.02" height="2.02"/><rect x="3" y="4" width="1.02" height="2.02"/><rect x="4" y="4" width="1.02" height="2.02"/><rect x="7" y="4" width="1.02" height="2.02"/><rect x="8" y="4" width="1.02" height="2.02"/><rect x="3" y="6" width="1.02" height="2.02" opacity=".45"/><rect x="4" y="6" width="1.02" height="2.02" opacity=".45"/><rect x="7" y="6" width="1.02" height="2.02"/><rect x="8" y="6" width="1.02" height="2.02"/><rect x="7" y="8" width="1.02" height="2.02"/><rect x="8" y="8" width="1.02" height="2.02"/></g></svg></button>
+              <button data-p="gpt" title="ChatGPT"><svg viewBox="0 0 24 24"><path fill="#e8e8ea" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></button>
+              <button data-p="claude" class="on" title="Claude"><svg viewBox="0 0 24 24"><path fill="#d97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg></button>
+            </span>
+            <button class="pick" id="model"><span>Claude Opus 5.5</span><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m4 6.5 4 4 4-4" /> </svg></button>
+            <button class="pick effort" id="effort"><span>High</span><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m4 6.5 4 4 4-4" /> </svg></button>
+            <span class="fill"></span>
+            <button class="push" id="push"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 13V3.5M4 7.25L8 3.25l4 4" /> </svg><span>Push</span></button>
+            <button class="send" id="send"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 13V3.5M4 7.25L8 3.25l4 4" /> </svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="gap"></div>
+
+  <section>
+    <div class="head2">
+      <p class="eyebrow pixel"><i></i>Under your fingers</p>
+      <h2>Everything sits on <span class="lit-word">Ctrl+Shift</span>.</h2>
+      <p>Plain Ctrl stays with your shell and your agents.</p>
+    </div>
+    <div class="keys">
+      <div class="key"><canvas class="pix" data-icon="bot"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>O</kbd></div><h3>Start any agent</h3><p>omp, Codex, Claude Code or your own command, in a pane of its own. The sidebar shows what each one is doing and when it needs you.</p></div>
+      <div class="key"><canvas class="pix" data-icon="swap"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>H</kbd></div><h3>Hand off</h3><p>Out of tokens on one? Pass the work, with its context, to another agent and keep going.</p></div>
+      <div class="key"><canvas class="pix" data-icon="branch"></canvas><div class="combo"><kbd>↑</kbd><kbd>Push</kbd></div><h3>Git that needs no git</h3><p>Connect GitHub with a click. Changes read like a story, publish with one button.</p></div>
+      <div class="key"><canvas class="pix" data-icon="globe"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>B</kbd></div><h3>A browser beside the code</h3><p>Your dev server opens in a pane next to the agent building it, and agents can drive it.</p></div>
+      <div class="key"><canvas class="pix" data-icon="gauge"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>U</kbd></div><h3>Usage, before it runs out</h3><p>Claude and ChatGPT limits in the sidebar, with a warning before a window closes.</p></div>
+      <div class="key"><canvas class="pix" data-icon="star"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>,</kbd></div><h3>Yours</h3><p>OLED black or Pastel, the lit pane edge, fonts, launchers. Updates arrive inside the app.</p></div>
+    </div>
+  </section>
+
+  <div class="gap"></div>
+
+  <section class="get" id="get">
+    <canvas class="pix orb" id="orb" aria-hidden="true"></canvas>
+    <p class="eyebrow pixel"><i></i>Windows 10 · 11 · x64</p>
+    <h2>Get ObliOne</h2>
+    <div class="palette" role="listbox" aria-label="Download">
+      <div class="q"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="7" cy="7" r="4.5" /> <path d="M10.5 10.5l3 3" /> </svg><span class="typed" id="typed"></span><kbd>Esc</kbd></div>
+      <a class="opt sel dl" id="opt-dl" href="https://github.com/ademiru/ObliOne-releases/releases/latest">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></span>
+        <span class="t"><b id="opt-dl-title">Download ObliOne for Windows</b><small id="opt-dl-meta">Signed installer · updates itself</small></span>
+        <span class="ret">⏎</span>
+      </a>
+      <a class="opt" id="opt-new" href="https://github.com/ademiru/ObliOne-releases/releases/latest">
+        <span class="ico"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m3.5 8.5 3 3 6-7" /> </svg></span>
+        <span class="t"><b>What's new</b><small id="opt-new-meta">Release notes</small></span>
+      </a>
+      <a class="opt" href="https://github.com/ademiru/ObliOne-releases/releases">
+        <span class="ico"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span>
+        <span class="t"><b>All releases</b><small>Every version, signed</small></span>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <span>ObliOne · © <span id="year">2026</span></span>
+    <span><a href="#chat">ObliChat</a> · <a href="https://github.com/ademiru/ObliOne-releases/releases">releases</a></span>
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sleep = (ms) => new Promise((r) => setTimeout(r, still ? 0 : ms));
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+$("year").textContent = new Date().getFullYear();
+
+// ---------- theme: the page wears the app's two themes ----------
+let palette = [];
+const css = (name) => {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const n = parseInt(v.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const setTheme = (t) => {
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name="theme-color"]').content = t === "pastel" ? "#18181b" : "#000000";
+  for (const b of document.querySelectorAll(".seg button")) b.setAttribute("aria-pressed", String(b.dataset.set === t));
+  localStorage.setItem("oblione.site.theme", t);
+  palette = [css("--pink"), css("--violet"), css("--cyan")];
+  drawIcons();
+};
+const mixPalette = (u) => {
+  const f = (((u % 1) + 1) % 1) * 3, i = f | 0, m = f - i;
+  const a = palette[i % 3], b = palette[(i + 1) % 3];
+  return [a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m, a[2] + (b[2] - a[2]) * m];
+};
+
+// ---------- pixel icons, drawn from bitmaps in the theme's colours ----------
+const ICONS = {
+  bot: ["....XX....", "..XXXXXX..", ".X......X.", ".X.XX.XX.X", ".X......X.", ".X.XXXX.X.", "..XXXXXX..", "...X..X...", "..XX..XX..", ".........."],
+  swap: ["..........", "......X...", ".XXXXXXX..", "......X...", "..........", "...X......", "..XXXXXXX.", "...X......", "..........", ".........."],
+  branch: [".XX.......", ".XX....XX.", "..X....XX.", "..X.....X.", "..X....X..", "..X...X...", "..X.XX....", "..XX......", ".XX.......", ".XX......."],
+  globe: ["...XXXX...", "..X.X..X..", ".X..X...X.", "XXXXXXXXXX", "X...X....X", "X...X....X", "XXXXXXXXXX", ".X..X...X.", "..X.X..X..", "...XXXX..."],
+  gauge: ["..........", "...XXXX...", "..X....X..", ".X......X.", ".X....X.X.", "X....X...X", "X...X....X", "X..XX....X", ".........."  , "XXXXXXXXXX"],
+  star: ["....X.....", "....X.....", "...XXX....", "XXXXXXXXX.", "..XXXXX...", "...XXX....", "..XX.XX...", "..X...X...", "..........", ".........."],
+  bolt: ["......XX..", ".....XX...", "....XX....", "...XXXXX..", "......XX..", ".....XX...", "....XX....", "...XX.....", "..X.......", ".........."],
+  image: ["XXXXXXXXXX", "X........X", "X.XX.....X", "X.XX.....X", "X.....X..X", "X....XXX.X", "X.X.XXXXXX", "XXXXXXXXXX", "..........", ".........."],
+  stack: ["..XXXXXX..", ".X......X.", "XXXXXXXXXX", "X........X", "XXXXXXXXXX", "X........X", "XXXXXXXXXX", "..........", "..........", ".........."],
+  arrow: ["....XX....", "...XXXX...", "..XXXXXX..", ".XX.XX.XX.", "....XX....", "....XX....", "....XX....", "..........", ".XXXXXXXX.", ".........."],
+};
+function drawIcons() {
+  for (const c of document.querySelectorAll("canvas[data-icon]")) {
+    const rows = ICONS[c.dataset.icon];
+    c.width = 10; c.height = 10;
+    const g = c.getContext("2d");
+    g.clearRect(0, 0, 10, 10);
+    rows.forEach((row, y) => [...row].forEach((ch, x) => {
+      if (ch !== "X") return;
+      const [r, gg, b] = mixPalette((x + y) / 22);
+      g.fillStyle = `rgb(${r | 0},${gg | 0},${b | 0})`;
+      g.fillRect(x, y, 1, 1);
+    }));
+  }
+}
+for (const b of document.querySelectorAll(".seg button")) b.onclick = () => setTheme(b.dataset.set);
+setTheme(localStorage.getItem("oblione.site.theme") || "oled");
+
+// ---------- latest release ----------
+fetch("https://api.github.com/repos/ademiru/ObliOne-releases/releases/latest")
+  .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+  .then((release) => {
+    const exe = release.assets.find((a) => a.name.endsWith("-setup.exe"));
+    if (!exe) return;
+    const version = release.tag_name.replace(/^v/, "");
+    const mb = `${(exe.size / 1048576).toFixed(1)} MB`;
+    for (const a of document.querySelectorAll("a.dl")) a.href = exe.browser_download_url;
+    for (const s of document.querySelectorAll(".dl-meta")) s.textContent = `v${version} · ${mb}`;
+    $("opt-dl-title").textContent = `Download ObliOne ${version} for Windows`;
+    $("opt-dl-meta").textContent = `${exe.name} · ${mb}`;
+    $("opt-new").href = release.html_url;
+    $("opt-new-meta").textContent = new Date(release.published_at).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+  })
+  .catch(() => {
+    for (const s of document.querySelectorAll(".dl-meta")) s.textContent = "first release soon";
+  });
+
+// =====================================================================
+// Pixel light. Fine pixels (2 CSS px) placed by a stable noise threshold, not
+// an ordered pattern, so gradients read as dust and light instead of a grid.
+// Big scenes render once (again on resize or theme change); only small things
+// move: twinkling dust, the moon of the mark, a rare meteor.
+// =====================================================================
+function pixelCanvas(canvas, px) {
+  const ctx = canvas.getContext("2d");
+  const s = { canvas, ctx, px, W: 0, H: 0, img: null };
+  s.fit = () => {
+    s.W = Math.max(1, Math.ceil(canvas.clientWidth / px));
+    s.H = Math.max(1, Math.ceil(canvas.clientHeight / px));
+    canvas.width = s.W;
+    canvas.height = s.H;
+    s.img = ctx.createImageData(s.W, s.H);
+  };
+  s.fit();
+  return s;
+}
+function loop(fps, draw) {
+  if (still) return draw(0);
+  let last = 0;
+  const tick = (t) => {
+    if (t - last > 1000 / fps) {
+      last = t;
+      draw(t);
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+const put = (d, o, r, g, b, a = 255) => { d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = a; };
+/** Stable per-pixel noise in [0, 1): the same pixel always gets the same value. */
+const hash = (x, y, k = 0) => {
+  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(k, 2246822519)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+};
+const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+/** Light colours from the theme: a cool rim, the body, a deep tone that leans to the third brand colour. */
+function lightColours() {
+  const rim = css("--cyan"), body = css("--violet"), warm = css("--pink");
+  return { rim, hot: lerp3(rim, [255, 255, 255], 0.6), body, deep: lerp3(lerp3(body, warm, 0.3), [0, 0, 0], 0.62), night: lerp3(body, [0, 0, 0], 0.9) };
+}
+const DIM = 0.84;
+const DUST = [228, 230, 240];
+const onTheme = (f) => new MutationObserver(f).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+/**
+ * One pixel of a lit planet edge: `out` is the distance outside the rim as a
+ * share of the radius (negative inside). Returns [r, g, b, a] or null (empty).
+ */
+function planetPixel(out, x, y, L, lit) {
+  const n = hash(x, y);
+  if (out > 0) {
+    // A hairline of rim light, then fine dust thinning into the dark.
+    const glow = Math.exp(-out / 0.0028);
+    if (n < glow * 0.92) return [...lerp3(L.rim, L.hot, glow * 0.5), 255 * DIM * (0.5 + 0.5 * glow) * lit];
+    const dust = (0.38 * Math.exp(-out / 0.022) + 0.07 * Math.exp(-out / 0.1)) * lit;
+    if (n < dust) return [...DUST, 255 * DIM * (0.3 + 0.7 * hash(x, y, 7)) * Math.min(1, 0.4 + dust * 2)];
+    return null;
+  }
+  const t = -out / 0.34;
+  let c;
+  if (t < 0.035) c = lerp3(L.hot, L.rim, t / 0.035);
+  else if (t < 0.12) c = lerp3(L.rim, L.body, smooth((t - 0.035) / 0.085));
+  else if (t < 0.55) c = lerp3(L.body, L.deep, smooth((t - 0.12) / 0.43));
+  else c = lerp3(L.deep, L.night, smooth((t - 0.55) / 0.45));
+  // Dense at the rim, sparser and darker deeper in: the face fades out in dust.
+  const density = (t < 0.035 ? 0.97 : 0.9 - 0.62 * smooth(t)) * (0.55 + 0.45 * lit);
+  if (n >= density) return null;
+  return [...c, 255 * DIM * (1 - 0.45 * smooth(t)) * (0.6 + 0.4 * lit)];
+}
+
+// ---------- the night sky behind the whole page ----------
+(() => {
+  const s = pixelCanvas($("field"), 2);
+  let stars = [], marks = [], L = lightColours();
+  const seed = () => {
+    stars = Array.from({ length: Math.round((s.W * s.H) / 700) }, () => ({
+      x: (Math.random() * s.W) | 0, y: Math.random() * s.H * 2.5, a: 0.18 + Math.random() ** 3 * 0.75,
+      p: Math.random() * 6.28, sp: 0.3 + Math.random(), tw: Math.random() < 0.25, depth: 0.08 + Math.random() * 0.25,
+    }));
+    // A few "+" marks, in the light's colours, that breathe slowly.
+    marks = Array.from({ length: 6 }, (_, i) => ({ x: (Math.random() * s.W) | 0, y: Math.random() * s.H * 2.5, c: i % 2, p: Math.random() * 6.28 }));
+  };
+  seed();
+  addEventListener("resize", () => { s.fit(); seed(); });
+  onTheme(() => (L = lightColours()));
+  const meteors = [];
+  loop(24, (t) => {
+    const { W, H } = s, d = s.img.data;
+    d.fill(0);
+    const sy = scrollY / s.px;
+    const plot = (x, y, r, g, b, a) => { if (x >= 0 && y >= 0 && x < W && y < H) put(d, (y * W + x) * 4, r, g, b, a); };
+    for (const st of stars) {
+      const y = Math.round((((st.y - sy * st.depth) % (H * 2.5)) + H * 2.5) % (H * 2.5));
+      if (y >= H) continue;
+      const a = st.tw ? st.a * (0.55 + 0.45 * Math.sin(t * 0.0011 * st.sp + st.p)) : st.a;
+      plot(st.x, y, ...DUST, 255 * a * DIM);
+    }
+    for (const m of marks) {
+      const y = Math.round((((m.y - sy * 0.2) % (H * 2.5)) + H * 2.5) % (H * 2.5));
+      if (y >= H) continue;
+      const a = 255 * DIM * (0.45 + 0.4 * Math.sin(t * 0.0008 + m.p));
+      const [r, g, b] = m.c ? L.body : L.rim;
+      for (const [dx, dy] of [[0, 0], [1, 0], [2, 0], [-1, 0], [-2, 0], [0, 1], [0, 2], [0, -1], [0, -2]]) plot(m.x + dx, y + dy, r, g, b, a);
+    }
+    // A rare meteor: a white head and a short tail in the rim colour.
+    if (!still && Math.random() < 0.003 && !meteors.length) meteors.push({ x: Math.random() * W * 0.7, y: Math.random() * H * 0.35, life: 1 });
+    for (let i = meteors.length - 1; i >= 0; i--) {
+      const m = meteors[i];
+      m.x += 3.2; m.y += 1.3; m.life -= 0.022;
+      if (m.life <= 0) { meteors.splice(i, 1); continue; }
+      for (let k = 0; k < 26; k++) {
+        const f = 1 - k / 26;
+        if (hash(k, Math.round(m.x), 3) > f + 0.15) continue;
+        const [r, g, b] = k < 2 ? [255, 255, 255] : lerp3(L.hot, L.rim, k / 26);
+        plot(Math.round(m.x - k * 2.46), Math.round(m.y - k), r, g, b, 255 * DIM * f * m.life);
+      }
+    }
+    s.ctx.putImageData(s.img, 0, 0);
+  });
+})();
+
+// ---------- the hero's horizon: the ring of the mark, rising behind the app ----------
+(() => {
+  const canvas = $("sky");
+  const s = pixelCanvas(canvas, 2);
+  let arcTop = 0, base = null, twinkle = [], geo = null;
+  const build = () => {
+    const top = canvas.getBoundingClientRect().top + scrollY;
+    const app = $("app").getBoundingClientRect();
+    const cta = document.querySelector(".hero .try").getBoundingClientRect();
+    canvas.style.height = `${Math.round(app.bottom + scrollY - top + 140)}px`;
+    // Clear of the buttons, rising just above the window.
+    arcTop = (cta.bottom + scrollY - top + 26) / s.px;
+    s.fit();
+    const { W, H } = s, L = lightColours();
+    // Curved enough that the rim sweeps down past both sides of the window.
+    const R = Math.max(W * 0.42, 220), cx = W / 2, cy = arcTop + R;
+    geo = { cx, cy, R };
+    base = new Uint8ClampedArray(W * H * 4);
+    twinkle = [];
+    const y0 = Math.max(0, Math.floor(arcTop - R * 0.2));
+    for (let y = y0; y < H; y++) {
+      // Fade out under the window.
+      const fade = smooth((H - y) / (H * 0.3));
+      if (fade <= 0) continue;
+      for (let x = 0; x < W; x++) {
+        const dx = x - cx, dy = y - cy;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        // Light comes from the upper left: that side of the rim burns brighter.
+        const lit = 0.55 + 0.45 * Math.max(0, (-dx * 0.55 - dy * 0.83) / dist);
+        const p = planetPixel((dist - R) / R, x, y, L, lit);
+        if (!p) continue;
+        const o = (y * W + x) * 4;
+        base[o] = p[0]; base[o + 1] = p[1]; base[o + 2] = p[2]; base[o + 3] = p[3] * fade;
+        if (dist > R && twinkle.length < 1400 && hash(x, y, 9) < 0.08) twinkle.push(o);
+      }
+    }
+  };
+  build();
+  addEventListener("resize", build);
+  document.fonts.ready.then(build);
+  onTheme(build);
+  loop(12, (t) => {
+    const { W, H } = s, d = s.img.data;
+    d.set(base);
+    // Some of the dust breathes.
+    for (let i = 0; i < twinkle.length; i++) {
+      const o = twinkle[i];
+      d[o + 3] = d[o + 3] * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 0.0013 + i * 1.7)));
+    }
+    // The dot of the mark: a small moon above the rim, lit from the same side.
+    const { cx, cy, R } = geo;
+    const a = -Math.PI / 2 + 0.34 + Math.sin(t * 0.00018) * 0.03;
+    const mx = cx + Math.cos(a) * R * 1.075, my = cy + Math.sin(a) * R * 1.075, mr = Math.max(5, R * 0.014);
+    const L = lightColours();
+    for (let y = Math.floor(my - mr * 3); y < my + mr * 3; y++) for (let x = Math.floor(mx - mr * 3); x < mx + mr * 3; x++) {
+      if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      const r = Math.hypot(x - mx, y - my) / mr;
+      const n = hash(x, y, 5);
+      const o = (y * W + x) * 4;
+      if (r < 1) {
+        const lit = smooth(0.5 + 0.5 * (-(x - mx) * 0.55 - (y - my) * 0.83) / mr);
+        const c = lerp3(L.body, L.hot, lit);
+        if (n < 0.55 + 0.45 * lit) put(d, o, c[0], c[1], c[2], 255 * DIM);
+      } else if (n < 0.5 * Math.exp(-(r - 1) * 2.2)) put(d, o, ...L.rim, 140 * DIM);
+    }
+    s.ctx.putImageData(s.img, 0, 0);
+  });
+})();
+
+// ---------- the closing orb: the whole mark, ring and dot, in dust ----------
+(() => {
+  const s = pixelCanvas($("orb"), 2);
+  let base = null, geo = null;
+  const build = () => {
+    s.fit();
+    const { W, H } = s, L = lightColours();
+    const cx = W / 2, cy = H / 2, R = W * 0.34;
+    geo = { cx, cy, R };
+    base = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const dx = x - cx, dy = y - cy, dist = Math.sqrt(dx * dx + dy * dy);
+      const k = (dist - R) / R;
+      // A ring of light, not a disc: rim colours on the band, dust on both sides.
+      const band = Math.exp(-((k / 0.012) ** 2));
+      const lit = 0.5 + 0.5 * Math.max(0, (-dx * 0.55 - dy * 0.83) / dist);
+      const n = hash(x, y, 2);
+      let c = null, a = 0;
+      if (n < band * 0.95) { c = lerp3(L.body, L.hot, lit * band); a = 0.7 * lit + 0.3; }
+      else if (n < (0.22 * Math.exp(-Math.abs(k) / 0.05)) * lit) { c = k > 0 ? DUST : L.body; a = 0.25 + 0.5 * hash(x, y, 4); }
+      if (!c) continue;
+      const o = (y * W + x) * 4;
+      base[o] = c[0]; base[o + 1] = c[1]; base[o + 2] = c[2]; base[o + 3] = 255 * DIM * a * 0.75;
+    }
+  };
+  build();
+  addEventListener("resize", build);
+  onTheme(build);
+  loop(12, (t) => {
+    const r0 = s.canvas.getBoundingClientRect();
+    if (r0.bottom < 0 || r0.top > innerHeight) return;
+    const { W, H } = s, d = s.img.data, L = lightColours();
+    d.set(base);
+    const { cx, cy, R } = geo;
+    const a = t * 0.00025 - 0.8;
+    const mx = cx + Math.cos(a) * R * 1.22, my = cy + Math.sin(a) * R * 1.22, mr = R * 0.07;
+    for (let y = Math.floor(my - mr * 2.5); y < my + mr * 2.5; y++) for (let x = Math.floor(mx - mr * 2.5); x < mx + mr * 2.5; x++) {
+      if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      const r = Math.hypot(x - mx, y - my) / mr, n = hash(x, y, 6), o = (y * W + x) * 4;
+      if (r < 1 && n < 0.85) put(d, o, ...lerp3(L.body, L.hot, smooth(1 - r)), 230 * DIM);
+      else if (n < 0.35 * Math.exp(-(r - 1) * 2.5)) put(d, o, ...L.rim, 120 * DIM);
+    }
+    s.ctx.putImageData(s.img, 0, 0);
+  });
+})();
+// ---------- a pixel-art picture, for the image demo and the browser pane ----------
+function pixelScene(canvas, w, h, seed) {
+  canvas.width = w; canvas.height = h;
+  const g = canvas.getContext("2d");
+  const img = g.createImageData(w, h), d = img.data;
+  let sd = seed;
+  const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  const ridge = Array.from({ length: w }, (_, x) => h * (0.55 + 0.12 * Math.sin(x * 0.09 + seed) + 0.06 * Math.sin(x * 0.31)));
+  const ridge2 = Array.from({ length: w }, (_, x) => h * (0.7 + 0.08 * Math.sin(x * 0.05 + 2) + 0.04 * Math.sin(x * 0.4 + seed)));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const o = (y * w + x) * 4, b = BAYER[(y & 3) * 4 + (x & 3)];
+    let c;
+    if (y > ridge2[x]) c = (y - ridge2[x]) / (h * 0.3) > b ? [20, 16, 40] : [44, 30, 74];
+    else if (y > ridge[x]) c = b > 0.5 ? [64, 40, 110] : [92, 54, 140];
+    else {
+      const u = y / ridge[x];
+      const sun = Math.hypot(x - w * 0.68, y - h * 0.5) / (h * 0.16);
+      if (sun < 1) c = (y & 1) && sun > 0.6 ? [255, 120, 150] : [255, 214, 140];
+      else c = u + (b - 0.5) * 0.25 < 0.45 ? [36, 22, 72] : u + (b - 0.5) * 0.25 < 0.75 ? [160, 70, 170] : [255, 130, 120];
+    }
+    put(d, o, c[0], c[1], c[2]);
+  }
+  for (let i = 0; i < w * 0.4; i++) { const x = (rnd() * w) | 0, y = (rnd() * h * 0.3) | 0; put(d, (y * w + x) * 4, 255, 240, 250); }
+  g.putImageData(img, 0, 0);
+}
+
+// =====================================================================
+// The app preview: the real layout, three spaces, clickable.
+// =====================================================================
+const ICON = {
+  omp: `<svg viewBox="0 0 12 10" shape-rendering="crispEdges" width="15" height="13"><defs><linearGradient id="pi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f84fcc"/><stop offset=".5" stop-color="#9362f4"/><stop offset="1" stop-color="#00dbe4"/></linearGradient></defs><g fill="url(#pi)"><rect x="0" y="0" width="1.02" height="2.02"/><rect x="1" y="0" width="1.02" height="2.02"/><rect x="2" y="0" width="1.02" height="2.02"/><rect x="3" y="0" width="1.02" height="2.02"/><rect x="4" y="0" width="1.02" height="2.02"/><rect x="5" y="0" width="1.02" height="2.02"/><rect x="6" y="0" width="1.02" height="2.02"/><rect x="7" y="0" width="1.02" height="2.02"/><rect x="8" y="0" width="1.02" height="2.02"/><rect x="9" y="0" width="1.02" height="2.02"/><rect x="10" y="0" width="1.02" height="2.02"/><rect x="11" y="0" width="1.02" height="2.02"/><rect x="3" y="2" width="1.02" height="2.02"/><rect x="4" y="2" width="1.02" height="2.02"/><rect x="7" y="2" width="1.02" height="2.02"/><rect x="8" y="2" width="1.02" height="2.02"/><rect x="3" y="4" width="1.02" height="2.02"/><rect x="4" y="4" width="1.02" height="2.02"/><rect x="7" y="4" width="1.02" height="2.02"/><rect x="8" y="4" width="1.02" height="2.02"/><rect x="3" y="6" width="1.02" height="2.02" opacity=".45"/><rect x="4" y="6" width="1.02" height="2.02" opacity=".45"/><rect x="7" y="6" width="1.02" height="2.02"/><rect x="8" y="6" width="1.02" height="2.02"/><rect x="7" y="8" width="1.02" height="2.02"/><rect x="8" y="8" width="1.02" height="2.02"/></g></svg>`,
+  codex: `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>`,
+  claude: `<svg viewBox="0 0 24 24"><path fill="#d97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>`,
+  shell: `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <rect x="2" y="3" width="12" height="10" rx="2" /> <path d="M5 6.5L7 8l-2 1.5M8.5 10h2.5" /> </svg>`,
+  chat: `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M3 4.25A1.75 1.75 0 0 1 4.75 2.5h6.5A1.75 1.75 0 0 1 13 4.25v4.5a1.75 1.75 0 0 1-1.75 1.75H7.5L4.5 13v-2.5h0A1.5 1.5 0 0 1 3 9z" /> <path d="M5.75 6.5h4.5" /> </svg>`,
+  reader: `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M2 4.5a1 1 0 0 1 1-1h3.2l1.5 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" /> </svg>`,
+  browser: `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="8" cy="8" r="5.5" /> <path d="M2.5 8h11M8 2.5c1.5 1.6 2.2 3.4 2.2 5.5S9.5 11.9 8 13.5C6.5 11.9 5.8 10.1 5.8 8S6.5 4.1 8 2.5z" /> </svg>`,
+};
+const TOOLS = `<span class="tools"><span title="Split right"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <rect x="2.5" y="3" width="11" height="10" rx="2" /> <path d="M8 3v10" /> </svg></span><span title="Split down"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <rect x="2.5" y="3" width="11" height="10" rx="2" /> <path d="M2.5 8h11" /> </svg></span><span title="Zoom"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5L9.5 6.5M2.5 13.5l4-4" /> </svg></span><span title="Close" data-close><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /> </svg></span></span>`;
+const SPACES = [
+  { id: "shop", name: "shop", badge: "TS", color: "#5b7cf0", branch: "main*", tabs: [
+    { id: "agents", title: "agents", kind: "shell", panes: [
+      { id: "omp", kind: "omp", title: "omp", path: "C:\\code\\shop" },
+      { id: "codex", kind: "codex", title: "Codex", path: "tests" },
+      { id: "chat", kind: "chat", title: "ObliChat", path: "Claude Opus · High" },
+    ] },
+    { id: "readme", title: "README.md", kind: "reader", panes: [{ id: "readme", kind: "reader", title: "README.md", path: "C:\\code\\shop\\README.md" }] },
+  ] },
+  { id: "engine", name: "engine", badge: "RS", color: "#23a58e", branch: "perf", tabs: [
+    { id: "t", title: "cargo", kind: "shell", panes: [{ id: "cargo", kind: "shell", title: "PowerShell", path: "C:\\code\\engine" }, { id: "claude2", kind: "claude", title: "Claude Code", path: "C:\\code\\engine" }] },
+  ] },
+  { id: "scraper", name: "scraper", badge: "PY", color: "#e8a33d", branch: "main", tabs: [
+    { id: "t", title: "dev", kind: "browser", panes: [{ id: "site", kind: "browser", title: "localhost:5173", path: "" }, { id: "omp2", kind: "omp", title: "omp", path: "C:\\code\\scraper" }] },
+  ] },
+];
+const AGENTS = { omp: { label: "omp", state: "", what: "idle" }, codex: { label: "Codex", state: "", what: "idle" }, chat: { label: "ObliChat", state: "", what: "idle" }, claude2: { label: "Claude Code", state: "done", what: "done · 3m" }, omp2: { label: "omp", state: "blocked", what: "needs you" } };
+const ui = { space: "shop", tab: { shop: "agents", engine: "t", scraper: "t" }, focus: "omp" };
+const bodies = {};
+const bodyOf = (id) => (bodies[id] ??= Object.assign(document.createElement("div"), { className: "pb" }));
+const spaceOf = (id) => SPACES.find((s) => s.id === id);
+const tabOf = () => spaceOf(ui.space).tabs.find((t) => t.id === ui.tab[ui.space]);
+
+function renderSidebar() {
+  const html = [];
+  for (const sp of SPACES) {
+    html.push(`<button class="srow${sp.id === ui.space ? " on" : ""}" data-space="${sp.id}"><span class="badge" style="background:${sp.color}">${sp.badge}</span><span>${sp.name}</span><span class="br">${sp.branch}</span></button>`);
+    for (const t of sp.tabs) for (const p of t.panes) {
+      const a = AGENTS[p.id];
+      if (!a) continue;
+      html.push(`<div class="arow${p.id === ui.focus ? " focus" : ""}" data-goto="${sp.id}:${t.id}:${p.id}"><span class="dot ${a.state}"></span><span>${a.label}</span><span class="what">${a.what}</span></div>`);
+    }
+  }
+  $("spaces").innerHTML = html.join("");
+  const sp = spaceOf(ui.space);
+  $("tb-space").innerHTML = `<span class="badge" style="background:${sp.color}">${sp.badge}</span>${sp.name}`;
+  $("hint").innerHTML = ui.space === "shop" ? "Three agents on one repo. Each shows here what it is doing." : ui.space === "engine" ? "Run anything: shells, your own launchers." : "A dev server beside the agent that builds it.";
+}
+function renderTabs() {
+  const sp = spaceOf(ui.space);
+  $("tabs").innerHTML = sp.tabs.map((t) => `<button class="tab${t.id === ui.tab[ui.space] ? " on" : ""}" data-tab="${t.id}"><span class="kind">${ICON[t.kind]}</span>${t.title}<span class="x"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /> </svg></span></button>`).join("");
+  for (const svg of $("tabs").querySelectorAll(".kind svg")) { svg.style.width = "14px"; svg.style.height = "14px"; }
+}
+function renderWork() {
+  const tab = tabOf();
+  const work = $("work");
+  work.innerHTML = "";
+  const n = tab.panes.length;
+  work.style.gridTemplateColumns = n === 1 ? "1fr" : n === 2 ? "1fr 1fr" : "1.15fr 1fr";
+  work.style.gridTemplateRows = n >= 3 ? "1fr 1fr" : "1fr";
+  tab.panes.forEach((p, i) => {
+    const el = document.createElement("section");
+    el.className = "pane" + (p.id === ui.focus || (!tab.panes.some((q) => q.id === ui.focus) && i === 0) ? " focused" : "");
+    if (n >= 3 && i === 0) el.style.gridRow = "1 / 3";
+    if (n === 4 && i === 3) el.style.gridColumn = "1 / 3";
+    el.dataset.pane = p.id;
+    el.innerHTML = `<div class="ph"><span class="kind">${ICON[p.kind]}</span><b>${p.title}</b><span class="path">${p.path}</span>${TOOLS}</div>`;
+    el.append(bodyOf(p.id));
+    work.append(el);
+  });
+}
+function render() { renderSidebar(); renderTabs(); renderWork(); }
+function focusPane(id) {
+  ui.focus = id;
+  for (const p of document.querySelectorAll("#work .pane")) p.classList.toggle("focused", p.dataset.pane === id);
+  for (const a of document.querySelectorAll(".arow")) a.classList.toggle("focus", a.dataset.goto.endsWith(":" + id));
+}
+const status = (id, state, what) => { Object.assign(AGENTS[id], { state, what }); renderSidebar(); };
+
+$("spaces").addEventListener("click", (e) => {
+  const row = e.target.closest("[data-space]"), go = e.target.closest("[data-goto]");
+  if (row) { ui.space = row.dataset.space; ui.focus = tabOf().panes[0].id; render(); }
+  if (go) { const [s, t, p] = go.dataset.goto.split(":"); ui.space = s; ui.tab[s] = t; ui.focus = p; render(); }
+});
+$("tabs").addEventListener("click", (e) => {
+  const t = e.target.closest("[data-tab]");
+  if (!t) return;
+  ui.tab[ui.space] = t.dataset.tab; ui.focus = tabOf().panes[0].id; render();
+});
+$("work").addEventListener("pointerdown", (e) => {
+  const pane = e.target.closest(".pane");
+  if (!pane) return;
+  if (e.target.closest("[data-close]")) {
+    const tab = tabOf();
+    if (tab.panes.length > 1) { tab.panes = tab.panes.filter((p) => p.id !== pane.dataset.pane); ui.focus = tab.panes[0].id; render(); }
+    return;
+  }
+  focusPane(pane.dataset.pane);
+});
+$("rail").onclick = () => $("app").classList.toggle("rail");
+$("jump").onclick = () => { $("launch").classList.toggle("open"); place(); };
+const place = () => {
+  const r = $("plus").getBoundingClientRect(), a = $("app").getBoundingClientRect();
+  $("launch").style.left = `${Math.min(r.left - a.left, a.width - 262)}px`;
+};
+$("plus").onclick = (e) => { e.stopPropagation(); $("launch").classList.toggle("open"); place(); };
+document.addEventListener("click", (e) => { if (!e.target.closest("#launch, #plus, #jump")) $("launch").classList.remove("open"); });
+let added = 0;
+function addPane(kind) {
+  const tab = tabOf();
+  if (tab.panes.length >= 4) tab.panes.shift();
+  const id = `new${++added}`;
+  const title = { omp: "omp", codex: "Codex", claude: "Claude Code", chat: "ObliChat", shell: "PowerShell", browser: "localhost:5173" }[kind];
+  tab.panes.push({ id, kind, title, path: kind === "browser" ? "" : `C:\\code\\${ui.space}` });
+  if (["omp", "codex", "claude", "chat"].includes(kind)) AGENTS[id] = { label: title, state: "working", what: "starting" };
+  ui.focus = id;
+  render();
+  bootPane(id, kind);
+}
+$("launch").addEventListener("click", (e) => { const b = e.target.closest("[data-add]"); if (!b) return; $("launch").classList.remove("open"); addPane(b.dataset.add); });
+$("omp-btn").onclick = () => addPane("omp");
+
+// ---------- what the panes show ----------
+const line = (body, html) => {
+  const el = document.createElement("div");
+  el.className = "l";
+  el.innerHTML = html;
+  body.append(el);
+  while (body.children.length > 24) body.firstChild.remove();
+  return el;
+};
+async function typed(body, prompt, text) {
+  const el = line(body, prompt);
+  const span = document.createElement("span"), caret = document.createElement("span");
+  caret.className = "caret";
+  el.append(span, caret);
+  for (const ch of text) { span.textContent += ch; await sleep(35 + Math.random() * 40); }
+  caret.remove();
+}
+const usage = (c, g) => {
+  $("m-c").style.width = `${c}%`; $("u-c").textContent = `${c}% left`;
+  $("m-g").style.width = `${g}%`; $("u-g").textContent = `${g}% left`;
+  $("m-g").parentElement.classList.toggle("low", g < 20);
+};
+async function bootPane(id, kind) {
+  const b = bodyOf(id);
+  if (kind === "browser") return browserBody(b);
+  if (kind === "shell") { await typed(b, '<span class="c-dim">PS C:\\code&gt; </span>', "git status --short"); line(b, ' <span class="c-w">M</span> src/cart/total.ts'); line(b, ' <span class="c-w">M</span> src/cart/tax.ts'); return; }
+  const who = { omp: '<span class="c-acc">›</span> ', codex: '<span class="c-cy">codex ›</span> ', claude: '<span class="c-w">claude ›</span> ', chat: '<span class="c-v">›</span> ' }[kind];
+  await typed(b, who, "what changed today?");
+  status(id, "working", "reading log");
+  await sleep(900); line(b, '  <span class="c-ok">✓</span> git log --since=today <span class="c-dim">· 6 commits</span>');
+  await sleep(900); line(b, "Rounding fix, coupon tests, and a review. All green.");
+  status(id, "done", "done");
+}
+function browserBody(b) {
+  b.className = "pb browser";
+  b.innerHTML = `<div class="url"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="8" cy="8" r="5.5" /> <path d="M2.5 8h11M8 2.5c1.5 1.6 2.2 3.4 2.2 5.5S9.5 11.9 8 13.5C6.5 11.9 5.8 10.1 5.8 8S6.5 4.1 8 2.5z" /> </svg><span>localhost:5173</span></div><div class="site"><div><canvas></canvas><b>Pixel Market</b><small>scraped 1,284 listings · live reload</small></div></div>`;
+  pixelScene(b.querySelector("canvas"), 80, 45, 3);
+}
+
+async function ompScript() {
+  const b = bodyOf("omp");
+  await typed(b, '<span class="c-dim">PS C:\\code\\shop&gt; </span>', "omp");
+  await sleep(400);
+  line(b, '<span class="c-acc">π</span> <span class="c-dim">opus · high · shop</span>');
+  await typed(b, '<span class="c-acc">› </span>', "fix the checkout total rounding");
+  status("omp", "working", "fixing totals");
+  for (const [html, ms] of [
+    ['  <span class="c-ok">✓</span> Read   <span class="c-b">src/cart/total.ts</span>', 700],
+    ['  <span class="c-ok">✓</span> Grep   "toFixed" <span class="c-dim">· 4 hits</span>', 600],
+    ['  <span class="c-v">✎</span> Edit   src/cart/total.ts  <span class="c-ok">+6</span> <span class="c-er">−3</span>', 900],
+    ['  <span class="c-v">✎</span> Edit   src/cart/tax.ts  <span class="c-ok">+2</span> <span class="c-er">−2</span>', 800],
+    ['  <span class="c-cy">▸</span> bun test cart  <span class="c-ok">14 passed</span>', 1100],
+    ["", 200],
+    ['Totals now round once, at the end. <span class="c-dim">47s</span>', 300],
+  ]) { await sleep(ms); line(b, html); }
+  status("omp", "done", "done · 2 files");
+  usage(71, 61);
+  $("toast").classList.add("show");
+  await sleep(3400);
+  $("toast").classList.remove("show");
+}
+async function codexScript() {
+  const b = bodyOf("codex");
+  await sleep(1800);
+  await typed(b, '<span class="c-cy">codex › </span>', "cover the coupon edge cases");
+  status("codex", "working", "writing tests");
+  for (const [html, ms] of [
+    ['• Explored <span class="c-b">tests/coupon.spec.ts</span>', 900],
+    ['• Wrote 5 tests <span class="c-dim">expired, stacked, 0%</span>', 1300],
+    ['• Ran bun test coupon → <span class="c-ok">5 passed</span>', 1500],
+  ]) { await sleep(ms); line(b, html); }
+  status("codex", "done", "done · 5 tests");
+  usage(71, 57);
+}
+async function chatScript() {
+  const b = bodyOf("chat");
+  b.style.fontFamily = "var(--ui)";
+  await sleep(4200);
+  line(b, '<span style="display:inline-block;padding:5px 10px;border-radius:12px 12px 4px 12px;background:var(--raise-2);color:var(--fg-strong);white-space:normal">Review both diffs before I push?</span>').style.textAlign = "right";
+  status("chat", "working", "reviewing");
+  await sleep(900);
+  const a = line(b, "");
+  a.style.whiteSpace = "normal";
+  for (const w of "Both clean. One nit: tax.ts rounds per line, so a receipt can be a cent off.".split(" ")) { a.textContent += (a.textContent ? " " : "") + w; await sleep(55); }
+  await sleep(500);
+  status("chat", "blocked", "needs you");
+  line(b, '<span style="color:var(--done)">↑ Push when done · armed</span>');
+  await sleep(2600);
+  status("chat", "done", "done");
+}
+function staticBodies() {
+  const r = bodyOf("readme");
+  r.className = "pb reader";
+  r.innerHTML = `<h4>shop</h4><p>A small store front. Totals round once, in <code>total.ts</code>.</p><p>Run <code>bun test</code> before you push, or let ObliOne do it: arm <b>Push when done</b> and walk away.</p>`;
+  const c = bodyOf("cargo");
+  for (const l of ['<span class="c-dim">PS C:\\code\\engine&gt;</span> cargo bench', '   Compiling engine v0.4.0', '<span class="c-ok">    Finished</span> bench [optimized] in 18.2s', 'pathfind/astar   <span class="c-b">1.82 ms</span>  <span class="c-ok">−31.4%</span>', 'pathfind/jps     <span class="c-b">0.97 ms</span>  <span class="c-ok">−12.0%</span>']) line(c, l);
+  const c2 = bodyOf("claude2");
+  for (const l of ['<span class="c-w">claude ›</span> make astar allocate less', '  ● Read src/astar.rs', '  ● Update src/astar.rs <span class="c-ok">+14</span> <span class="c-er">−22</span>', 'Reused the open-set buffer between calls.']) line(c2, l);
+  browserBody(bodyOf("site"));
+  const o2 = bodyOf("omp2");
+  for (const l of ['<span class="c-acc">›</span> scrape the next 10 pages too?', '<span class="c-w">?</span> This hits the rate limit. Continue slower?', '  <span class="c-b">› Yes, 1 request a second</span>', '    No, stop here']) line(o2, l);
+}
+async function heroLoop() {
+  for (;;) {
+    for (const id of ["omp", "codex", "chat"]) { bodyOf(id).innerHTML = ""; Object.assign(AGENTS[id], { state: "", what: "idle" }); }
+    renderSidebar();
+    usage(74, 61);
+    await Promise.all([ompScript(), codexScript(), chatScript()]);
+    await sleep(4000);
+  }
+}
+staticBodies();
+render();
+heroLoop();
+
+// =====================================================================
+// ObliChat demo
+// =====================================================================
+const MODELS = { claude: ["Claude Opus 5.5", ["Low", "Medium", "High", "Max"]], gpt: ["GPT-5.6 Luna", ["Minimal", "Low", "Medium", "High"]], omp: ["omp · auto", ["Low", "Medium", "High"]] };
+const chat = { p: "claude", effort: "High", busy: false, topics: 1, topic: 1, armed: false };
+const tx = $("tx");
+const add = (cls, html) => {
+  const el = document.createElement("div");
+  el.className = cls;
+  el.innerHTML = html;
+  tx.append(el);
+  tx.scrollTop = tx.scrollHeight;
+  return el;
+};
+async function stream(el, text) {
+  for (const w of text.split(" ")) { el.innerHTML += (el.textContent ? " " : "") + w; tx.scrollTop = tx.scrollHeight; await sleep(38); }
+}
+function setProvider(p, announce = true) {
+  if (p === chat.p) return;
+  chat.p = p;
+  for (const b of $("prov").children) b.classList.toggle("on", b.dataset.p === p);
+  $("model").firstElementChild.textContent = MODELS[p][0];
+  const levels = MODELS[p][1];
+  if (!levels.includes(chat.effort)) chat.effort = levels[levels.length - 1];
+  $("effort").firstElementChild.textContent = chat.effort;
+  if (announce) add("switch", `switched to ${MODELS[p][0]} · same topic`);
+}
+$("prov").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b) setProvider(b.dataset.p); });
+$("effort").onclick = () => {
+  const levels = MODELS[chat.p][1];
+  chat.effort = levels[(levels.indexOf(chat.effort) + 1) % levels.length];
+  $("effort").firstElementChild.textContent = chat.effort;
+};
+$("model").onclick = () => setProvider({ claude: "gpt", gpt: "omp", omp: "claude" }[chat.p]);
+$("push").onclick = () => {
+  chat.armed = !chat.armed;
+  $("push").classList.toggle("armed", chat.armed);
+  $("push").lastElementChild.textContent = chat.armed ? "Push when done" : "Push";
+};
+$("newtopic").onclick = () => {
+  chat.topics++; chat.topic = chat.topics;
+  $("tn").textContent = `${chat.topic}/${chat.topics}`;
+  $("tt").firstChild.textContent = "New topic ";
+  tx.innerHTML = "";
+  add("switch", "clean session · the old topic stays in history");
+};
+$("ask").addEventListener("input", () => $("send").classList.toggle("ready", !!$("ask").value.trim()));
+$("ask").addEventListener("keydown", (e) => { if (e.key === "Enter") ask($("ask").value); });
+$("send").onclick = () => ask($("ask").value);
+$("chips").addEventListener("click", (e) => { const b = e.target.closest("[data-say]"); if (b) ask(b.dataset.say); });
+
+async function ask(text) {
+  text = text.trim();
+  if (!text || chat.busy) return;
+  chat.busy = true;
+  $("ask").value = "";
+  $("send").classList.remove("ready");
+  add("mu", text.replace(/</g, "&lt;"));
+  await sleep(400);
+  const thinking = add("think", `<span class="shimmer">Thinking</span>`);
+  await sleep(900 + (chat.effort === "Max" || chat.effort === "High" ? 700 : 0));
+  thinking.innerHTML = `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m3.5 8.5 3 3 6-7" /> </svg><span>Thought for ${chat.effort === "Max" ? 6 : chat.effort === "High" ? 4 : 1}s · ${MODELS[chat.p][0]} · ${chat.effort}</span>`;
+  if (/image|banner|picture|draw|pixel/i.test(text)) await imageReply();
+  else await textReply(text);
+  if (chat.armed) { await sleep(500); add("tool", `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 13V3.5M4 7.25L8 3.25l4 4" /> </svg><b>Pushed</b><code>main → origin · 1 commit</code>`); }
+  chat.busy = false;
+}
+async function textReply(text) {
+  add("tool", `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="7" cy="7" r="4.5" /> <path d="M10.5 10.5l3 3" /> </svg><b>Read</b><code>src/cart/total.ts</code>`);
+  await sleep(500);
+  add("tool", `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="7" cy="7" r="4.5" /> <path d="M10.5 10.5l3 3" /> </svg><b>Grep</b><code>"toFixed" · 2 hits</code>`);
+  await sleep(500);
+  const a = add("ma", "");
+  await stream(a, /round/i.test(text)
+    ? "<code>tax.ts</code> rounds each line, then <code>total.ts</code> rounds the sum again. Round once, at the end, and the receipt adds up."
+    : `Sure. I'll answer as ${MODELS[chat.p][0]} at ${chat.effort} effort; switch the provider below and the same topic carries on.`);
+}
+async function imageReply() {
+  const card = add("gen", `<div class="field"><i></i><i></i><i></i><i></i></div><span class="pill"><span class="shimmer">Creating image</span><small>0s</small></span><canvas></canvas>`);
+  const started = Date.now();
+  const timer = setInterval(() => { card.querySelector("small").textContent = `${Math.round((Date.now() - started) / 1000)}s`; }, 1000);
+  pixelScene(card.querySelector("canvas"), 96, 60, 11 + chat.topics);
+  await sleep(3600);
+  clearInterval(timer);
+  card.classList.add("done");
+  await sleep(900);
+  const a = add("ma", "");
+  await stream(a, "Here is a pixel-art banner: dusk over the hills, sized 16:10. Click it to open it in ObliOne's image viewer.");
+}
+async function chatIntro() {
+  add("mu", `<canvas class="att"></canvas>The total on this receipt is one cent off. Why?`);
+  pixelReceipt(tx.querySelector(".att"));
+  add("think", `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m3.5 8.5 3 3 6-7" /> </svg><span>Thought for 4s · Claude Opus 5.5 · High</span>`);
+  add("tool", `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="7" cy="7" r="4.5" /> <path d="M10.5 10.5l3 3" /> </svg><b>Read</b><code>src/cart/total.ts</code>`);
+  add("ma", "Each line is rounded in <code>tax.ts</code> and the sum is rounded again in <code>total.ts</code>. Rounding once at the end fixes it.");
+}
+function pixelReceipt(canvas) {
+  canvas.width = 60; canvas.height = 36;
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#f6f3ee"; g.fillRect(0, 0, 60, 36);
+  g.fillStyle = "#1c1917";
+  for (let y = 5; y < 26; y += 4) { g.fillRect(5, y, 14 + ((y * 7) % 13), 2); g.fillRect(44, y, 10, 2); }
+  g.fillStyle = "#e11d48"; g.fillRect(38, 29, 17, 3);
+}
+chatIntro();
+$("feats").addEventListener("click", (e) => {
+  const f = e.target.closest("[data-demo]");
+  if (!f) return;
+  for (const x of $("feats").children) x.classList.toggle("on", x === f);
+  const demo = f.dataset.demo;
+  if (demo === "switch") setProvider(chat.p === "claude" ? "gpt" : "claude");
+  if (demo === "effort") $("effort").click();
+  if (demo === "image") ask("Make a pixel-art banner for the shop");
+  if (demo === "topics") $("newtopic").click();
+  if (demo === "push") { if (!chat.armed) $("push").click(); ask("Why does the total round twice?"); }
+});
+
+// ---------- the palette types its query when it comes into view ----------
+new IntersectionObserver((entries, obs) => {
+  if (!entries.some((e) => e.isIntersecting)) return;
+  obs.disconnect();
+  const el = $("typed"), text = "download";
+  let i = 0;
+  const step = () => { el.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(step, 55); };
+  step();
+}, { threshold: 0.6 }).observe($("get"));
+addEventListener("keydown", (e) => {
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "p") { e.preventDefault(); $("get").scrollIntoView({ behavior: "smooth", block: "center" }); }
+});
+</script>
+</body>
+</html>
