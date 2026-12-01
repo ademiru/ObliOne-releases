@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ObliOne — every agent gets a pane</title>
-<meta name="description" content="ObliOne is a Windows-native workspace for AI coding agents: omp, Codex and Claude Code side by side in lit split panes, with ObliChat, a built-in browser and git that needs no git.">
+<title data-i18n="title">ObliOne — every agent gets a pane</title>
+<meta name="description" data-i18n-attr="content:desc" content="ObliOne is a Windows-native workspace for AI coding agents: omp, Codex and Claude Code side by side in lit split panes, with ObliChat, a built-in browser and git that needs no git.">
 <meta name="theme-color" content="#000000">
-<meta property="og:title" content="ObliOne — every agent gets a pane">
-<meta property="og:description" content="omp, Codex and Claude Code side by side, in one window. Plus ObliChat: one chat for every model.">
+<meta property="og:title" data-i18n-attr="content:title" content="ObliOne — every agent gets a pane">
+<meta property="og:description" data-i18n-attr="content:og.desc" content="omp, Codex and Claude Code side by side, in one window. Plus ObliChat: one chat for every model.">
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -86,6 +86,9 @@
   .seg { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line-strong); border-radius: var(--pill); font: 500 12.5px var(--ui); background: color-mix(in srgb, var(--bg) 70%, transparent); }
   .seg button { padding: 5px 12px; border-radius: var(--pill); color: var(--muted); }
   .seg button[aria-pressed="true"] { background: var(--fg-strong); color: var(--on-primary); }
+  /* Language switch: the same pill, in the mono small-caps of the page's labels. */
+  .seg.lang { font: 500 11px var(--mono); letter-spacing: 0.12em; }
+  .seg.lang button { padding: 5px 9px; }
   .ghost { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: var(--pill); color: var(--muted); font-size: 14px; }
   .ghost:hover { color: var(--fg-strong); background: var(--raise-2); }
   .ghost svg { width: 16px; height: 16px; fill: currentColor; }
@@ -375,6 +378,12 @@
     .try::before, .try::after { width: 16px; }
     .cbar .pick.effort, .push span { display: none; }
   }
+  @media (max-width: 640px) {
+    .top nav .links { display: none; }
+  }
+  @media (max-width: 480px) {
+    .top nav > .ghost span { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition: none !important; }
   }
@@ -386,53 +395,57 @@
   <header class="top">
     <a href="./" aria-label="ObliOne"><svg class="wordmark" viewBox="0 0 164 40" role="img" aria-label="ObliOne" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="wmfade" gradientUnits="userSpaceOnUse" x1="70" y1="0" x2="160" y2="0"><stop offset=".72" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".1"/></linearGradient></defs><circle class="obli" style="--i:0" cx="15" cy="20" r="12"/><g class="obli" style="--i:1"><path d="M33.5 6V32"/><circle cx="40" cy="25.5" r="6.5"/></g><path class="obli" style="--i:2" d="M53 6V32"/><g class="obli" style="--i:3"><path d="M60.5 19V32"/><circle cx="60.5" cy="11.5" r="2" fill="currentColor" stroke="none"/></g><path class="one" pathLength="1" transform="translate(-7 0)" stroke="url(#wmfade)" d="M90 9C80 8 74 20 77 27C80 34 94 32 98 21C101 12 95 7 89 10C85 12 88 17 96 17C101 17 103 20 103 24L103 32L103 24C103 19 107 17 110.5 17C114 17 116 19 116 23L116 28C116 31 118 32 121 31C127 29 132 24 131 20C130 16 124 17 122 22C120 28 125 33 132 31C140 29 148 23 160 21"/></svg></a>
     <nav>
-      <span class="links"><a class="ghost" href="#chat">ObliChat</a><a class="ghost" href="#get">Download</a></span>
-      <div class="seg" role="group" aria-label="Theme">
+      <span class="links"><a class="ghost" href="#chat">ObliChat</a><a class="ghost" href="#get" data-i18n="nav.download">Download</a></span>
+      <div class="seg" role="group" aria-label="Theme" data-i18n-attr="aria-label:theme">
         <button data-set="oled" aria-pressed="true">OLED</button>
         <button data-set="pastel" aria-pressed="false">Pastel</button>
       </div>
-      <a class="ghost" href="https://github.com/ademiru/ObliOne-releases/releases"><svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>Releases</span></a>
+      <div class="seg lang" role="group" aria-label="Language" data-i18n-attr="aria-label:lang">
+        <button data-lang="en" lang="en" title="English" aria-pressed="true">EN</button>
+        <button data-lang="tr" lang="tr" title="Türkçe" aria-pressed="false">TR</button>
+      </div>
+      <a class="ghost" href="https://github.com/ademiru/ObliOne-releases/releases"><svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span data-i18n="nav.releases">Releases</span></a>
     </nav>
   </header>
 
   <section class="hero">
     <canvas class="pix sky" id="sky" aria-hidden="true"></canvas>
-    <p class="eyebrow pixel"><i></i>An agent workspace for Windows</p>
-    <h1>Every agent gets a <span class="lit-word">pane</span>.</h1>
-    <p class="sub">omp, Codex and Claude Code side by side in one Windows window. <b>Watch them work, hand off between them, push when they're done</b>, without living in a terminal.</p>
+    <p class="eyebrow pixel"><i></i><span data-i18n="hero.eyebrow">An agent workspace for Windows</span></p>
+    <h1 data-i18n="hero.title">Every agent gets a <span class="lit-word">pane</span>.</h1>
+    <p class="sub" data-i18n="hero.sub">omp, Codex and Claude Code side by side in one Windows window. <b>Watch them work, hand off between them, push when they're done</b>, without living in a terminal.</p>
     <div class="cta">
       <a class="primary dl" href="https://github.com/ademiru/ObliOne-releases/releases/latest/download/ObliOne-setup.exe" download>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
-        Download for Windows <small class="dl-meta"></small>
+        <span data-i18n="hero.download">Download for Windows</span> <small class="dl-meta"></small>
       </a>
-      <a class="kbdhint" href="#get"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> everything else</a>
+      <a class="kbdhint" href="#get"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> <span data-i18n="hero.more">everything else</span></a>
     </div>
-    <p class="try pixel"><span>Try it</span><b>click spaces, tabs, panes and +</b></p>
+    <p class="try pixel"><span data-i18n="hero.try">Try it</span><b data-i18n="hero.tryHint">click spaces, tabs, panes and +</b></p>
 
     <div class="stage">
-      <div class="app" id="app" aria-label="ObliOne, interactive preview">
+      <div class="app" id="app" aria-label="ObliOne, interactive preview" data-i18n-attr="aria-label:app.label">
         <aside class="sb">
-          <div class="sb-brand"><svg class="mark" viewBox="0 0 164 40" role="img" aria-label="ObliOne" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="wmfade2" gradientUnits="userSpaceOnUse" x1="70" y1="0" x2="160" y2="0"><stop offset=".72" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".1"/></linearGradient></defs><circle cx="15" cy="20" r="12"/><path d="M33.5 6V32"/><circle cx="40" cy="25.5" r="6.5"/><path d="M53 6V32"/><path d="M60.5 19V32"/><circle cx="60.5" cy="11.5" r="2" fill="currentColor" stroke="none"/><path transform="translate(-7 0)" stroke="url(#wmfade2)" d="M90 9C80 8 74 20 77 27C80 34 94 32 98 21C101 12 95 7 89 10C85 12 88 17 96 17C101 17 103 20 103 24L103 32L103 24C103 19 107 17 110.5 17C114 17 116 19 116 23L116 28C116 31 118 32 121 31C127 29 132 24 131 20C130 16 124 17 122 22C120 28 125 33 132 31C140 29 148 23 160 21"/></svg><button class="ib" id="rail" title="Collapse sidebar"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <rect x="2" y="3" width="12" height="10" rx="2" /> <path d="M6.5 3v10" /> </svg></button></div>
-          <button class="jump" id="jump"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="7" cy="7" r="4.5" /> <path d="M10.5 10.5l3 3" /> </svg><span>Jump to…</span><kbd>Ctrl+Shift+P</kbd></button>
-          <div class="side-head"><span>Spaces</span><button class="ib" title="New space" style="width:22px;height:22px"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 3.5v9M3.5 8h9" /> </svg></button></div>
+          <div class="sb-brand"><svg class="mark" viewBox="0 0 164 40" role="img" aria-label="ObliOne" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="wmfade2" gradientUnits="userSpaceOnUse" x1="70" y1="0" x2="160" y2="0"><stop offset=".72" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".1"/></linearGradient></defs><circle cx="15" cy="20" r="12"/><path d="M33.5 6V32"/><circle cx="40" cy="25.5" r="6.5"/><path d="M53 6V32"/><path d="M60.5 19V32"/><circle cx="60.5" cy="11.5" r="2" fill="currentColor" stroke="none"/><path transform="translate(-7 0)" stroke="url(#wmfade2)" d="M90 9C80 8 74 20 77 27C80 34 94 32 98 21C101 12 95 7 89 10C85 12 88 17 96 17C101 17 103 20 103 24L103 32L103 24C103 19 107 17 110.5 17C114 17 116 19 116 23L116 28C116 31 118 32 121 31C127 29 132 24 131 20C130 16 124 17 122 22C120 28 125 33 132 31C140 29 148 23 160 21"/></svg><button class="ib" id="rail" title="Collapse sidebar" data-i18n-attr="title:app.collapse"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <rect x="2" y="3" width="12" height="10" rx="2" /> <path d="M6.5 3v10" /> </svg></button></div>
+          <button class="jump" id="jump"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="7" cy="7" r="4.5" /> <path d="M10.5 10.5l3 3" /> </svg><span data-i18n="app.jump">Jump to…</span><kbd>Ctrl+Shift+P</kbd></button>
+          <div class="side-head"><span data-i18n="app.spaces">Spaces</span><button class="ib" title="New space" data-i18n-attr="title:app.newSpace" style="width:22px;height:22px"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 3.5v9M3.5 8h9" /> </svg></button></div>
           <div class="spaces" id="spaces"></div>
           <p class="sb-hint" id="hint"></p>
           <div class="usage">
-            <div class="h"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M2.75 11.25a5.25 5.25 0 1 1 10.5 0" /> <path d="M8 11.25l2.5-3.5" /> <path d="M4.5 12.75h7" /> </svg>Usage<small id="tok">436.7M today</small></div>
+            <div class="h"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M2.75 11.25a5.25 5.25 0 1 1 10.5 0" /> <path d="M8 11.25l2.5-3.5" /> <path d="M4.5 12.75h7" /> </svg><span data-i18n="app.usage">Usage</span><small id="tok">436.7M today</small></div>
             <div class="r">Claude <b id="u-c">74% left</b></div><div class="meter"><i id="m-c" style="width:74%"></i></div>
             <div class="r">ChatGPT <b id="u-g">61% left</b></div><div class="meter"><i id="m-g" style="width:61%"></i></div>
           </div>
-          <button class="settings"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="8" cy="8" r="2" /> <path d="M8 2.5v1.5M8 12v1.5M2.5 8H4M12 8h1.5M4.1 4.1l1.1 1.1M10.8 10.8l1.1 1.1M4.1 11.9l1.1-1.1M10.8 5.2l1.1-1.1" /> </svg><span>Settings</span><kbd>Ctrl+,</kbd></button>
+          <button class="settings"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="8" cy="8" r="2" /> <path d="M8 2.5v1.5M8 12v1.5M2.5 8H4M12 8h1.5M4.1 4.1l1.1 1.1M10.8 10.8l1.1 1.1M4.1 11.9l1.1-1.1M10.8 5.2l1.1-1.1" /> </svg><span data-i18n="app.settings">Settings</span><kbd>Ctrl+,</kbd></button>
         </aside>
         <div class="main">
           <div class="tb">
             <span class="space" id="tb-space"></span>
             <div class="tabs" id="tabs"></div>
-            <button class="ib" id="plus" title="New pane  Ctrl+Shift+O"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 3.5v9M3.5 8h9" /> </svg></button>
-            <button class="omp" id="omp-btn" title="Start omp"><svg viewBox="0 0 12 10" shape-rendering="crispEdges" width="15" height="13"><defs><linearGradient id="pi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f84fcc"/><stop offset=".5" stop-color="#9362f4"/><stop offset="1" stop-color="#00dbe4"/></linearGradient></defs><g fill="url(#pi)"><rect x="0" y="0" width="1.02" height="2.02"/><rect x="1" y="0" width="1.02" height="2.02"/><rect x="2" y="0" width="1.02" height="2.02"/><rect x="3" y="0" width="1.02" height="2.02"/><rect x="4" y="0" width="1.02" height="2.02"/><rect x="5" y="0" width="1.02" height="2.02"/><rect x="6" y="0" width="1.02" height="2.02"/><rect x="7" y="0" width="1.02" height="2.02"/><rect x="8" y="0" width="1.02" height="2.02"/><rect x="9" y="0" width="1.02" height="2.02"/><rect x="10" y="0" width="1.02" height="2.02"/><rect x="11" y="0" width="1.02" height="2.02"/><rect x="3" y="2" width="1.02" height="2.02"/><rect x="4" y="2" width="1.02" height="2.02"/><rect x="7" y="2" width="1.02" height="2.02"/><rect x="8" y="2" width="1.02" height="2.02"/><rect x="3" y="4" width="1.02" height="2.02"/><rect x="4" y="4" width="1.02" height="2.02"/><rect x="7" y="4" width="1.02" height="2.02"/><rect x="8" y="4" width="1.02" height="2.02"/><rect x="3" y="6" width="1.02" height="2.02" opacity=".45"/><rect x="4" y="6" width="1.02" height="2.02" opacity=".45"/><rect x="7" y="6" width="1.02" height="2.02"/><rect x="8" y="6" width="1.02" height="2.02"/><rect x="7" y="8" width="1.02" height="2.02"/><rect x="8" y="8" width="1.02" height="2.02"/></g></svg><span>omp</span></button>
+            <button class="ib" id="plus" title="New pane  Ctrl+Shift+O" data-i18n-attr="title:app.newPane"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 3.5v9M3.5 8h9" /> </svg></button>
+            <button class="omp" id="omp-btn" title="Start omp" data-i18n-attr="title:app.startOmp"><svg viewBox="0 0 12 10" shape-rendering="crispEdges" width="15" height="13"><defs><linearGradient id="pi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f84fcc"/><stop offset=".5" stop-color="#9362f4"/><stop offset="1" stop-color="#00dbe4"/></linearGradient></defs><g fill="url(#pi)"><rect x="0" y="0" width="1.02" height="2.02"/><rect x="1" y="0" width="1.02" height="2.02"/><rect x="2" y="0" width="1.02" height="2.02"/><rect x="3" y="0" width="1.02" height="2.02"/><rect x="4" y="0" width="1.02" height="2.02"/><rect x="5" y="0" width="1.02" height="2.02"/><rect x="6" y="0" width="1.02" height="2.02"/><rect x="7" y="0" width="1.02" height="2.02"/><rect x="8" y="0" width="1.02" height="2.02"/><rect x="9" y="0" width="1.02" height="2.02"/><rect x="10" y="0" width="1.02" height="2.02"/><rect x="11" y="0" width="1.02" height="2.02"/><rect x="3" y="2" width="1.02" height="2.02"/><rect x="4" y="2" width="1.02" height="2.02"/><rect x="7" y="2" width="1.02" height="2.02"/><rect x="8" y="2" width="1.02" height="2.02"/><rect x="3" y="4" width="1.02" height="2.02"/><rect x="4" y="4" width="1.02" height="2.02"/><rect x="7" y="4" width="1.02" height="2.02"/><rect x="8" y="4" width="1.02" height="2.02"/><rect x="3" y="6" width="1.02" height="2.02" opacity=".45"/><rect x="4" y="6" width="1.02" height="2.02" opacity=".45"/><rect x="7" y="6" width="1.02" height="2.02"/><rect x="8" y="6" width="1.02" height="2.02"/><rect x="7" y="8" width="1.02" height="2.02"/><rect x="8" y="8" width="1.02" height="2.02"/></g></svg><span>omp</span></button>
             <span class="fill"></span>
             <span class="ib"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="8" cy="8" r="5.5" /> <path d="M2.5 8h11M8 2.5c1.5 1.6 2.2 3.4 2.2 5.5S9.5 11.9 8 13.5C6.5 11.9 5.8 10.1 5.8 8S6.5 4.1 8 2.5z" /> </svg></span><span class="sep"></span>
-            <span class="lab"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M2.75 11.25a5.25 5.25 0 1 1 10.5 0" /> <path d="M8 11.25l2.5-3.5" /> <path d="M4.5 12.75h7" /> </svg><span>Usage</span></span><span class="lab"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M2 4.5a1 1 0 0 1 1-1h3.2l1.5 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" /> </svg><span>Files</span></span>
+            <span class="lab"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M2.75 11.25a5.25 5.25 0 1 1 10.5 0" /> <path d="M8 11.25l2.5-3.5" /> <path d="M4.5 12.75h7" /> </svg><span data-i18n="app.usage">Usage</span></span><span class="lab"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M2 4.5a1 1 0 0 1 1-1h3.2l1.5 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" /> </svg><span data-i18n="app.files">Files</span></span>
             <span class="sep"></span>
             <span class="wc"><span><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M3.5 8h9" /> </svg></span><span><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <rect x="3.5" y="3.5" width="9" height="9" rx="1.5" /> </svg></span><span><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /> </svg></span></span>
           </div>
@@ -445,9 +458,9 @@
           <button data-add="chat"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M3 4.25A1.75 1.75 0 0 1 4.75 2.5h6.5A1.75 1.75 0 0 1 13 4.25v4.5a1.75 1.75 0 0 1-1.75 1.75H7.5L4.5 13v-2.5h0A1.5 1.5 0 0 1 3 9z" /> <path d="M5.75 6.5h4.5" /> </svg>ObliChat</button>
           <hr>
           <button data-add="shell"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <rect x="2" y="3" width="12" height="10" rx="2" /> <path d="M5 6.5L7 8l-2 1.5M8.5 10h2.5" /> </svg>PowerShell</button>
-          <button data-add="browser"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="8" cy="8" r="5.5" /> <path d="M2.5 8h11M8 2.5c1.5 1.6 2.2 3.4 2.2 5.5S9.5 11.9 8 13.5C6.5 11.9 5.8 10.1 5.8 8S6.5 4.1 8 2.5z" /> </svg>Browser<kbd>Ctrl+Shift+B</kbd></button>
+          <button data-add="browser"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="8" cy="8" r="5.5" /> <path d="M2.5 8h11M8 2.5c1.5 1.6 2.2 3.4 2.2 5.5S9.5 11.9 8 13.5C6.5 11.9 5.8 10.1 5.8 8S6.5 4.1 8 2.5z" /> </svg><span data-i18n="app.browser">Browser</span><kbd>Ctrl+Shift+B</kbd></button>
         </div>
-        <div class="toast" id="toast"><strong>omp finished in shop</strong>2 files changed · tests pass<div class="acts"><span>Review</span><span>Push</span></div></div>
+        <div class="toast" id="toast"><strong data-i18n="toast.title">omp finished in shop</strong><span data-i18n="toast.body">2 files changed · tests pass</span><div class="acts"><span data-i18n="toast.review">Review</span><span>Push</span></div></div>
       </div>
     </div>
   </section>
@@ -457,27 +470,27 @@
   <section id="chat">
     <div class="head2">
       <p class="eyebrow pixel"><i></i>ObliChat</p>
-      <h2>One chat. <span class="lit-word">Every</span> model.</h2>
-      <p>Claude, GPT and omp's models in the same conversation. Switch mid-topic, turn the effort up, paste a screenshot, make an image. No terminal needed.</p>
+      <h2 data-i18n="chat.title">One chat. <span class="lit-word">Every</span> model.</h2>
+      <p data-i18n="chat.lead">Claude, GPT and omp's models in the same conversation. Switch mid-topic, turn the effort up, paste a screenshot, make an image. No terminal needed.</p>
     </div>
     <div class="chatsec">
       <div class="feats" id="feats">
-        <button class="feat on" data-demo="switch"><canvas class="pix" data-icon="swap"></canvas><div><b>Switch models mid-topic</b><span>From Claude to GPT and back, same conversation. Click a provider below.</span></div></button>
-        <button class="feat" data-demo="effort"><canvas class="pix" data-icon="bolt"></canvas><div><b>Effort, per message</b><span>Low for quick edits, Max for the hard bug. Each provider's own levels.</span></div></button>
-        <button class="feat" data-demo="image"><canvas class="pix" data-icon="image"></canvas><div><b>Images, made and pasted</b><span>Paste screenshots with Ctrl+V. Generated images develop right in the chat.</span></div></button>
-        <button class="feat" data-demo="topics"><canvas class="pix" data-icon="stack"></canvas><div><b>Topics that keep their history</b><span>Start a clean session without losing the old one. Every topic stays until you delete it.</span></div></button>
-        <button class="feat" data-demo="push"><canvas class="pix" data-icon="arrow"></canvas><div><b>Push when done</b><span>Arm it, walk away. When the agent finishes, ObliOne commits and pushes.</span></div></button>
+        <button class="feat on" data-demo="switch"><canvas class="pix" data-icon="swap"></canvas><div><b data-i18n="feat.switch">Switch models mid-topic</b><span data-i18n="feat.switch.d">From Claude to GPT and back, same conversation. Click a provider below.</span></div></button>
+        <button class="feat" data-demo="effort"><canvas class="pix" data-icon="bolt"></canvas><div><b data-i18n="feat.effort">Effort, per message</b><span data-i18n="feat.effort.d">Low for quick edits, Max for the hard bug. Each provider's own levels.</span></div></button>
+        <button class="feat" data-demo="image"><canvas class="pix" data-icon="image"></canvas><div><b data-i18n="feat.image">Images, made and pasted</b><span data-i18n="feat.image.d">Paste screenshots with Ctrl+V. Generated images develop right in the chat.</span></div></button>
+        <button class="feat" data-demo="topics"><canvas class="pix" data-icon="stack"></canvas><div><b data-i18n="feat.topics">Topics that keep their history</b><span data-i18n="feat.topics.d">Start a clean session without losing the old one. Every topic stays until you delete it.</span></div></button>
+        <button class="feat" data-demo="push"><canvas class="pix" data-icon="arrow"></canvas><div><b data-i18n="feat.push">Push when done</b><span data-i18n="feat.push.d">Arm it, walk away. When the agent finishes, ObliOne commits and pushes.</span></div></button>
       </div>
       <div class="chat">
         <div class="ph"><span class="kind"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M3 4.25A1.75 1.75 0 0 1 4.75 2.5h6.5A1.75 1.75 0 0 1 13 4.25v4.5a1.75 1.75 0 0 1-1.75 1.75H7.5L4.5 13v-2.5h0A1.5 1.5 0 0 1 3 9z" /> <path d="M5.75 6.5h4.5" /> </svg></span><b>ObliChat</b><span class="path">C:\code\shop</span></div>
-        <div class="topics"><span class="n" id="tn">1/1</span><span class="t" id="tt">Checkout rounding <svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m4 6.5 4 4 4-4" /> </svg></span><button class="new" id="newtopic"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 3.5v9M3.5 8h9" /> </svg>New topic</button></div>
+        <div class="topics"><span class="n" id="tn">1/1</span><span class="t" id="tt"><span id="tt-name">Checkout rounding</span> <svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m4 6.5 4 4 4-4" /> </svg></span><button class="new" id="newtopic"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 3.5v9M3.5 8h9" /> </svg><span data-i18n="chat.newTopic">New topic</span></button></div>
         <div class="tx" id="tx"></div>
         <div class="chips" id="chips">
-          <button data-say="Make a pixel-art banner for the shop">Make a pixel-art banner</button>
-          <button data-say="Why does the total round twice?">Why does it round twice?</button>
+          <button data-say="Make a pixel-art banner for the shop" data-i18n="chip.banner">Make a pixel-art banner</button>
+          <button data-say="Why does the total round twice?" data-i18n="chip.round">Why does it round twice?</button>
         </div>
         <div class="composer">
-          <input id="ask" placeholder="Ask anything · @ files · / commands · paste images" autocomplete="off">
+          <input id="ask" placeholder="Ask anything · @ files · / commands · paste images" data-i18n-attr="placeholder:ask" autocomplete="off">
           <div class="cbar">
             <span class="ib"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m12.5 7.5-4.6 4.6a2.75 2.75 0 0 1-3.9-3.9l4.95-4.95a1.85 1.85 0 0 1 2.6 2.6L6.6 10.8a.9.9 0 0 1-1.3-1.3l4.25-4.25" /> </svg></span>
             <span class="prov" id="prov">
@@ -500,17 +513,17 @@
 
   <section>
     <div class="head2">
-      <p class="eyebrow pixel"><i></i>Under your fingers</p>
-      <h2>Everything sits on <span class="lit-word">Ctrl+Shift</span>.</h2>
-      <p>Plain Ctrl stays with your shell and your agents.</p>
+      <p class="eyebrow pixel"><i></i><span data-i18n="keys.eyebrow">Under your fingers</span></p>
+      <h2 data-i18n="keys.title">Everything sits on <span class="lit-word">Ctrl+Shift</span>.</h2>
+      <p data-i18n="keys.lead">Plain Ctrl stays with your shell and your agents.</p>
     </div>
     <div class="keys">
-      <div class="key"><canvas class="pix" data-icon="bot"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>O</kbd></div><h3>Start any agent</h3><p>omp, Codex, Claude Code or your own command, in a pane of its own. The sidebar shows what each one is doing and when it needs you.</p></div>
-      <div class="key"><canvas class="pix" data-icon="swap"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>H</kbd></div><h3>Hand off</h3><p>Out of tokens on one? Pass the work, with its context, to another agent and keep going.</p></div>
-      <div class="key"><canvas class="pix" data-icon="branch"></canvas><div class="combo"><kbd>↑</kbd><kbd>Push</kbd></div><h3>Git that needs no git</h3><p>Connect GitHub with a click. Changes read like a story, publish with one button.</p></div>
-      <div class="key"><canvas class="pix" data-icon="globe"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>B</kbd></div><h3>A browser beside the code</h3><p>Your dev server opens in a pane next to the agent building it, and agents can drive it.</p></div>
-      <div class="key"><canvas class="pix" data-icon="gauge"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>U</kbd></div><h3>Usage, before it runs out</h3><p>Claude and ChatGPT limits in the sidebar, with a warning before a window closes.</p></div>
-      <div class="key"><canvas class="pix" data-icon="star"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>,</kbd></div><h3>Yours</h3><p>OLED black or Pastel, the lit pane edge, fonts, launchers. Updates arrive inside the app.</p></div>
+      <div class="key"><canvas class="pix" data-icon="bot"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>O</kbd></div><h3 data-i18n="key.agent">Start any agent</h3><p data-i18n="key.agent.d">omp, Codex, Claude Code or your own command, in a pane of its own. The sidebar shows what each one is doing and when it needs you.</p></div>
+      <div class="key"><canvas class="pix" data-icon="swap"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>H</kbd></div><h3 data-i18n="key.handoff">Hand off</h3><p data-i18n="key.handoff.d">Out of tokens on one? Pass the work, with its context, to another agent and keep going.</p></div>
+      <div class="key"><canvas class="pix" data-icon="branch"></canvas><div class="combo"><kbd>↑</kbd><kbd>Push</kbd></div><h3 data-i18n="key.git">Git that needs no git</h3><p data-i18n="key.git.d">Connect GitHub with a click. Changes read like a story, publish with one button.</p></div>
+      <div class="key"><canvas class="pix" data-icon="globe"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>B</kbd></div><h3 data-i18n="key.browser">A browser beside the code</h3><p data-i18n="key.browser.d">Your dev server opens in a pane next to the agent building it, and agents can drive it.</p></div>
+      <div class="key"><canvas class="pix" data-icon="gauge"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>U</kbd></div><h3 data-i18n="key.usage">Usage, before it runs out</h3><p data-i18n="key.usage.d">Claude and ChatGPT limits in the sidebar, with a warning before a window closes.</p></div>
+      <div class="key"><canvas class="pix" data-icon="star"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>,</kbd></div><h3 data-i18n="key.yours">Yours</h3><p data-i18n="key.yours.d">OLED black or Pastel, the lit pane edge, fonts, launchers. Updates arrive inside the app.</p></div>
     </div>
   </section>
 
@@ -519,8 +532,8 @@
   <section class="get" id="get">
     <canvas class="pix orb" id="orb" aria-hidden="true"></canvas>
     <p class="eyebrow pixel"><i></i>Windows 10 · 11 · x64</p>
-    <h2>Get ObliOne</h2>
-    <div class="palette" role="listbox" aria-label="Download">
+    <h2 data-i18n="get.title">Get ObliOne</h2>
+    <div class="palette" role="listbox" aria-label="Download" data-i18n-attr="aria-label:get.label">
       <div class="q"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="7" cy="7" r="4.5" /> <path d="M10.5 10.5l3 3" /> </svg><span class="typed" id="typed"></span><kbd>Esc</kbd></div>
       <a class="opt sel dl" id="opt-dl" href="https://github.com/ademiru/ObliOne-releases/releases/latest/download/ObliOne-setup.exe" download>
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></span>
@@ -529,18 +542,18 @@
       </a>
       <a class="opt" id="opt-new" href="https://github.com/ademiru/ObliOne-releases/releases/latest">
         <span class="ico"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m3.5 8.5 3 3 6-7" /> </svg></span>
-        <span class="t"><b>What's new</b><small id="opt-new-meta">Release notes</small></span>
+        <span class="t"><b data-i18n="get.new">What's new</b><small id="opt-new-meta">Release notes</small></span>
       </a>
       <a class="opt" href="https://github.com/ademiru/ObliOne-releases/releases">
         <span class="ico"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span>
-        <span class="t"><b>All releases</b><small>Every version, signed</small></span>
+        <span class="t"><b data-i18n="get.all">All releases</b><small data-i18n="get.all.d">Every version, signed</small></span>
       </a>
     </div>
   </section>
 
   <footer>
     <span>ObliOne · © <span id="year">2026</span></span>
-    <span><a href="#chat">ObliChat</a> · <a href="https://github.com/ademiru/ObliOne-releases/releases">releases</a></span>
+    <span><a href="#chat">ObliChat</a> · <a href="https://github.com/ademiru/ObliOne-releases/releases" data-i18n="footer.releases">releases</a></span>
   </footer>
 </div>
 
@@ -550,6 +563,183 @@ const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sleep = (ms) => new Promise((r) => setTimeout(r, still ? 0 : ms));
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 $("year").textContent = new Date().getFullYear();
+
+// ---------- language: English lives in the HTML, Turkish in this dictionary ----------
+// Page text carries data-i18n="key" (its HTML) or data-i18n-attr="attr:key …"; text the
+// script writes goes through T(english, vars), keyed by the English itself.
+const TR = {
+  "title": "ObliOne — her ajana bir panel",
+  "desc": "ObliOne, yapay zekâ kodlama ajanları için Windows'a özel bir çalışma alanı: omp, Codex ve Claude Code ışıklı bölünmüş panellerde yan yana; yanında ObliChat, yerleşik bir tarayıcı ve git bilmeden kullanılan git.",
+  "og.desc": "omp, Codex ve Claude Code tek pencerede yan yana. Üstüne ObliChat: tüm modeller için tek sohbet.",
+  "nav.download": "İndir",
+  "theme": "Tema",
+  "lang": "Dil",
+  "nav.releases": "Sürümler",
+  "hero.eyebrow": "Windows için ajan çalışma alanı",
+  "hero.title": 'Her ajana bir <span class="lit-word">panel</span>.',
+  "hero.sub": "omp, Codex ve Claude Code tek bir Windows penceresinde yan yana. <b>Çalışmalarını izle, işi aralarında devret, bitince push et</b>; terminalde yaşamana gerek kalmadan.",
+  "hero.download": "Windows için indir",
+  "hero.more": "geri kalan her şey",
+  "hero.try": "Dene",
+  "hero.tryHint": "alanlara, sekmelere, panellere ve +'ya tıkla",
+  "app.label": "ObliOne, etkileşimli önizleme",
+  "app.collapse": "Kenar çubuğunu daralt",
+  "app.jump": "Her şeye atla…",
+  "app.spaces": "Alanlar",
+  "app.newSpace": "Yeni alan",
+  "app.usage": "Kullanım",
+  "app.settings": "Ayarlar",
+  "app.newPane": "Yeni panel  Ctrl+Shift+O",
+  "app.startOmp": "omp'yi başlat",
+  "app.files": "Dosyalar",
+  "app.browser": "Tarayıcı",
+  "toast.title": "omp, shop'ta işini bitirdi",
+  "toast.body": "2 dosya değişti · testler geçti",
+  "toast.review": "İncele",
+  "chat.title": 'Tek sohbet. <span class="lit-word">Her</span> model.',
+  "chat.lead": "Claude, GPT ve omp'nin modelleri aynı sohbette. Konunun ortasında model değiştir, düşünme seviyesini artır, ekran görüntüsü yapıştır, görsel üret. Terminale gerek yok.",
+  "feat.switch": "Konunun ortasında model değiştir",
+  "feat.switch.d": "Claude'dan GPT'ye ve geri, aynı sohbette. Aşağıdan bir sağlayıcı seç.",
+  "feat.effort": "Mesaj başına düşünme seviyesi",
+  "feat.effort.d": "Hızlı düzeltmelere Düşük, zorlu hatalara Maks. Her sağlayıcının kendi seviyeleri var.",
+  "feat.image": "Görsel üret, görsel yapıştır",
+  "feat.image.d": "Ekran görüntülerini Ctrl+V ile yapıştır. Üretilen görseller sohbetin içinde belirir.",
+  "feat.topics": "Geçmişini koruyan konular",
+  "feat.topics.d": "Eskisini kaybetmeden temiz bir oturum başlat. Her konu, sen silene kadar durur.",
+  "feat.push": "Bitince push et",
+  "feat.push.d": "Kur ve arkana yaslan. Ajan işini bitirince ObliOne commit'ler ve push eder.",
+  "chat.newTopic": "Yeni konu",
+  "chip.banner": "Piksel sanat afişi yap",
+  "chip.round": "Neden iki kez yuvarlıyor?",
+  "ask": "Her şeyi sor · @ dosyalar · / komutlar · görsel yapıştır",
+  "keys.eyebrow": "Parmaklarının ucunda",
+  "keys.title": 'Her şey <span class="lit-word">Ctrl+Shift</span> üzerinde.',
+  "keys.lead": "Yalın Ctrl, kabuğuna ve ajanlarına kalır.",
+  "key.agent": "İstediğin ajanı başlat",
+  "key.agent.d": "omp, Codex, Claude Code ya da kendi komutun, her biri kendi panelinde. Kenar çubuğu her birinin ne yaptığını ve sana ne zaman ihtiyaç duyduğunu gösterir.",
+  "key.handoff": "Devret",
+  "key.handoff.d": "Birinin token'ı mı bitti? İşi bağlamıyla birlikte başka bir ajana devret ve kaldığın yerden devam et.",
+  "key.git": "Git bilmeden git",
+  "key.git.d": "GitHub'ı tek tıkla bağla. Değişiklikler bir hikâye gibi okunur, tek düğmeyle yayınlanır.",
+  "key.browser": "Kodun yanında bir tarayıcı",
+  "key.browser.d": "Geliştirme sunucun, onu yazan ajanın yanındaki bir panelde açılır; ajanlar onu kendileri de kullanabilir.",
+  "key.usage": "Kullanım, bitmeden önce",
+  "key.usage.d": "Claude ve ChatGPT limitleri kenar çubuğunda; bir pencere kapanmadan önce uyarı gelir.",
+  "key.yours": "Tamamen senin",
+  "key.yours.d": "OLED siyah ya da Pastel, ışıklı panel kenarı, yazı tipleri, başlatıcılar. Güncellemeler uygulamanın içine gelir.",
+  "get.title": "Hemen başla",
+  "get.label": "İndir",
+  "get.new": "Yenilikler",
+  "get.all": "Tüm sürümler",
+  "get.all.d": "Her sürüm, imzalı",
+  "footer.releases": "sürümler",
+
+  // Written by the script, keyed by the English.
+  "Download ObliOne for Windows": "ObliOne'ı Windows için indir",
+  "Download ObliOne {v} for Windows": "ObliOne {v} sürümünü Windows için indir",
+  "Signed installer · updates itself": "İmzalı kurulum dosyası · kendini günceller",
+  "Release notes": "Sürüm notları",
+  "first release soon": "ilk sürüm yakında",
+  "download": "indir",
+  "Three agents on one repo. Each shows here what it is doing.": "Tek repoda üç ajan. Her biri ne yaptığını burada gösterir.",
+  "Run anything: shells, your own launchers.": "Ne istersen çalıştır: kabuklar, kendi başlatıcıların.",
+  "A dev server beside the agent that builds it.": "Geliştirme sunucusu, onu yazan ajanın hemen yanında.",
+  "agents": "ajanlar",
+  "Claude Opus · High": "Claude Opus · Yüksek",
+  "Split right": "Sağa böl",
+  "Split down": "Aşağı böl",
+  "Zoom": "Büyüt",
+  "Close": "Kapat",
+  "idle": "boşta",
+  "starting": "başlıyor",
+  "reading log": "log okuyor",
+  "fixing totals": "toplamları düzeltiyor",
+  "writing tests": "test yazıyor",
+  "reviewing": "inceliyor",
+  "needs you": "seni bekliyor",
+  "done": "bitti",
+  "done · 3m": "bitti · 3 dk",
+  "done · 2 files": "bitti · 2 dosya",
+  "done · 5 tests": "bitti · 5 test",
+  "{n}% left": "%{n} kaldı",
+  "{n}M today": "bugün {n}M",
+  "what changed today?": "bugün ne değişti?",
+  "Rounding fix, coupon tests, and a review. All green.": "Yuvarlama düzeltmesi, kupon testleri ve bir inceleme. Hepsi yeşil.",
+  "scraped {n} listings · live reload": "{n} ilan çekildi · canlı yenileme",
+  "fix the checkout total rounding": "ödeme toplamındaki yuvarlamayı düzelt",
+  "Totals now round once, at the end.": "Toplamlar artık tek sefer, en sonda yuvarlanıyor.",
+  "cover the coupon edge cases": "kuponun uç durumlarını test et",
+  "Review both diffs before I push?": "Push etmeden önce iki diff'e de bakar mısın?",
+  "Both clean. One nit: tax.ts rounds per line, so a receipt can be a cent off.": "İkisi de temiz. Ufak bir not: tax.ts her satırı ayrı yuvarlıyor, bu yüzden fiş bir kuruş şaşabilir.",
+  "↑ Push when done · armed": "↑ Bitince push et · kurulu",
+  "<h4>shop</h4><p>A small store front. Totals round once, in <code>total.ts</code>.</p><p>Run <code>bun test</code> before you push, or let ObliOne do it: arm <b>Push when done</b> and walk away.</p>":
+    "<h4>shop</h4><p>Küçük bir mağaza vitrini. Toplamlar <code>total.ts</code> içinde tek sefer yuvarlanır.</p><p>Push etmeden önce <code>bun test</code> çalıştır ya da bunu ObliOne'a bırak: <b>Bitince push et</b> seçeneğini kur ve arkana yaslan.</p>",
+  "make astar allocate less": "astar daha az bellek ayırsın",
+  "Reused the open-set buffer between calls.": "Açık küme arabelleğini çağrılar arasında yeniden kullandım.",
+  "scrape the next 10 pages too?": "sonraki 10 sayfayı da çeker misin?",
+  "This hits the rate limit. Continue slower?": "Bu, hız limitine takılır. Daha yavaş devam edeyim mi?",
+  "Yes, 1 request a second": "Evet, saniyede 1 istek",
+  "No, stop here": "Hayır, burada dur",
+  "Minimal": "Minimal",
+  "Low": "Düşük",
+  "Medium": "Orta",
+  "High": "Yüksek",
+  "Max": "Maks",
+  "Push when done": "Bitince push et",
+  "Checkout rounding": "Ödeme yuvarlaması",
+  "New topic": "Yeni konu",
+  "switched to {model} · same topic": "{model} modeline geçildi · aynı konu",
+  "clean session · the old topic stays in history": "temiz oturum · eski konu geçmişte duruyor",
+  "Make a pixel-art banner for the shop": "Mağaza için piksel sanat bir afiş yap",
+  "Why does the total round twice?": "Toplam neden iki kez yuvarlanıyor?",
+  "Thinking": "Düşünüyor",
+  "Thought for {n}s · {model} · {effort}": "{n} sn düşündü · {model} · {effort}",
+  "Pushed": "Push edildi",
+  "<code>tax.ts</code> rounds each line, then <code>total.ts</code> rounds the sum again. Round once, at the end, and the receipt adds up.":
+    "<code>tax.ts</code> her satırı yuvarlıyor, ardından <code>total.ts</code> toplamı bir kez daha yuvarlıyor. En sonda tek sefer yuvarla, fiş tutsun.",
+  "Sure. I'll answer as {model} at {effort} effort; switch the provider below and the same topic carries on.":
+    "Tabii. {model} olarak, {effort} düşünme seviyesinde cevaplıyorum; aşağıdan sağlayıcıyı değiştirirsen aynı konu kaldığı yerden sürer.",
+  "Creating image": "Görsel oluşturuluyor",
+  "{n}s": "{n} sn",
+  "Here is a pixel-art banner: dusk over the hills, sized 16:10. Click it to open it in ObliOne's image viewer.":
+    "İşte piksel sanat afişin: tepelerin üstünde alacakaranlık, 16:10 boyutunda. ObliOne'ın görsel görüntüleyicisinde açmak için tıkla.",
+  "The total on this receipt is one cent off. Why?": "Bu fişteki toplam bir kuruş tutmuyor. Neden?",
+  "Each line is rounded in <code>tax.ts</code> and the sum is rounded again in <code>total.ts</code>. Rounding once at the end fixes it.":
+    "Her satır <code>tax.ts</code> içinde yuvarlanıyor, toplam da <code>total.ts</code> içinde bir kez daha. En sonda tek sefer yuvarlamak sorunu çözer.",
+};
+const LANG_KEY = "oblione.site.lang";
+/** ?lang= wins, then the saved choice, then the browser's first English or Turkish language. */
+function pickLang() {
+  const asked = new URLSearchParams(location.search).get("lang");
+  if (asked === "en" || asked === "tr") return asked;
+  const saved = localStorage.getItem(LANG_KEY);
+  if (saved === "en" || saved === "tr") return saved;
+  for (const l of navigator.languages) {
+    const base = l.slice(0, 2).toLowerCase();
+    if (base === "en" || base === "tr") return base;
+  }
+  return "en";
+}
+let lang = pickLang();
+const T = (en, vars) => {
+  const s = (lang === "tr" && TR[en]) || en;
+  return vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : s;
+};
+const num = (n, digits) => n.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const STATIC = [...document.querySelectorAll("[data-i18n]")].map((el) => ({ el, key: el.dataset.i18n, en: el.innerHTML }));
+const ATTRS = [...document.querySelectorAll("[data-i18n-attr]")].flatMap((el) => el.dataset.i18nAttr.split(" ").map((pair) => {
+  const [attr, key] = pair.split(":");
+  return { el, attr, key, en: el.getAttribute(attr) };
+}));
+/** Script-written text that follows a language switch: `html()` renders the element's content. */
+const live = (el, html) => { el._i18n = html; el.dataset.live = ""; el.innerHTML = html(); return el; };
+function applyLang() {
+  document.documentElement.lang = lang;
+  for (const s of STATIC) s.el.innerHTML = lang === "tr" ? TR[s.key] : s.en;
+  for (const a of ATTRS) a.el.setAttribute(a.attr, lang === "tr" ? TR[a.key] : a.en);
+  for (const b of document.querySelectorAll(".seg [data-lang]")) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+}
+applyLang();
 
 // ---------- theme: the page wears the app's two themes ----------
 let palette = [];
@@ -561,7 +751,7 @@ const css = (name) => {
 const setTheme = (t) => {
   document.documentElement.dataset.theme = t;
   document.querySelector('meta[name="theme-color"]').content = t === "pastel" ? "#18181b" : "#000000";
-  for (const b of document.querySelectorAll(".seg button")) b.setAttribute("aria-pressed", String(b.dataset.set === t));
+  for (const b of document.querySelectorAll(".seg [data-set]")) b.setAttribute("aria-pressed", String(b.dataset.set === t));
   localStorage.setItem("oblione.site.theme", t);
   palette = [css("--pink"), css("--violet"), css("--cyan")];
   drawIcons();
@@ -599,25 +789,39 @@ function drawIcons() {
     }));
   }
 }
-for (const b of document.querySelectorAll(".seg button")) b.onclick = () => setTheme(b.dataset.set);
+for (const b of document.querySelectorAll(".seg [data-set]")) b.onclick = () => setTheme(b.dataset.set);
 setTheme(localStorage.getItem("oblione.site.theme") || "oled");
 
 // ---------- latest release ----------
+let release = null; // null until the API answers, false when there is no release yet
+function renderRelease() {
+  const metas = document.querySelectorAll(".dl-meta");
+  if (release === false) for (const s of metas) s.textContent = T("first release soon");
+  if (!release) {
+    $("opt-dl-title").textContent = T("Download ObliOne for Windows");
+    $("opt-dl-meta").textContent = T("Signed installer · updates itself");
+    $("opt-new-meta").textContent = T("Release notes");
+    return;
+  }
+  const mb = `${num(release.size / 1048576, 1)} MB`;
+  for (const s of metas) s.textContent = `v${release.version} · ${mb}`;
+  $("opt-dl-title").textContent = T("Download ObliOne {v} for Windows", { v: release.version });
+  $("opt-dl-meta").textContent = `${release.file} · ${mb}`;
+  $("opt-new-meta").textContent = new Date(release.date).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
+}
+renderRelease();
 fetch("https://api.github.com/repos/ademiru/ObliOne-releases/releases/latest")
   .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-  .then((release) => {
-    const exe = release.assets.find((a) => a.name === "ObliOne-setup.exe");
+  .then((latest) => {
+    const exe = latest.assets.find((a) => a.name === "ObliOne-setup.exe");
     if (!exe) return;
-    const version = release.tag_name.replace(/^v/, "");
-    const mb = `${(exe.size / 1048576).toFixed(1)} MB`;
-    for (const s of document.querySelectorAll(".dl-meta")) s.textContent = `v${version} · ${mb}`;
-    $("opt-dl-title").textContent = `Download ObliOne ${version} for Windows`;
-    $("opt-dl-meta").textContent = `${exe.name} · ${mb}`;
-    $("opt-new").href = release.html_url;
-    $("opt-new-meta").textContent = new Date(release.published_at).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+    release = { version: latest.tag_name.replace(/^v/, ""), size: exe.size, file: exe.name, date: latest.published_at };
+    $("opt-new").href = latest.html_url;
+    renderRelease();
   })
   .catch(() => {
-    for (const s of document.querySelectorAll(".dl-meta")) s.textContent = "first release soon";
+    release = false;
+    renderRelease();
   });
 
 // =====================================================================
@@ -929,17 +1133,17 @@ function renderSidebar() {
     for (const t of sp.tabs) for (const p of t.panes) {
       const a = AGENTS[p.id];
       if (!a) continue;
-      html.push(`<div class="arow${p.id === ui.focus ? " focus" : ""}" data-goto="${sp.id}:${t.id}:${p.id}"><span class="dot ${a.state}"></span><span>${a.label}</span><span class="what">${a.what}</span></div>`);
+      html.push(`<div class="arow${p.id === ui.focus ? " focus" : ""}" data-goto="${sp.id}:${t.id}:${p.id}"><span class="dot ${a.state}"></span><span>${a.label}</span><span class="what">${T(a.what)}</span></div>`);
     }
   }
   $("spaces").innerHTML = html.join("");
   const sp = spaceOf(ui.space);
   $("tb-space").innerHTML = `<span class="badge" style="background:${sp.color}">${sp.badge}</span>${sp.name}`;
-  $("hint").innerHTML = ui.space === "shop" ? "Three agents on one repo. Each shows here what it is doing." : ui.space === "engine" ? "Run anything: shells, your own launchers." : "A dev server beside the agent that builds it.";
+  $("hint").innerHTML = T(ui.space === "shop" ? "Three agents on one repo. Each shows here what it is doing." : ui.space === "engine" ? "Run anything: shells, your own launchers." : "A dev server beside the agent that builds it.");
 }
 function renderTabs() {
   const sp = spaceOf(ui.space);
-  $("tabs").innerHTML = sp.tabs.map((t) => `<button class="tab${t.id === ui.tab[ui.space] ? " on" : ""}" data-tab="${t.id}"><span class="kind">${ICON[t.kind]}</span>${t.title}<span class="x"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /> </svg></span></button>`).join("");
+  $("tabs").innerHTML = sp.tabs.map((t) => `<button class="tab${t.id === ui.tab[ui.space] ? " on" : ""}" data-tab="${t.id}"><span class="kind">${ICON[t.kind]}</span>${T(t.title)}<span class="x"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /> </svg></span></button>`).join("");
   for (const svg of $("tabs").querySelectorAll(".kind svg")) { svg.style.width = "14px"; svg.style.height = "14px"; }
 }
 function renderWork() {
@@ -955,7 +1159,8 @@ function renderWork() {
     if (n >= 3 && i === 0) el.style.gridRow = "1 / 3";
     if (n === 4 && i === 3) el.style.gridColumn = "1 / 3";
     el.dataset.pane = p.id;
-    el.innerHTML = `<div class="ph"><span class="kind">${ICON[p.kind]}</span><b>${p.title}</b><span class="path">${p.path}</span>${TOOLS}</div>`;
+    el.innerHTML = `<div class="ph"><span class="kind">${ICON[p.kind]}</span><b>${p.title}</b><span class="path">${T(p.path)}</span>${TOOLS}</div>`;
+    for (const tool of el.querySelectorAll(".tools [title]")) tool.title = T(tool.title);
     el.append(bodyOf(p.id));
     work.append(el);
   });
@@ -1015,24 +1220,29 @@ $("omp-btn").onclick = () => addPane("omp");
 const line = (body, html) => {
   const el = document.createElement("div");
   el.className = "l";
-  el.innerHTML = html;
+  if (typeof html === "function") live(el, html); else el.innerHTML = html;
   body.append(el);
   while (body.children.length > 24) body.firstChild.remove();
   return el;
 };
+/** Types `text` (English, shown in the page's language) after `prompt`. */
 async function typed(body, prompt, text) {
   const el = line(body, prompt);
   const span = document.createElement("span"), caret = document.createElement("span");
   caret.className = "caret";
   el.append(span, caret);
-  for (const ch of text) { span.textContent += ch; await sleep(35 + Math.random() * 40); }
+  for (let i = 1; i <= T(text).length; i++) { span.textContent = T(text).slice(0, i); await sleep(35 + Math.random() * 40); }
   caret.remove();
+  live(el, () => prompt + T(text));
 }
-const usage = (c, g) => {
-  $("m-c").style.width = `${c}%`; $("u-c").textContent = `${c}% left`;
-  $("m-g").style.width = `${g}%`; $("u-g").textContent = `${g}% left`;
-  $("m-g").parentElement.classList.toggle("low", g < 20);
-};
+const meter = { c: 74, g: 61 };
+const usage = (c, g) => { meter.c = c; meter.g = g; renderUsage(); };
+function renderUsage() {
+  $("m-c").style.width = `${meter.c}%`; $("u-c").textContent = T("{n}% left", { n: meter.c });
+  $("m-g").style.width = `${meter.g}%`; $("u-g").textContent = T("{n}% left", { n: meter.g });
+  $("m-g").parentElement.classList.toggle("low", meter.g < 20);
+  $("tok").textContent = T("{n}M today", { n: num(436.7, 1) });
+}
 async function bootPane(id, kind) {
   const b = bodyOf(id);
   if (kind === "browser") return browserBody(b);
@@ -1041,12 +1251,13 @@ async function bootPane(id, kind) {
   await typed(b, who, "what changed today?");
   status(id, "working", "reading log");
   await sleep(900); line(b, '  <span class="c-ok">✓</span> git log --since=today <span class="c-dim">· 6 commits</span>');
-  await sleep(900); line(b, "Rounding fix, coupon tests, and a review. All green.");
+  await sleep(900); line(b, () => T("Rounding fix, coupon tests, and a review. All green."));
   status(id, "done", "done");
 }
 function browserBody(b) {
   b.className = "pb browser";
-  b.innerHTML = `<div class="url"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="8" cy="8" r="5.5" /> <path d="M2.5 8h11M8 2.5c1.5 1.6 2.2 3.4 2.2 5.5S9.5 11.9 8 13.5C6.5 11.9 5.8 10.1 5.8 8S6.5 4.1 8 2.5z" /> </svg><span>localhost:5173</span></div><div class="site"><div><canvas></canvas><b>Pixel Market</b><small>scraped 1,284 listings · live reload</small></div></div>`;
+  b.innerHTML = `<div class="url"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="8" cy="8" r="5.5" /> <path d="M2.5 8h11M8 2.5c1.5 1.6 2.2 3.4 2.2 5.5S9.5 11.9 8 13.5C6.5 11.9 5.8 10.1 5.8 8S6.5 4.1 8 2.5z" /> </svg><span>localhost:5173</span></div><div class="site"><div><canvas></canvas><b>Pixel Market</b><small></small></div></div>`;
+  live(b.querySelector("small"), () => T("scraped {n} listings · live reload", { n: num(1284, 0) }));
   pixelScene(b.querySelector("canvas"), 80, 45, 3);
 }
 
@@ -1064,7 +1275,7 @@ async function ompScript() {
     ['  <span class="c-v">✎</span> Edit   src/cart/tax.ts  <span class="c-ok">+2</span> <span class="c-er">−2</span>', 800],
     ['  <span class="c-cy">▸</span> bun test cart  <span class="c-ok">14 passed</span>', 1100],
     ["", 200],
-    ['Totals now round once, at the end. <span class="c-dim">47s</span>', 300],
+    [() => `${T("Totals now round once, at the end.")} <span class="c-dim">47s</span>`, 300],
   ]) { await sleep(ms); line(b, html); }
   status("omp", "done", "done · 2 files");
   usage(71, 61);
@@ -1089,29 +1300,34 @@ async function chatScript() {
   const b = bodyOf("chat");
   b.style.fontFamily = "var(--ui)";
   await sleep(4200);
-  line(b, '<span style="display:inline-block;padding:5px 10px;border-radius:12px 12px 4px 12px;background:var(--raise-2);color:var(--fg-strong);white-space:normal">Review both diffs before I push?</span>').style.textAlign = "right";
+  line(b, () => `<span style="display:inline-block;padding:5px 10px;border-radius:12px 12px 4px 12px;background:var(--raise-2);color:var(--fg-strong);white-space:normal">${T("Review both diffs before I push?")}</span>`).style.textAlign = "right";
   status("chat", "working", "reviewing");
   await sleep(900);
   const a = line(b, "");
   a.style.whiteSpace = "normal";
-  for (const w of "Both clean. One nit: tax.ts rounds per line, so a receipt can be a cent off.".split(" ")) { a.textContent += (a.textContent ? " " : "") + w; await sleep(55); }
+  await stream(a, () => T("Both clean. One nit: tax.ts rounds per line, so a receipt can be a cent off."), 55, null);
   await sleep(500);
   status("chat", "blocked", "needs you");
-  line(b, '<span style="color:var(--done)">↑ Push when done · armed</span>');
+  line(b, () => `<span style="color:var(--done)">${T("↑ Push when done · armed")}</span>`);
   await sleep(2600);
   status("chat", "done", "done");
 }
 function staticBodies() {
   const r = bodyOf("readme");
   r.className = "pb reader";
-  r.innerHTML = `<h4>shop</h4><p>A small store front. Totals round once, in <code>total.ts</code>.</p><p>Run <code>bun test</code> before you push, or let ObliOne do it: arm <b>Push when done</b> and walk away.</p>`;
+  live(r.appendChild(document.createElement("div")), () => T("<h4>shop</h4><p>A small store front. Totals round once, in <code>total.ts</code>.</p><p>Run <code>bun test</code> before you push, or let ObliOne do it: arm <b>Push when done</b> and walk away.</p>"));
   const c = bodyOf("cargo");
   for (const l of ['<span class="c-dim">PS C:\\code\\engine&gt;</span> cargo bench', '   Compiling engine v0.4.0', '<span class="c-ok">    Finished</span> bench [optimized] in 18.2s', 'pathfind/astar   <span class="c-b">1.82 ms</span>  <span class="c-ok">−31.4%</span>', 'pathfind/jps     <span class="c-b">0.97 ms</span>  <span class="c-ok">−12.0%</span>']) line(c, l);
   const c2 = bodyOf("claude2");
-  for (const l of ['<span class="c-w">claude ›</span> make astar allocate less', '  ● Read src/astar.rs', '  ● Update src/astar.rs <span class="c-ok">+14</span> <span class="c-er">−22</span>', 'Reused the open-set buffer between calls.']) line(c2, l);
+  for (const l of [() => `<span class="c-w">claude ›</span> ${T("make astar allocate less")}`, '  ● Read src/astar.rs', '  ● Update src/astar.rs <span class="c-ok">+14</span> <span class="c-er">−22</span>', () => T("Reused the open-set buffer between calls.")]) line(c2, l);
   browserBody(bodyOf("site"));
   const o2 = bodyOf("omp2");
-  for (const l of ['<span class="c-acc">›</span> scrape the next 10 pages too?', '<span class="c-w">?</span> This hits the rate limit. Continue slower?', '  <span class="c-b">› Yes, 1 request a second</span>', '    No, stop here']) line(o2, l);
+  for (const l of [
+    () => `<span class="c-acc">›</span> ${T("scrape the next 10 pages too?")}`,
+    () => `<span class="c-w">?</span> ${T("This hits the rate limit. Continue slower?")}`,
+    () => `  <span class="c-b">› ${T("Yes, 1 request a second")}</span>`,
+    () => `    ${T("No, stop here")}`,
+  ]) line(o2, l);
 }
 async function heroLoop() {
   for (;;) {
@@ -1130,67 +1346,86 @@ heroLoop();
 // ObliChat demo
 // =====================================================================
 const MODELS = { claude: ["Claude Opus 5.5", ["Low", "Medium", "High", "Max"]], gpt: ["GPT-5.6 Luna", ["Minimal", "Low", "Medium", "High"]], omp: ["omp · auto", ["Low", "Medium", "High"]] };
-const chat = { p: "claude", effort: "High", busy: false, topics: 1, topic: 1, armed: false };
+const chat = { p: "claude", effort: "High", busy: false, topics: 1, topic: 1, topicName: "Checkout rounding", armed: false };
 const tx = $("tx");
 const add = (cls, html) => {
   const el = document.createElement("div");
   el.className = cls;
-  el.innerHTML = html;
+  if (typeof html === "function") live(el, html); else el.innerHTML = html;
   tx.append(el);
   tx.scrollTop = tx.scrollHeight;
   return el;
 };
-async function stream(el, text) {
-  for (const w of text.split(" ")) { el.innerHTML += (el.textContent ? " " : "") + w; tx.scrollTop = tx.scrollHeight; await sleep(38); }
+/** Writes `text()` out word by word, then keeps it in the page's language. */
+async function stream(el, text, ms = 38, box = tx) {
+  for (let i = 1; i <= text().split(" ").length; i++) {
+    el.innerHTML = text().split(" ").slice(0, i).join(" ");
+    if (box) box.scrollTop = box.scrollHeight;
+    await sleep(ms);
+  }
+  live(el, text);
+}
+function renderChat() {
+  $("model").firstElementChild.textContent = MODELS[chat.p][0];
+  $("effort").firstElementChild.textContent = T(chat.effort);
+  $("push").lastElementChild.textContent = T(chat.armed ? "Push when done" : "Push");
+  $("tt-name").textContent = T(chat.topicName);
 }
 function setProvider(p, announce = true) {
   if (p === chat.p) return;
   chat.p = p;
   for (const b of $("prov").children) b.classList.toggle("on", b.dataset.p === p);
-  $("model").firstElementChild.textContent = MODELS[p][0];
   const levels = MODELS[p][1];
   if (!levels.includes(chat.effort)) chat.effort = levels[levels.length - 1];
-  $("effort").firstElementChild.textContent = chat.effort;
-  if (announce) add("switch", `switched to ${MODELS[p][0]} · same topic`);
+  renderChat();
+  const model = MODELS[p][0];
+  if (announce) add("switch", () => T("switched to {model} · same topic", { model }));
 }
 $("prov").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b) setProvider(b.dataset.p); });
 $("effort").onclick = () => {
   const levels = MODELS[chat.p][1];
   chat.effort = levels[(levels.indexOf(chat.effort) + 1) % levels.length];
-  $("effort").firstElementChild.textContent = chat.effort;
+  renderChat();
 };
 $("model").onclick = () => setProvider({ claude: "gpt", gpt: "omp", omp: "claude" }[chat.p]);
 $("push").onclick = () => {
   chat.armed = !chat.armed;
   $("push").classList.toggle("armed", chat.armed);
-  $("push").lastElementChild.textContent = chat.armed ? "Push when done" : "Push";
+  renderChat();
 };
 $("newtopic").onclick = () => {
-  chat.topics++; chat.topic = chat.topics;
+  chat.topics++; chat.topic = chat.topics; chat.topicName = "New topic";
   $("tn").textContent = `${chat.topic}/${chat.topics}`;
-  $("tt").firstChild.textContent = "New topic ";
+  renderChat();
   tx.innerHTML = "";
-  add("switch", "clean session · the old topic stays in history");
+  add("switch", () => T("clean session · the old topic stays in history"));
 };
+renderChat();
 $("ask").addEventListener("input", () => $("send").classList.toggle("ready", !!$("ask").value.trim()));
 $("ask").addEventListener("keydown", (e) => { if (e.key === "Enter") ask($("ask").value); });
 $("send").onclick = () => ask($("ask").value);
-$("chips").addEventListener("click", (e) => { const b = e.target.closest("[data-say]"); if (b) ask(b.dataset.say); });
+$("chips").addEventListener("click", (e) => { const b = e.target.closest("[data-say]"); if (b) suggest(b.dataset.say); });
 
-async function ask(text) {
+const CHECK = `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m3.5 8.5 3 3 6-7" /> </svg>`;
+const thought = (n, model, effort) => `${CHECK}<span>${T("Thought for {n}s · {model} · {effort}", { n, model, effort: T(effort) })}</span>`;
+/** Asks one of the page's own prompts (English `key`), shown in the page's language. */
+const suggest = (key) => ask(T(key), key);
+async function ask(text, key) {
   text = text.trim();
   if (!text || chat.busy) return;
   chat.busy = true;
   $("ask").value = "";
   $("send").classList.remove("ready");
-  add("mu", text.replace(/</g, "&lt;"));
+  add("mu", key ? () => T(key) : text.replace(/</g, "&lt;"));
   await sleep(400);
-  const thinking = add("think", `<span class="shimmer">Thinking</span>`);
+  const thinking = add("think", () => `<span class="shimmer">${T("Thinking")}</span>`);
   await sleep(900 + (chat.effort === "Max" || chat.effort === "High" ? 700 : 0));
-  thinking.innerHTML = `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m3.5 8.5 3 3 6-7" /> </svg><span>Thought for ${chat.effort === "Max" ? 6 : chat.effort === "High" ? 4 : 1}s · ${MODELS[chat.p][0]} · ${chat.effort}</span>`;
-  if (/image|banner|picture|draw|pixel/i.test(text)) await imageReply();
-  else await textReply(text);
-  if (chat.armed) { await sleep(500); add("tool", `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 13V3.5M4 7.25L8 3.25l4 4" /> </svg><b>Pushed</b><code>main → origin · 1 commit</code>`); }
+  const { effort } = chat, model = MODELS[chat.p][0];
+  live(thinking, () => thought(effort === "Max" ? 6 : effort === "High" ? 4 : 1, model, effort));
+  const about = key ?? text;
+  if (/image|banner|picture|draw|pixel|görsel|resim|afiş|çiz|piksel/i.test(about)) await imageReply();
+  else await textReply(about);
+  if (chat.armed) { await sleep(500); add("tool", () => `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 13V3.5M4 7.25L8 3.25l4 4" /> </svg><b>${T("Pushed")}</b><code>main → origin · 1 commit</code>`); }
   chat.busy = false;
 }
 async function textReply(text) {
@@ -1199,28 +1434,33 @@ async function textReply(text) {
   add("tool", `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="7" cy="7" r="4.5" /> <path d="M10.5 10.5l3 3" /> </svg><b>Grep</b><code>"toFixed" · 2 hits</code>`);
   await sleep(500);
   const a = add("ma", "");
-  await stream(a, /round/i.test(text)
-    ? "<code>tax.ts</code> rounds each line, then <code>total.ts</code> rounds the sum again. Round once, at the end, and the receipt adds up."
-    : `Sure. I'll answer as ${MODELS[chat.p][0]} at ${chat.effort} effort; switch the provider below and the same topic carries on.`);
+  const model = MODELS[chat.p][0], effort = chat.effort;
+  await stream(a, /round|yuvarla/i.test(text)
+    ? () => T("<code>tax.ts</code> rounds each line, then <code>total.ts</code> rounds the sum again. Round once, at the end, and the receipt adds up.")
+    : () => T("Sure. I'll answer as {model} at {effort} effort; switch the provider below and the same topic carries on.", { model, effort: T(effort) }));
 }
 async function imageReply() {
-  const card = add("gen", `<div class="field"><i></i><i></i><i></i><i></i></div><span class="pill"><span class="shimmer">Creating image</span><small>0s</small></span><canvas></canvas>`);
+  const card = add("gen", `<div class="field"><i></i><i></i><i></i><i></i></div><span class="pill"><span class="shimmer"></span><small></small></span><canvas></canvas>`);
+  live(card.querySelector(".shimmer"), () => T("Creating image"));
   const started = Date.now();
-  const timer = setInterval(() => { card.querySelector("small").textContent = `${Math.round((Date.now() - started) / 1000)}s`; }, 1000);
+  let secs = 0;
+  const clock = live(card.querySelector("small"), () => T("{n}s", { n: secs }));
+  const timer = setInterval(() => { secs = Math.round((Date.now() - started) / 1000); clock.innerHTML = clock._i18n(); }, 1000);
   pixelScene(card.querySelector("canvas"), 96, 60, 11 + chat.topics);
   await sleep(3600);
   clearInterval(timer);
   card.classList.add("done");
   await sleep(900);
   const a = add("ma", "");
-  await stream(a, "Here is a pixel-art banner: dusk over the hills, sized 16:10. Click it to open it in ObliOne's image viewer.");
+  await stream(a, () => T("Here is a pixel-art banner: dusk over the hills, sized 16:10. Click it to open it in ObliOne's image viewer."));
 }
 async function chatIntro() {
-  add("mu", `<canvas class="att"></canvas>The total on this receipt is one cent off. Why?`);
-  pixelReceipt(tx.querySelector(".att"));
-  add("think", `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m3.5 8.5 3 3 6-7" /> </svg><span>Thought for 4s · Claude Opus 5.5 · High</span>`);
+  const receipt = add("mu", `<canvas class="att"></canvas><span></span>`);
+  live(receipt.lastElementChild, () => T("The total on this receipt is one cent off. Why?"));
+  pixelReceipt(receipt.firstElementChild);
+  add("think", () => thought(4, "Claude Opus 5.5", "High"));
   add("tool", `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="7" cy="7" r="4.5" /> <path d="M10.5 10.5l3 3" /> </svg><b>Read</b><code>src/cart/total.ts</code>`);
-  add("ma", "Each line is rounded in <code>tax.ts</code> and the sum is rounded again in <code>total.ts</code>. Rounding once at the end fixes it.");
+  add("ma", () => T("Each line is rounded in <code>tax.ts</code> and the sum is rounded again in <code>total.ts</code>. Rounding once at the end fixes it."));
 }
 function pixelReceipt(canvas) {
   canvas.width = 60; canvas.height = 36;
@@ -1238,23 +1478,47 @@ $("feats").addEventListener("click", (e) => {
   const demo = f.dataset.demo;
   if (demo === "switch") setProvider(chat.p === "claude" ? "gpt" : "claude");
   if (demo === "effort") $("effort").click();
-  if (demo === "image") ask("Make a pixel-art banner for the shop");
+  if (demo === "image") suggest("Make a pixel-art banner for the shop");
   if (demo === "topics") $("newtopic").click();
-  if (demo === "push") { if (!chat.armed) $("push").click(); ask("Why does the total round twice?"); }
+  if (demo === "push") { if (!chat.armed) $("push").click(); suggest("Why does the total round twice?"); }
 });
 
 // ---------- the palette types its query when it comes into view ----------
+let typedAt = 0; // characters of the query typed so far; Infinity once it is whole
+const renderTyped = () => { $("typed").textContent = T("download").slice(0, typedAt); };
 new IntersectionObserver((entries, obs) => {
   if (!entries.some((e) => e.isIntersecting)) return;
   obs.disconnect();
-  const el = $("typed"), text = "download";
-  let i = 0;
-  const step = () => { el.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(step, 55); };
+  const step = () => {
+    if (++typedAt >= T("download").length) typedAt = Infinity;
+    renderTyped();
+    if (typedAt !== Infinity) setTimeout(step, 55);
+  };
   step();
 }, { threshold: 0.6 }).observe($("get"));
 addEventListener("keydown", (e) => {
   if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "p") { e.preventDefault(); $("get").scrollIntoView({ behavior: "smooth", block: "center" }); }
 });
+
+// ---------- language switch: everything re-renders in place, no reload ----------
+const relive = (root) => { for (const el of root.querySelectorAll("[data-live]")) el.innerHTML = el._i18n(); };
+for (const b of document.querySelectorAll(".seg [data-lang]")) b.onclick = () => {
+  if (b.dataset.lang === lang) return;
+  lang = b.dataset.lang;
+  localStorage.setItem(LANG_KEY, lang);
+  // A ?lang= link would win on the next load, so keep it in step (file:// pages cannot rewrite their URL).
+  const url = new URL(location.href);
+  if (url.searchParams.has("lang") && location.protocol !== "file:") { url.searchParams.set("lang", lang); history.replaceState(null, "", url); }
+  applyLang();
+  render();
+  renderUsage();
+  renderRelease();
+  renderChat();
+  renderTyped();
+  relive(document);
+  // Panes of other spaces and tabs keep their bodies off the page.
+  for (const body of Object.values(bodies)) if (!body.isConnected) relive(body);
+};
 </script>
 </body>
 </html>
