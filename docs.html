@@ -1,0 +1,1474 @@
+<!doctype html>
+<html lang="en" data-theme="oled">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="title">ObliOne Docs: every feature, step by step</title>
+<meta name="description" data-i18n-attr="content:desc" content="Short, ordered guides for every ObliOne feature: install, ObliChat, accounts, model fallbacks, usage limits, handoffs, terminals, git and GitHub, the built-in browser and settings.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" data-i18n-attr="content:title" content="ObliOne Docs: every feature, step by step">
+<meta property="og:description" data-i18n-attr="content:desc" content="Short, ordered guides for every ObliOne feature: install, ObliChat, accounts, model fallbacks, usage limits, handoffs, terminals, git and GitHub, the built-in browser and settings.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* The app's own two themes, as on the landing page. */
+  [data-theme="oled"] {
+    --bg: #000; --pane: #0a0a0c; --raise: #0e0e10; --raise-2: #151518;
+    --line: #1a1a1e; --line-strong: #26262b;
+    --fg: #d4d4d8; --fg-strong: #f4f4f5; --muted: #8a8a93; --faint: #55555c;
+    --pink: #f84fcc; --violet: #9362f4; --cyan: #00dbe4;
+    --working: #e8a33d; --done: #5fd38a; --blocked: #f84fcc; --error: #ff6b6b;
+    --menu: #0c0c0e; --primary: #f4f4f5; --primary-hover: #fff; --on-primary: #000; --pill: 9px;
+  }
+  [data-theme="pastel"] {
+    --bg: #18181b; --pane: #1f1f23; --raise: #27272c; --raise-2: #303036;
+    --line: #2b2b31; --line-strong: #3b3b43;
+    --fg: #e7e5e4; --fg-strong: #fafaf9; --muted: #aaa49f; --faint: #79736e;
+    --pink: #ffa07a; --violet: #c8b6ff; --cyan: #a5b4fc;
+    --working: #fbbf77; --done: #a3e4b8; --blocked: #ffa8c5; --error: #ff9494;
+    --menu: #232327; --primary: #ffb48f; --primary-hover: #ffc6aa; --on-primary: #1c1917; --pill: 999px;
+  }
+  :root {
+    --ui: "Geist", "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+    --edge: linear-gradient(90deg, var(--pink), var(--violet), var(--cyan), var(--violet), var(--pink));
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); transition: background 0.4s; scroll-behavior: smooth; overflow-x: clip; }
+  /* No overflow on body: html already clips sideways, and a scrolling body would unpin the sticky contents. */
+  body { margin: 0; color: var(--fg); font: 400 16px/1.65 var(--ui); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .wrap { position: relative; z-index: 1; width: min(1200px, 100% - 40px); margin: 0 auto; }
+  canvas.pix { image-rendering: pixelated; pointer-events: none; }
+  #field { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; }
+  /* A faint glow behind the top of the page, in the theme's colours. */
+  body::before {
+    content: ""; position: fixed; left: 50%; top: -420px; width: 1300px; height: 760px; transform: translateX(-50%); z-index: 0; pointer-events: none;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--violet) 16%, transparent), transparent);
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .pixel { font: 500 11px/1 var(--mono); letter-spacing: 0.18em; text-transform: uppercase; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 12px; height: 30px; margin: 0 0 24px; padding: 0 14px 0 11px;
+    border: 1px solid var(--line-strong); border-radius: var(--pill);
+    background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(6px); color: var(--muted);
+  }
+  .eyebrow i, .tip .pixel i {
+    position: relative; width: 3px; height: 3px; margin: 0 5px 3px 0; background: var(--cyan); flex: none;
+    box-shadow: 4px 0 0 var(--violet), 0 4px 0 var(--pink), 4px 4px 0 var(--cyan);
+    animation: cluster 2.4s steps(1) infinite;
+  }
+  @keyframes cluster {
+    25% { box-shadow: 4px 0 0 color-mix(in srgb, var(--violet) 30%, transparent), 0 4px 0 var(--pink), 4px 4px 0 var(--cyan); }
+    50% { box-shadow: 4px 0 0 var(--violet), 0 4px 0 color-mix(in srgb, var(--pink) 30%, transparent), 4px 4px 0 var(--cyan); }
+    75% { box-shadow: 4px 0 0 var(--violet), 0 4px 0 var(--pink), 4px 4px 0 color-mix(in srgb, var(--cyan) 30%, transparent); }
+  }
+  @keyframes drift { to { background-position: -200% 0; } }
+  @keyframes pulse { 50% { opacity: 0.3; } }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ---------- top ---------- */
+  .top { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .wordmark { height: 26px; width: auto; color: var(--fg-strong); display: block; overflow: visible; }
+  .top .brand { display: inline-flex; align-items: center; gap: 12px; }
+  .top .brand .tag { padding: 3px 7px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--muted); }
+  .top nav { display: flex; gap: 6px; align-items: center; }
+  .top nav .links { display: flex; gap: 2px; margin-right: 8px; }
+  .seg { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line-strong); border-radius: var(--pill); font: 500 12.5px var(--ui); background: color-mix(in srgb, var(--bg) 70%, transparent); }
+  .seg button { padding: 5px 12px; border-radius: var(--pill); color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--fg-strong); color: var(--on-primary); }
+  .seg.lang { font: 500 11px var(--mono); letter-spacing: 0.12em; }
+  .seg.lang button { padding: 5px 9px; }
+  .ghost { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: var(--pill); color: var(--muted); font-size: 14px; }
+  .ghost:hover { color: var(--fg-strong); background: var(--raise-2); }
+  .ghost svg { width: 16px; height: 16px; fill: currentColor; }
+
+  /* ---------- hero ---------- */
+  .dhero { padding: 64px 0 64px; max-width: 820px; }
+  .lit-word { position: relative; display: inline-block; padding: 0 0.16em 0.04em; margin-left: 0.04em; }
+  .lit-word::before {
+    content: ""; position: absolute; inset: 0.08em -0.02em -0.04em; border-radius: 0.16em; padding: 2px;
+    background: var(--edge) 0 0 / 200% 100%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: drift 6s linear infinite;
+  }
+  h1 { margin: 0; font: 600 clamp(40px, 6.4vw, 80px)/1 var(--ui); letter-spacing: -0.045em; color: var(--fg-strong); }
+  .dhero .sub { max-width: 640px; margin: 24px 0 0; color: var(--muted); font-size: 18.5px; }
+  .cta { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
+  .primary { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px; border-radius: var(--pill); background: var(--primary); color: var(--on-primary); font-weight: 600; font-size: 15.5px; transition: transform 0.15s, background 0.15s; }
+  .primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+  .primary svg { width: 17px; height: 17px; }
+  .outline { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; color: var(--fg); font-size: 15px; border: 1px solid var(--line-strong); border-radius: var(--pill); background: color-mix(in srgb, var(--bg) 75%, transparent); }
+  .outline:hover { color: var(--fg-strong); border-color: var(--faint); }
+  kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 5px; background: var(--raise); color: var(--fg); font: 500 11.5px var(--mono); white-space: nowrap; vertical-align: 1px; }
+  code { font: 400 0.86em var(--mono); padding: 1px 6px; border-radius: 5px; background: var(--raise-2); color: var(--fg-strong); }
+
+  /* ---------- layout: contents on the left, the guide on the right ---------- */
+  .layout { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 64px; align-items: start; }
+  .toc { position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow: auto; padding: 0 4px 24px 0; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  .toc-btn { display: none; }
+  .toc .grp { display: block; margin: 22px 0 6px 10px; color: var(--faint); }
+  .toc .grp:first-child { margin-top: 2px; }
+  .toc a { position: relative; display: flex; gap: 11px; align-items: baseline; padding: 6px 10px; border-radius: 8px; color: var(--muted); font-size: 14px; line-height: 1.35; transition: background 0.15s, color 0.15s; }
+  .toc a .n { flex: none; width: 16px; font: 500 10.5px var(--mono); color: var(--faint); }
+  .toc a:hover { color: var(--fg-strong); background: var(--raise); }
+  .toc a.on { color: var(--fg-strong); background: var(--raise-2); }
+  .toc a.on .n { color: var(--fg); }
+  .toc a.on::before { content: ""; position: absolute; left: -1px; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: linear-gradient(var(--pink), var(--violet), var(--cyan)); }
+  .toc .home { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+  main { min-width: 0; max-width: 840px; }
+  .doc { padding: 64px 0; border-top: 1px solid var(--line); scroll-margin-top: 12px; }
+  .doc:first-child { padding-top: 0; border-top: 0; }
+  .dh { display: flex; align-items: center; gap: 18px; margin: 0 0 18px; }
+  canvas.num { width: 42px; height: 30px; flex: none; image-rendering: pixelated; }
+  .dh .kick { display: block; margin: 0 0 8px; color: var(--faint); }
+  h2 { margin: 0; font: 600 clamp(28px, 3.4vw, 40px)/1.08 var(--ui); letter-spacing: -0.035em; color: var(--fg-strong); }
+  h3 { margin: 0 0 6px; font: 600 16px/1.3 var(--ui); color: var(--fg-strong); letter-spacing: -0.01em; }
+  .what { margin: 0 0 22px; max-width: 700px; color: var(--fg-strong); font-size: 19.5px; line-height: 1.55; letter-spacing: -0.005em; }
+  .why { display: grid; grid-template-columns: 150px 1fr; gap: 18px; margin: 0 0 26px; padding: 15px 0; border-top: 1px dashed var(--line-strong); border-bottom: 1px dashed var(--line-strong); }
+  .why .pixel, .how { color: var(--cyan); padding-top: 5px; }
+  .why p { margin: 0; color: var(--fg); }
+  .how { display: block; margin: 0 0 14px; }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 13px; }
+  ol.steps li { counter-increment: s; position: relative; min-height: 28px; padding: 1px 0 0 46px; }
+  ol.steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; display: grid; place-items: center;
+    border: 1px solid var(--line-strong); border-radius: 8px; background: var(--raise); color: var(--fg-strong); font: 600 12px var(--mono);
+  }
+  ol.steps li b, .faq b, .tip b { color: var(--fg-strong); font-weight: 600; }
+  .doc a.u, .faq a, .tip a, ol.steps a { color: var(--fg-strong); border-bottom: 1px solid color-mix(in srgb, var(--violet) 70%, transparent); }
+  .doc a.u:hover, ol.steps a:hover { border-color: var(--cyan); }
+
+  .tip { position: relative; margin: 24px 0 0; padding: 15px 18px 15px 22px; border: 1px solid var(--line-strong); border-radius: 12px; background: color-mix(in srgb, var(--raise) 82%, transparent); overflow: hidden; }
+  .tip::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(var(--pink), var(--violet), var(--cyan)); }
+  .tip.note::before { background: var(--working); }
+  .tip .pixel { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; color: var(--fg-strong); }
+  .tip.note .pixel { color: var(--working); }
+  .tip p { margin: 0; color: var(--fg); font-size: 15px; }
+  .keyrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 22px; color: var(--muted); font-size: 14px; }
+  .keyrow > .pixel { color: var(--faint); }
+  .keyrow > span:not(.pixel) { display: inline-flex; align-items: center; gap: 8px; }
+
+  /* ---------- illustrations: small slices of the real UI ---------- */
+  .mock { position: relative; margin: 4px 0 30px; padding: 22px; border: 1px solid var(--line-strong); border-radius: 16px; overflow: hidden; font-size: 13px; user-select: none;
+    background: radial-gradient(color-mix(in srgb, var(--line-strong) 70%, transparent) 1px, transparent 1.4px) 0 0 / 14px 14px, var(--bg); }
+  .term .kv { display: grid; grid-template-columns: 84px 1fr; }
+  .card { border: 1px solid var(--line-strong); border-radius: 12px; background: var(--pane); box-shadow: 0 24px 60px -28px #000; }
+  .lit { position: relative; }
+  .lit::after {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: var(--edge) 0 0 / 200% 100%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: drift 8s linear infinite;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .row2 > *, .fbm > * { min-width: 0; }
+  .c-dim { color: var(--faint); } .c-ok { color: var(--done); } .c-acc { color: var(--pink); } .c-cy { color: var(--cyan); } .c-v { color: var(--violet); }
+  .caret { display: inline-block; width: 7px; height: 14px; vertical-align: -2px; background: var(--fg-strong); animation: blink 1s steps(1) infinite; }
+  .term { padding: 14px 16px; font: 400 12.5px/1.75 var(--mono); color: var(--fg); }
+  .term .l { white-space: pre-wrap; }
+  .ph { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px 0 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+  .ph b { color: var(--fg-strong); font-weight: 600; }
+  .ph .path { font: 400 11px var(--mono); color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ph .fill { flex: 1; }
+  .armed { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: var(--pill); background: color-mix(in srgb, var(--done) 14%, transparent); color: var(--done); font-size: 11.5px; white-space: nowrap; }
+
+  /* toast */
+  .toast { padding: 13px 15px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--menu); box-shadow: 0 18px 50px -12px #000; font-size: 12.5px; color: var(--muted); }
+  .toast strong { display: block; color: var(--fg-strong); font-size: 13px; margin-bottom: 2px; }
+  .toast .acts { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .toast .acts span { padding: 4px 12px; border-radius: var(--pill); border: 1px solid var(--line-strong); font-size: 11.5px; color: var(--fg); }
+  .toast .acts span:first-child { background: var(--primary); color: var(--on-primary); border-color: transparent; font-weight: 600; }
+
+  /* menus */
+  .menu { padding: 6px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--menu); box-shadow: 0 18px 50px -12px #000; }
+  .mi { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 5px 10px; border-radius: 8px; color: var(--fg); font-size: 13px; }
+  .mi.sel { background: var(--raise-2); color: var(--fg-strong); }
+  .mi small { margin-left: auto; color: var(--faint); font-size: 11.5px; white-space: nowrap; }
+  .mi kbd { margin-left: auto; border: 0; background: none; height: auto; color: var(--faint); font-size: 10.5px; padding: 0; }
+  .mi .ch { margin-left: auto; color: var(--faint); }
+  .mi.off { color: var(--faint); }
+  .menu .gl { padding: 10px 10px 4px; color: var(--faint); font-size: 9.5px; }
+  .menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
+  .mk { width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; flex: none; background: var(--raise-2); color: var(--fg-strong); font: 700 8.5px var(--mono); }
+
+  /* quick start */
+  .qs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--line); margin: 6px 0 22px; }
+  .qs > div { position: relative; padding: 24px 22px 22px; background: var(--bg); }
+  .qs canvas { width: 30px; height: 30px; display: block; margin-bottom: 18px; }
+  .qs .t { position: absolute; top: 24px; right: 20px; color: var(--faint); font: 500 11px var(--mono); }
+  .qs p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+  .qs p b { color: var(--fg); font-weight: 500; }
+  .qs a { color: var(--fg-strong); border-bottom: 1px solid color-mix(in srgb, var(--violet) 70%, transparent); }
+  .after { margin: 0; color: var(--muted); }
+
+  /* mode cards */
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .mode { padding: 16px; border-radius: 14px; }
+  .mode .art { height: 98px; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); overflow: hidden; }
+  .mode .art.term { padding: 10px 12px; font-size: 11.5px; line-height: 1.7; }
+  .mode .art.chat { display: flex; flex-direction: column; gap: 7px; padding: 12px; }
+  .bub { align-self: flex-end; max-width: 80%; padding: 4px 10px; border-radius: 10px 10px 3px 10px; background: var(--raise-2); color: var(--fg-strong); font-size: 11.5px; }
+  .ans { width: 78%; height: 7px; border-radius: 4px; background: var(--line-strong); }
+  .ans.s { width: 52%; }
+  .mode b { display: block; color: var(--fg-strong); font-size: 15px; }
+  .mode p { margin: 2px 0 10px; color: var(--muted); font-size: 13px; }
+  .mode ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+  .mode li { position: relative; padding-left: 16px; color: var(--fg); font-size: 12.5px; line-height: 1.45; }
+  .mode li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 4px; height: 4px; background: var(--cyan); box-shadow: 0 0 0 1px color-mix(in srgb, var(--cyan) 30%, transparent); }
+  .hintrow { display: flex; justify-content: center; gap: 8px; align-items: center; margin-top: 16px; color: var(--faint); font-size: 12px; }
+
+  /* sidebar */
+  .sbm { padding: 10px 8px 12px; }
+  .sbm .jump { display: flex; align-items: center; gap: 8px; height: 32px; margin: 0 2px 12px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 9px; color: var(--faint); font-size: 12.5px; }
+  .sbm .jump kbd { margin-left: auto; height: auto; min-width: 0; padding: 0; border: 0; background: none; font-size: 10px; color: var(--faint); }
+  .side-head { padding: 0 8px 6px 10px; color: var(--faint); font: 500 10.5px var(--ui); letter-spacing: 0.12em; text-transform: uppercase; }
+  .srow { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: 8px; color: var(--fg); font-size: 13px; }
+  .srow.on { background: var(--raise-2); color: var(--fg-strong); font-weight: 500; }
+  .srow .br { margin-left: auto; font: 400 10.5px var(--mono); color: var(--faint); }
+  .badge { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 6px; color: #000; font: 700 8.5px var(--ui); }
+  .arow { display: flex; align-items: center; gap: 9px; height: 28px; margin-left: 18px; padding: 0 8px 0 12px; border-left: 1px solid var(--line-strong); color: var(--muted); font-size: 12.5px; }
+  .arow .act { margin-left: auto; font-size: 11px; color: var(--faint); white-space: nowrap; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; }
+  .dot.working { background: var(--working); animation: pulse 1.2s ease-in-out infinite; }
+  .dot.done { background: var(--done); }
+  .dot.blocked { background: var(--blocked); animation: pulse 0.7s ease-in-out infinite; }
+  .dot.error { background: var(--error); }
+  .legend { display: grid; gap: 12px; padding: 6px 4px; }
+  .legend div { display: flex; gap: 12px; align-items: baseline; }
+  .legend .dot { transform: translateY(-1px); }
+  .legend b { color: var(--fg-strong); font-weight: 600; font-size: 13.5px; }
+  .legend span { color: var(--muted); font-size: 13px; }
+
+  /* chat */
+  .chatm { overflow: hidden; }
+  .topics { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 12px 0 14px; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+  .topics .n { font: 500 11.5px var(--mono); color: var(--faint); white-space: nowrap; }
+  .topics .t { color: var(--fg-strong); font-weight: 500; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topics .fill { flex: 1; }
+  .topics .h { color: var(--muted); white-space: nowrap; }
+  .pillb { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: var(--pill); font-size: 12px; color: var(--fg); white-space: nowrap; }
+  .txm { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 6px; }
+  .mu { align-self: flex-end; max-width: 78%; padding: 8px 12px; border-radius: 14px 14px 4px 14px; background: var(--raise-2); color: var(--fg-strong); font-size: 13.5px; }
+  .ma { color: var(--fg); font-size: 13.5px; line-height: 1.55; max-width: 92%; }
+  .switch { display: flex; align-items: center; gap: 10px; color: var(--faint); font: 400 11px var(--mono); }
+  .switch::before, .switch::after { content: ""; flex: 1; border-top: 1px dashed var(--line-strong); }
+  .composer { margin: 8px 12px 12px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--raise); }
+  .composer .in { height: 42px; padding: 11px 14px 0; color: var(--faint); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cbar { display: flex; align-items: center; gap: 4px; padding: 0 8px 8px; flex-wrap: wrap; }
+  .prov { display: inline-flex; gap: 2px; }
+  .prov span { display: grid; place-items: center; height: 26px; padding: 0 8px; border-radius: 7px; font: 600 10.5px var(--mono); color: var(--muted); opacity: 0.6; }
+  .prov span.on { opacity: 1; background: var(--raise-2); color: var(--fg-strong); }
+  .pick { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px; border-radius: 8px; color: var(--fg); font-size: 12.5px; white-space: nowrap; }
+  .pick .v { color: var(--faint); font-size: 10px; }
+  .fbchip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--pill); font-size: 12px; color: var(--fg-strong); white-space: nowrap; background: var(--pane); }
+  .fbchip .then { color: var(--faint); font: 500 10px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+  .fbchip .ar { color: var(--cyan); }
+  .fbchip.big { height: 34px; padding: 0 14px; font-size: 13.5px; }
+  .cbar .fill { flex: 1; }
+  .send { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--primary); color: var(--on-primary); font-weight: 700; }
+
+  /* fallback rules */
+  .fbm { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; }
+  .fbm .menu { margin-top: 10px; }
+  .segm { display: flex; gap: 2px; padding: 3px; margin: 2px 4px 6px; border: 1px solid var(--line-strong); border-radius: 9px; }
+  .segm span { flex: 1; padding: 4px 6px; border-radius: 6px; text-align: center; color: var(--muted); font-size: 11.5px; line-height: 1.3; }
+  .segm span.on { background: var(--fg-strong); color: var(--on-primary); font-weight: 500; }
+  .mi .ord { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 5px; background: var(--raise-2); font: 600 10px var(--mono); color: var(--fg-strong); }
+  .rules { padding: 6px 16px; }
+  .rule { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .rule:last-of-type { border-bottom: 0; }
+  .rule b { color: var(--fg-strong); font-weight: 500; font-size: 13px; }
+  .rule small { display: block; color: var(--faint); font-size: 11.5px; line-height: 1.4; }
+  .rule .segm { margin: 0; }
+  .tg { position: relative; width: 30px; height: 18px; border-radius: 9px; background: var(--line-strong); flex: none; }
+  .tg::after { content: ""; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); }
+  .tg.on { background: var(--done); }
+  .tg.on::after { left: 15px; background: #000; }
+  .so { margin: 10px 2px 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+  .so b { color: var(--fg-strong); font-weight: 500; }
+
+  /* usage */
+  .usage { padding: 14px; font-size: 12.5px; }
+  .usage .h { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; color: var(--fg-strong); font-weight: 600; }
+  .usage .h small { margin-left: auto; font-weight: 400; color: var(--faint); }
+  .usage .r { display: flex; justify-content: space-between; color: var(--muted); }
+  .usage .r b { color: var(--fg-strong); }
+  .usage .r2 { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 12px; color: var(--faint); font-size: 11.5px; }
+  .meter { position: relative; height: 5px; border-radius: 3px; background: var(--line-strong); margin: 6px 0 6px; }
+  .meter i { display: block; height: 100%; background: var(--fg-strong); border-radius: 3px; }
+  .meter.low i { background: var(--error); }
+  .meter s { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 1px; background: var(--cyan); }
+  .pace.ok { color: var(--done); } .pace.bad { color: var(--working); }
+
+  /* files + browser */
+  .files { padding: 8px 6px; font: 400 12.5px var(--mono); }
+  .files div { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 8px; border-radius: 6px; color: var(--fg); }
+  .files div.d { color: var(--muted); }
+  .files div.in { padding-left: 24px; }
+  .files div.sel { background: var(--raise-2); color: var(--fg-strong); }
+  .files .ic { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  .bro .url { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border-bottom: 1px solid var(--line); font: 400 12px var(--mono); color: var(--muted); }
+  .bro .url span { flex: 1; padding: 4px 10px; border-radius: 7px; background: var(--raise); }
+  .bro .site { display: grid; place-items: center; height: 150px; background: #f6f3ee; color: #1c1917; border-radius: 0 0 12px 12px; text-align: center; }
+  .bro .site b { display: block; font: 700 22px var(--ui); letter-spacing: -0.03em; }
+  .bro .site small { color: #78716c; font-size: 12px; }
+
+  /* git */
+  .code { margin: 10px 0 12px; font: 700 26px var(--mono); letter-spacing: 0.12em; color: var(--fg-strong); }
+  .chg div { display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-top: 1px solid var(--line); font: 400 12px var(--mono); color: var(--fg); }
+  .chg .st { width: 58px; font-size: 10.5px; color: var(--faint); font-family: var(--ui); }
+  .chg .add { margin-left: auto; color: var(--done); } .chg .del { color: var(--error); }
+
+  /* settings */
+  .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .sw { padding: 12px; border-radius: 12px; border: 1px solid var(--line-strong); }
+  .sw .pv { position: relative; height: 70px; margin-bottom: 10px; border-radius: 8px; overflow: hidden; }
+  .sw .pv::after { content: ""; position: absolute; inset: 10px 30% 10px 10px; border-radius: 6px; padding: 1px; background: var(--g) 0 0 / 200% 100%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: drift 6s linear infinite; }
+  .sw.oled .pv { background: #000; --g: linear-gradient(90deg, #f84fcc, #9362f4, #00dbe4, #9362f4, #f84fcc); }
+  .sw.pastel .pv { background: #18181b; --g: linear-gradient(90deg, #ffa07a, #c8b6ff, #a5b4fc, #c8b6ff, #ffa07a); }
+  .sw b { color: var(--fg-strong); font-size: 13.5px; }
+  .sw small { display: block; color: var(--muted); font-size: 12px; line-height: 1.45; }
+  .setrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 2px 0; margin-top: 12px; border-top: 1px solid var(--line); color: var(--fg); font-size: 13px; }
+  .setrow .segm { margin: 0; }
+  .setgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 0 0 28px; }
+  .setgrid div { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--raise) 60%, transparent); }
+  .setgrid b { display: block; color: var(--fg-strong); font-weight: 600; font-size: 14.5px; }
+  .setgrid span { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+
+  /* shortcuts */
+  .ktable { width: 100%; border-collapse: collapse; margin: 6px 0 0; font-size: 14.5px; }
+  .ktable th { text-align: left; padding: 0 12px 10px 0; color: var(--faint); font: 500 10.5px var(--mono); letter-spacing: 0.16em; text-transform: uppercase; }
+  .ktable td { padding: 11px 12px 11px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  .ktable td:first-child { width: 210px; white-space: nowrap; }
+  .ktable td:last-child { color: var(--faint); font-size: 13px; }
+  .ktable tr:hover td { background: color-mix(in srgb, var(--raise) 60%, transparent); }
+  .ktable .sec td { padding-top: 26px; border-top: 0; color: var(--cyan); }
+
+  /* faq */
+  details.faq { border-top: 1px solid var(--line); }
+  details.faq:last-of-type { border-bottom: 1px solid var(--line); }
+  details.faq summary { display: flex; justify-content: space-between; gap: 16px; padding: 17px 2px; color: var(--fg-strong); font-weight: 500; font-size: 16px; cursor: pointer; list-style: none; }
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary::after { content: "+"; flex: none; width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 7px; color: var(--muted); font: 500 14px var(--mono); }
+  details.faq[open] summary::after { content: "−"; color: var(--fg-strong); }
+  details.faq summary:hover { color: #fff; }
+  details.faq div { padding: 0 40px 20px 2px; color: var(--fg); }
+  details.faq p { margin: 0 0 8px; }
+
+  /* glossary */
+  .gloss { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0 0; }
+  .term-c { padding: 18px 18px 16px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--raise) 60%, transparent); }
+  .term-c dt { display: flex; align-items: baseline; gap: 10px; margin: 0 0 6px; color: var(--fg-strong); font: 600 16px var(--ui); }
+  .term-c dt small { color: var(--faint); font: 500 10.5px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+  .term-c dd { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+
+  footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 90px; padding: 28px 0 40px; border-top: 1px solid var(--line); color: var(--faint); font-size: 13.5px; }
+  footer a:hover { color: var(--fg); }
+
+  @media (max-width: 1000px) {
+    .layout { gap: 40px; grid-template-columns: 210px minmax(0, 1fr); }
+    .fbm { grid-template-columns: 1fr; }
+  }
+  /* Narrow screens: the contents become a menu pinned to the top. */
+  @media (max-width: 900px) {
+    .layout { display: block; }
+    .toc {
+      position: sticky; top: 0; z-index: 30; max-height: none; overflow: visible; margin: 0 -20px 28px; padding: 10px 20px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+    }
+    .toc-btn { display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--raise); color: var(--fg-strong); font-size: 14px; text-align: left; }
+    .toc-btn .pixel { color: var(--faint); }
+    .toc-btn .cur { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .toc-btn .chev { color: var(--muted); transition: transform 0.2s; }
+    .toc.open .toc-btn .chev { transform: rotate(180deg); }
+    .toc .list { display: none; position: absolute; left: 20px; right: 20px; top: 56px; max-height: min(70vh, 560px); overflow: auto; padding: 8px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--menu); box-shadow: 0 24px 60px -16px #000; }
+    .toc.open .list { display: block; }
+    .doc { scroll-margin-top: 72px; padding: 52px 0; }
+    .why { grid-template-columns: 1fr; gap: 6px; }
+    .qs, .modes, .row2, .themes, .setgrid, .gloss { grid-template-columns: 1fr; }
+    .ktable td:first-child { width: auto; white-space: normal; }
+    .rule { grid-template-columns: 1fr; gap: 8px; }
+  }
+  @media (max-width: 640px) {
+    .top nav .links { display: none; }
+    .dhero { padding: 36px 0 44px; }
+    .mock { padding: 14px; }
+    .ktable td:last-child, .ktable th:last-child { display: none; }
+  }
+  @media (max-width: 480px) {
+    .top nav > .ghost span, .top .brand .tag { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<canvas class="pix" id="field" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./" aria-label="ObliOne" data-i18n-attr="title:nav.home" title="Home"><svg class="wordmark" viewBox="0 0 164 40" role="img" aria-label="ObliOne" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="wmfade" gradientUnits="userSpaceOnUse" x1="70" y1="0" x2="160" y2="0"><stop offset=".72" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".1"/></linearGradient></defs><circle cx="15" cy="20" r="12"/><g><path d="M33.5 6V32"/><circle cx="40" cy="25.5" r="6.5"/></g><path d="M53 6V32"/><g><path d="M60.5 19V32"/><circle cx="60.5" cy="11.5" r="2" fill="currentColor" stroke="none"/></g><path transform="translate(-7 0)" stroke="url(#wmfade)" d="M90 9C80 8 74 20 77 27C80 34 94 32 98 21C101 12 95 7 89 10C85 12 88 17 96 17C101 17 103 20 103 24L103 32L103 24C103 19 107 17 110.5 17C114 17 116 19 116 23L116 28C116 31 118 32 121 31C127 29 132 24 131 20C130 16 124 17 122 22C120 28 125 33 132 31C140 29 148 23 160 21"/></svg><span class="tag pixel" data-i18n="nav.docs">Docs</span></a>
+    <nav>
+      <span class="links"><a class="ghost" href="./" data-i18n="nav.home">Home</a><a class="ghost" href="./#get" data-i18n="nav.download">Download</a></span>
+      <div class="seg" role="group" aria-label="Theme" data-i18n-attr="aria-label:theme">
+        <button data-set="oled" aria-pressed="true">OLED</button>
+        <button data-set="pastel" aria-pressed="false">Pastel</button>
+      </div>
+      <div class="seg lang" role="group" aria-label="Language" data-i18n-attr="aria-label:lang">
+        <button data-lang="en" lang="en" title="English" aria-pressed="true">EN</button>
+        <button data-lang="tr" lang="tr" title="Türkçe" aria-pressed="false">TR</button>
+      </div>
+      <a class="ghost" href="https://github.com/ademiru/ObliOne-releases/releases"><svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span data-i18n="nav.releases">Releases</span></a>
+    </nav>
+  </header>
+
+  <section class="dhero">
+    <p class="eyebrow pixel"><i></i><span data-i18n="hero.eyebrow">Docs · v0.3.0</span></p>
+    <h1 data-i18n="hero.title">Learn ObliOne in one <span class="lit-word">sitting</span>.</h1>
+    <p class="sub" data-i18n="hero.sub">Short, ordered guides for every feature. Each one says what it is, why you'd want it and how to do it in a few steps. New to coding agents? The glossary at the end explains the words.</p>
+    <div class="cta">
+      <a class="primary" href="#quick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span data-i18n="hero.start">Start in 3 minutes</span></a>
+      <a class="outline" href="https://github.com/ademiru/ObliOne-releases/releases/latest/download/ObliOne-setup.exe"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg><span data-i18n="hero.download">Download for Windows</span></a>
+    </div>
+  </section>
+
+  <div class="layout">
+    <nav class="toc" id="toc" aria-label="Contents" data-i18n-attr="aria-label:toc.title">
+      <button class="toc-btn" id="tocBtn" aria-expanded="false" aria-controls="tocList"><span class="pixel" data-i18n="toc.title">Contents</span><span class="cur" id="tocCur"></span><span class="chev">▾</span></button>
+      <div class="list" id="tocList">
+        <span class="grp pixel" data-i18n="g.start">Get started</span>
+        <a href="#quick"><span class="n">00</span><span data-i18n="t.quick">Quick start in 3 minutes</span></a>
+        <a href="#install"><span class="n">01</span><span data-i18n="t.install">Install &amp; first run</span></a>
+        <a href="#modes"><span class="n">02</span><span data-i18n="t.modes">Choose how you work</span></a>
+        <span class="grp pixel" data-i18n="g.work">Your workspace</span>
+        <a href="#spaces"><span class="n">03</span><span data-i18n="t.spaces">Spaces, tabs &amp; panes</span></a>
+        <a href="#chat"><span class="n">04</span><span>ObliChat</span></a>
+        <span class="grp pixel" data-i18n="g.models">Models &amp; accounts</span>
+        <a href="#accounts"><span class="n">05</span><span data-i18n="t.accounts">Connect AI accounts</span></a>
+        <a href="#fallback"><span class="n">06</span><span data-i18n="t.fallback">When a model runs out</span></a>
+        <a href="#usage"><span class="n">07</span><span data-i18n="t.usage">Usage &amp; plan limits</span></a>
+        <a href="#handoff"><span class="n">08</span><span data-i18n="t.handoff">Hand off between agents</span></a>
+        <span class="grp pixel" data-i18n="g.tools">Tools</span>
+        <a href="#terminals"><span class="n">09</span><span data-i18n="t.terms">Terminals &amp; agent TUIs</span></a>
+        <a href="#git"><span class="n">10</span><span data-i18n="t.git">Git &amp; GitHub</span></a>
+        <a href="#browser"><span class="n">11</span><span data-i18n="t.browser">Browser, files &amp; viewers</span></a>
+        <span class="grp pixel" data-i18n="g.ref">Reference</span>
+        <a href="#settings"><span class="n">12</span><span data-i18n="t.settings">Settings tour</span></a>
+        <a href="#keys"><span class="n">13</span><span data-i18n="t.keys">Keyboard shortcuts</span></a>
+        <a href="#faq"><span class="n">14</span><span data-i18n="t.faq">FAQ &amp; troubleshooting</span></a>
+        <a href="#glossary"><span class="n">15</span><span data-i18n="t.gloss">Plain-language glossary</span></a>
+        <a class="home" href="./"><span class="n">←</span><span data-i18n="toc.home">Back to the home page</span></a>
+      </div>
+    </nav>
+
+    <main>
+      <!-- 00 Quick start -->
+      <section class="doc" id="quick">
+        <div class="dh"><canvas class="num" data-n="00"></canvas><div><span class="kick pixel" data-i18n="k.everyone">For everyone</span><h2 data-i18n="t.quick">Quick start in 3 minutes</h2></div></div>
+        <p class="what" data-i18n="q.what">From download to your first finished task. No terminal knowledge needed.</p>
+        <div class="qs">
+          <div><canvas class="pix" data-icon="arrow"></canvas><span class="t" data-i18n="q.t1">1 min</span><h3 data-i18n="q.h1">1 · Install</h3><p data-i18n="q.p1">Download <a href="https://github.com/ademiru/ObliOne-releases/releases/latest/download/ObliOne-setup.exe">ObliOne-setup.exe</a> and run it. No admin rights needed; it brings <b>omp</b> along.</p></div>
+          <div><canvas class="pix" data-icon="stack"></canvas><span class="t" data-i18n="q.t2">30 s</span><h3 data-i18n="q.h2">2 · Pick a style, open a folder</h3><p data-i18n="q.p2">Choose <b>Terminal lover</b> or <b>Modernist</b>, then open a project folder. It becomes a space.</p></div>
+          <div><canvas class="pix" data-icon="bot"></canvas><span class="t" data-i18n="q.t3">1 min</span><h3 data-i18n="q.h3">3 · Connect and ask</h3><p data-i18n="q.p3">Connect an AI account in a few clicks, then tell <b>ObliChat</b> what you want done.</p></div>
+        </div>
+        <p class="after" data-i18n="q.after">That's it. When the agent finishes, a notice tells you, and one click shows what changed.</p>
+      </section>
+
+      <!-- 01 Install -->
+      <section class="doc" id="install">
+        <div class="dh"><canvas class="num" data-n="01"></canvas><div><span class="kick pixel" data-i18n="g.start">Get started</span><h2 data-i18n="t.install">Install &amp; first run</h2></div></div>
+        <p class="what" data-i18n="s1.what">A normal Windows installer that sets up ObliOne and, if needed, omp: the coding agent ObliOne is built around.</p>
+        <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s1.why">One download gives you a working agent setup: no Bun, no Node.js, no command line, no admin rights.</p></div>
+        <span class="how pixel" data-i18n="l.how">How to</span>
+        <ol class="steps">
+          <li data-i18n="s1.1">Download <a href="https://github.com/ademiru/ObliOne-releases/releases/latest/download/ObliOne-setup.exe">ObliOne-setup.exe</a> and run it.</li>
+          <li data-i18n="s1.2">If omp isn't on your PC yet, Setup installs it too: one checksum-verified file, no Bun or Node.js.</li>
+          <li data-i18n="s1.3">Open ObliOne. A short intro plays (any key skips it), then you pick how you work.</li>
+          <li data-i18n="s1.4">Updates arrive inside the app: a notice says a new version is ready, and nothing installs until you click <b>Update and restart</b>. Your spaces, tabs and chats stay.</li>
+        </ol>
+        <div class="mock row2" aria-hidden="true">
+          <div class="card term">
+            <div class="l c-dim">ObliOne Setup</div>
+            <div class="l" data-i18n="m.inst1">Installing omp with its own installer (a standalone build, no Bun needed)…</div>
+            <div class="l c-ok" data-i18n="m.inst2">omp is installed.</div>
+            <div class="l"><span class="c-cy">›</span> <span class="caret"></span></div>
+          </div>
+          <div class="toast">
+            <strong data-i18n="m.upd.t">ObliOne 0.3.1 is ready</strong>
+            <span data-i18n="m.upd.d">You have 0.3.0.</span>
+            <div class="acts"><span data-i18n="m.upd.go">Update and restart</span><span data-i18n="m.later">Later</span></div>
+          </div>
+        </div>
+        <div class="tip note"><span class="pixel"><i></i><span data-i18n="l.note">Good to know</span></span><p data-i18n="s1.tip">omp is optional: Claude Code, Codex and any shell work without it. If Setup couldn't install omp, ObliOne offers it again on first start (or <b>Settings → General → Install omp…</b>). Uninstalling ObliOne keeps omp unless you tick the box on the uninstaller's omp page, which also deletes its data (<code>~\.omp</code>: settings, logins, sessions).</p></div>
+      </section>
+
+      <!-- 02 Modes -->
+      <section class="doc" id="modes">
+        <div class="dh"><canvas class="num" data-n="02"></canvas><div><span class="kick pixel" data-i18n="g.start">Get started</span><h2 data-i18n="t.modes">Choose how you work</h2></div></div>
+        <p class="what" data-i18n="s2.what">A first-run choice between two styles. It only changes ObliOne's defaults; nothing is locked away in either.</p>
+        <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s2.why">Terminal fans get shells and agent TUIs up front. Everyone else gets a chat window and accounts that connect with a click.</p></div>
+        <div class="mock" aria-hidden="true">
+          <div class="modes">
+            <div class="mode card">
+              <div class="art term"><div class="l"><span class="c-dim">PS C:\shop&gt;</span> omp</div><div class="l"><span class="c-acc">●</span> <span data-i18n="m.reading">reading total.ts</span></div><div class="l"><span class="c-ok">✓</span> <span data-i18n="m.tests">5 tests passed</span></div><div class="l"><span class="c-cy">›</span> <span class="caret"></span></div></div>
+              <b data-i18n="m.tl">Terminal lover</b>
+              <p data-i18n="m.tl.d">Shells and agent TUIs first, the classic way.</p>
+              <ul><li data-i18n="m.tl.1">A new space opens a terminal</li><li data-i18n="m.tl.2">+ starts a terminal</li><li data-i18n="m.tl.3">omp, Claude Code and Codex run in their own terminal UIs</li><li data-i18n="m.tl.4">ObliChat is in the + menu whenever you want it</li></ul>
+            </div>
+            <div class="mode card lit">
+              <div class="art chat"><span class="bub" data-i18n="m.bub">fix the login redirect</span><span class="ans"></span><span class="ans s"></span></div>
+              <b>Modernist</b>
+              <p data-i18n="m.mo.d">ObliChat first: chat with your agents, no terminal needed.</p>
+              <ul><li data-i18n="m.mo.1">A new space opens ObliChat</li><li data-i18n="m.mo.2">+ starts a new ObliChat</li><li data-i18n="m.mo.3">Connect your AI accounts with a click, no terminal sign-in</li><li data-i18n="m.mo.4">Terminals stay one key away: Ctrl+Shift+T</li></ul>
+            </div>
+          </div>
+          <div class="hintrow"><kbd>←</kbd><kbd>→</kbd> <span data-i18n="m.choose">choose</span> <kbd>↵</kbd> <span data-i18n="m.pick">pick</span></div>
+        </div>
+        <span class="how pixel" data-i18n="l.how">How to</span>
+        <ol class="steps">
+          <li data-i18n="s2.1">On first start, pick a card with <kbd>←</kbd> <kbd>→</kbd> and press <kbd>Enter</kbd>, or just click it.</li>
+          <li data-i18n="s2.2">Changed your mind? Open <b>Settings → General → How you work</b> and switch <b>Mode</b>.</li>
+          <li data-i18n="s2.3">Fine-tune each default right there: what a new space opens, and what a click on <b>+</b> starts. The page then says <b>Customized</b>.</li>
+          <li data-i18n="s2.4"><b>Restore</b> puts your mode's defaults back.</li>
+        </ol>
+        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s2.tip">Any launcher can be what <b>+</b> starts: drag it onto <b>Default</b> in the + menu, or right-click it → <b>Make default for +</b>.</p></div>
+      </section>
+
+      <!-- 03 Spaces -->
+      <section class="doc" id="spaces">
+        <div class="dh"><canvas class="num" data-n="03"></canvas><div><span class="kick pixel" data-i18n="g.work">Your workspace</span><h2 data-i18n="t.spaces">Spaces, tabs &amp; panes</h2></div></div>
+        <p class="what" data-i18n="s3.what">A space is a project folder. Inside it, tabs hold panes, and each pane is a terminal, an agent, a chat, a browser or a file.</p>
+        <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s3.why">Several agents can work side by side on one project, and the sidebar shows at a glance who is busy and who needs you.</p></div>
+        <span class="how pixel" data-i18n="l.how">How to</span>
+        <ol class="steps">
+          <li data-i18n="s3.1">Click <b>Open a folder</b>. The folder becomes a space with its own chats, terminals and agents.</li>
+          <li data-i18n="s3.2">Split the focused pane right with <kbd>Ctrl+Shift+D</kbd> or down with <kbd>Ctrl+Shift+E</kbd>. Drag a pane by its header to swap it with another or move it beside one.</li>
+          <li data-i18n="s3.3">Double-click a pane header to zoom it; double-click again to restore the split.</li>
+          <li data-i18n="s3.4">Press <kbd>Ctrl+Shift+P</kbd> to <b>Jump to anything</b>: type a few letters to reach a space, tab, agent, launcher or action.</li>
+        </ol>
+        <div class="mock row2" aria-hidden="true">
+          <div class="card sbm">
+            <div class="jump"><span data-i18n="m.jump">Jump to…</span><kbd>Ctrl Shift P</kbd></div>
+            <div class="side-head" data-i18n="m.spaces">Spaces</div>
+            <div class="srow on"><span class="badge" style="background:var(--pink)">SH</span><span>shop</span><span class="br">main</span></div>
+            <div class="arow"><i class="dot working"></i>omp<span class="act" data-i18n="m.fixing">fixing totals</span></div>
+            <div class="arow"><i class="dot blocked"></i>Claude Code<span class="act" data-i18n="m.needs">needs you</span></div>
+            <div class="arow"><i class="dot done"></i>Codex<span class="act" data-i18n="m.done3">done · 3m</span></div>
+            <div class="srow"><span class="badge" style="background:var(--cyan)">AS</span><span>astar</span><span class="br">perf</span></div>
+            <div class="arow"><i class="dot error"></i>Gemini CLI<span class="act" data-i18n="m.error">error</span></div>
+            <div class="arow"><i class="dot"></i>PowerShell<span class="act" data-i18n="m.idle">idle</span></div>
+          </div>
+          <div class="legend">
+            <span class="pixel c-dim" data-i18n="m.dots">Sidebar dots</span>
+            <div><i class="dot working"></i><p style="margin:0"><b data-i18n="m.d.w">Working</b> <span data-i18n="m.d.w2">the agent is on it</span></p></div>
+            <div><i class="dot blocked"></i><p style="margin:0"><b data-i18n="m.d.b">Needs you</b> <span data-i18n="m.d.b2">a question or a permission is waiting</span></p></div>
+            <div><i class="dot done"></i><p style="margin:0"><b data-i18n="m.d.d">Done</b> <span data-i18n="m.d.d2">finished; open it to see what changed</span></p></div>
+            <div><i class="dot error"></i><p style="margin:0"><b data-i18n="m.d.e">Error</b> <span data-i18n="m.d.e2">it stopped with a problem</span></p></div>
+            <div><i class="dot"></i><p style="margin:0"><b data-i18n="m.d.i">Idle</b> <span data-i18n="m.d.i2">nothing running</span></p></div>
+          </div>
+        </div>
+        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s3.tip"><kbd>Ctrl+Shift+J</kbd> jumps straight to the next agent waiting on you. Renaming a space only changes its name in ObliOne; the folder on disk stays as it is.</p></div>
+        <div class="keyrow"><span class="pixel" data-i18n="l.keys">Keys</span><span><kbd>Ctrl+Shift+P</kbd> <span data-i18n="k.jump">Jump to anything</span></span><span><kbd>Ctrl+Shift+D / E</kbd> <span data-i18n="k.split">Split right / down</span></span><span><kbd>Ctrl+Shift+W</kbd> <span data-i18n="k.close">Close pane</span></span><span><kbd>Ctrl+Tab</kbd> <span data-i18n="k.next">Next tab</span></span><span><kbd>Ctrl+Shift+S</kbd> <span data-i18n="k.sidebar">Sidebar</span></span></div>
+      </section>
+
+      <!-- 04 ObliChat -->
+      <section class="doc" id="chat">
+        <div class="dh"><canvas class="num" data-n="04"></canvas><div><span class="kick pixel" data-i18n="g.work">Your workspace</span><h2>ObliChat</h2></div></div>
+        <p class="what" data-i18n="s4.what">One chat window for omp, Codex or Claude Code. The agent still edits files and runs commands, but you see it as a conversation.</p>
+        <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s4.why">No terminal to learn. Switch provider, model and effort whenever you like, paste screenshots, and keep separate topics with their own memory.</p></div>
+        <div class="mock" aria-hidden="true">
+          <div class="card chatm">
+            <div class="topics"><span class="n" data-i18n="m.topic2">Topic 2</span><span class="t" data-i18n="m.topicName">Checkout rounding</span><span class="fill"></span><span class="h" data-i18n="m.hist">History (3)</span><span class="pillb">+ <span data-i18n="m.newTopic">New topic</span></span></div>
+            <div class="txm">
+              <div class="mu" data-i18n="m.ask">Why does the total round twice? @total.ts</div>
+              <div class="switch" data-i18n="m.switched">switched to Claude Opus · same topic</div>
+              <div class="ma" data-i18n="m.reply"><code>tax.ts</code> rounds each line, then <code>total.ts</code> rounds the sum again. Round once, at the end.</div>
+            </div>
+            <div class="composer">
+              <div class="in" data-i18n="m.place">Ask anything · @ files · / commands · paste images</div>
+              <div class="cbar"><span class="prov"><span class="on">omp</span><span>Codex</span><span>Claude</span></span><span class="pick">Claude Opus <span class="v">▾</span></span><span class="pick"><span data-i18n="m.high">High</span> <span class="v">▾</span></span><span class="fbchip"><span class="then" data-i18n="m.ifout">If out</span><span class="ar">→</span>GLM-5.2</span><span class="fill"></span><span class="send">↑</span></div>
+            </div>
+          </div>
+        </div>
+        <span class="how pixel" data-i18n="l.how">How to</span>
+        <ol class="steps">
+          <li data-i18n="s4.1">Open ObliChat from <b>+</b>. In Modernist mode it's what a new space opens.</li>
+          <li data-i18n="s4.2">Type what you want. <kbd>Enter</kbd> sends, <kbd>Shift+Enter</kbd> adds a line. While it works, type and press <kbd>Enter</kbd> to steer it; <kbd>Esc</kbd> stops.</li>
+          <li data-i18n="s4.3">Type <b>@</b> to mention files and <b>/</b> for commands. Attach images with the image button or paste a screenshot with <kbd>Ctrl+V</kbd>.</li>
+          <li data-i18n="s4.4">Pick the provider (omp, Codex, Claude Code) and model under the box. Switching mid-chat keeps the context: the new one gets the whole chat so far.</li>
+          <li data-i18n="s4.5">Set the <b>Reasoning effort</b>: low for quick fixes, high or max for hard bugs. Each provider has its own levels.</li>
+          <li data-i18n="s4.6"><b>New topic</b> starts with a clean memory; closed topics wait in <b>History</b> until you delete them. Typing <code>/new</code> does the same.</li>
+        </ol>
+        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s4.tip">When you change the subject, ObliChat may ask “This looks like a new topic. Start it with a clean memory?” Pick <b>Keep it here</b> to stay in the current one.</p></div>
+        <div class="keyrow"><span class="pixel" data-i18n="l.keys">Keys</span><span><kbd>Enter</kbd> <span data-i18n="k.send">Send</span></span><span><kbd>Shift+Enter</kbd> <span data-i18n="k.line">New line</span></span><span><kbd>Esc</kbd> <span data-i18n="k.stop">Stop</span></span><span><kbd>Ctrl+V</kbd> <span data-i18n="k.paste">Paste an image</span></span></div>
+      </section>
+
+      <!-- 05 Accounts -->
+      <section class="doc" id="accounts">
+        <div class="dh"><canvas class="num" data-n="05"></canvas><div><span class="kick pixel" data-i18n="g.models">Models &amp; accounts</span><h2 data-i18n="t.accounts">Connect AI accounts</h2></div></div>
+        <p class="what" data-i18n="s5.what">Sign in to the AI services omp uses with a few clicks, instead of terminal commands.</p>
+        <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s5.why">Use plans you already pay for (Claude Pro or Max, ChatGPT Plus or Pro, Copilot and more) or an API key. omp in a terminal sees the same accounts.</p></div>
+        <span class="how pixel" data-i18n="l.how">How to</span>
+        <ol class="steps">
+          <li data-i18n="s5.1">Open <b>Settings → Agents → Manage accounts…</b>, or in ObliChat open the model menu and pick <b>Accounts…</b></li>
+          <li data-i18n="s5.2">Choose a provider under <b>Popular</b>, or search all of them.</li>
+          <li data-i18n="s5.3">Subscriptions: your browser opens the provider's sign-in page. Finish there and ObliOne picks it up. If a code is shown, enter it on that page.</li>
+          <li data-i18n="s5.4">API keys: paste the key and save. Its models appear in the model picker right away.</li>
+          <li data-i18n="s5.5">A few providers (GitHub Copilot, for example) ask some questions first, which omp only does in a terminal. ObliOne opens one for you with <code>omp login</code>; come back afterwards and open omp chats use the account.</li>
+        </ol>
+        <div class="mock row2" aria-hidden="true">
+          <div class="menu">
+            <div class="gl pixel" data-i18n="m.popular">Popular</div>
+            <div class="mi"><span class="mk">CL</span><span data-i18n="m.acc1">Your Claude Pro or Max subscription</span><small class="c-ok" data-i18n="m.connected">Connected</small></div>
+            <div class="mi sel"><span class="mk">GP</span><span data-i18n="m.acc2">Your ChatGPT Plus or Pro subscription</span><small data-i18n="m.connect">Connect</small></div>
+            <div class="mi"><span class="mk">GH</span><span data-i18n="m.acc3">Your GitHub Copilot subscription</span><small data-i18n="m.connect">Connect</small></div>
+            <div class="mi"><span class="mk">DS</span><span data-i18n="m.acc4">A DeepSeek API key</span><small data-i18n="m.connect">Connect</small></div>
+            <hr><div class="mi off" data-i18n="m.every">Show every provider (40)</div>
+          </div>
+          <div class="toast">
+            <strong data-i18n="m.code.t">Enter this code on the page that opened</strong>
+            <div class="code">K7QF-2M9X</div>
+            <div class="acts"><span data-i18n="m.copycode">Copy code</span><span data-i18n="m.reopen">Open the page again</span></div>
+          </div>
+        </div>
+        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s5.tip">A model missing from the picker usually means its account isn't connected yet; the picker then says “No models yet: connect an account”. Accounts need omp installed (Settings → General).</p></div>
+      </section>
+
+      <!-- 06 Fallback -->
+      <section class="doc" id="fallback">
+        <div class="dh"><canvas class="num" data-n="06"></canvas><div><span class="kick pixel" data-i18n="g.models">Models &amp; accounts</span><h2 data-i18n="t.fallback">When a model runs out</h2></div></div>
+        <p class="what" data-i18n="s6.what">Rules that pick which model takes over when the current one hits its plan limit, inside the same conversation.</p>
+        <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s6.why">No stalled replies and nothing to re-explain: the next model has the same memory and carries on where the last one stopped.</p></div>
+        <div class="mock" aria-hidden="true">
+          <div class="fbm">
+            <div>
+              <span class="fbchip big"><span class="then" data-i18n="m.ifout">If out</span><span class="ar">→</span>GLM-5.2 <span class="c-dim">▾</span></span>
+              <div class="menu">
+                <div class="gl pixel" data-i18n="m.ifthis">If this model runs out</div>
+                <div class="segm"><span class="on" data-i18n="m.thisModel">This model</span><span data-i18n="m.anyProv">Any Anthropic</span><span data-i18n="m.anyModel">Any model</span></div>
+                <div class="mi"><span class="ord">1</span>GLM-5.2<small data-i18n="m.contOn">continue on</small></div>
+                <div class="mi"><span class="ord">2</span>Gemini 3 Pro<small data-i18n="m.then">then</small></div>
+                <div class="mi off">+ <span data-i18n="m.addFb">Add another fallback</span></div>
+                <hr>
+                <div class="mi sel"><span data-i18n="m.allFb">All fallback settings</span><span class="ch">›</span></div>
+              </div>
+            </div>
+            <div>
+              <div class="card rules">
+                <div class="rule"><div><b data-i18n="m.r.when">Switch when</b><small data-i18n="m.r.when2">A usage limit is the plan running out; errors are outages and overload.</small></div><div class="segm"><span class="on" data-i18n="m.r.out">It runs out</span><span data-i18n="m.r.any">Any error</span><span data-i18n="m.r.err">Errors only</span></div></div>
+                <div class="rule"><div><b data-i18n="m.r.now">Switch right away</b><small data-i18n="m.r.now2">Off: omp first retries the model that ran out a few times.</small></div><span class="tg on"></span></div>
+                <div class="rule"><div><b data-i18n="m.r.early">Switch before it runs out</b><small data-i18n="m.r.early2">At 10% left · then: Ask first</small></div><span class="tg on"></span></div>
+                <div class="rule"><div><b data-i18n="m.r.after">Afterwards</b></div><div class="segm"><span class="on" data-i18n="m.r.back">Go back when it resets</span><span data-i18n="m.r.stay">Stay</span></div></div>
+              </div>
+              <p class="so" data-i18n="m.so">So: when <b>Claude Opus</b> runs out, <b>GLM-5.2</b> takes over the same conversation; if that runs out too, <b>Gemini 3 Pro</b>.</p>
+            </div>
+          </div>
+        </div>
+        <span class="how pixel" data-i18n="l.how">How to</span>
+        <ol class="steps">
+          <li data-i18n="s6.1">In ObliChat on omp, find the <b>If out</b> chip in the composer. It shows what takes over, e.g. <b>If out → GLM-5.2</b>.</li>
+          <li data-i18n="s6.2">Click it and choose a route: <b>This model</b> (a rule just for it), <b>Any</b> model of this provider, or <b>Any model</b> (your main fallback).</li>
+          <li data-i18n="s6.3">Pick the model that continues. Add more to try in order: if the first one is out too, the next takes over.</li>
+          <li data-i18n="s6.4">Open <b>All fallback settings</b> for the full rules: <b>Switch when</b> (it runs out, any error, or errors only), <b>Switch right away</b>, <b>Switch before it runs out</b> at a % left (ask first, just switch, or stop), and <b>Afterwards</b>: go back when it resets, or stay.</li>
+        </ol>
+        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s6.tip">The same rules live in <b>Settings → Agents → When a model runs out → Set up…</b>. They're saved in omp's own settings, so omp in a terminal follows them too. “Switch before it runs out” reads the plan's own usage report (Claude Pro/Max, ChatGPT Plus…), so a reply is never cut off.</p></div>
+      </section>
+
+      <!-- 07 Usage -->
+      <section class="doc" id="usage">
+        <div class="dh"><canvas class="num" data-n="07"></canvas><div><span class="kick pixel" data-i18n="g.models">Models &amp; accounts</span><h2 data-i18n="t.usage">Usage &amp; plan limits</h2></div></div>
+        <p class="what" data-i18n="s7.what">A live view of tokens and plan limits for your agents, with a warning before a plan runs out.</p>
+        <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s7.why">See how much of your session or weekly window is left, and move the work to another agent before you get cut off.</p></div>
+        <div class="mock row2" aria-hidden="true">
+          <div class="card usage">
+            <div class="h">Claude Max <small data-i18n="m.measured">Measured just now</small></div>
+            <div class="r"><span data-i18n="m.session">Session</span><b data-i18n="m.left62">62% left</b></div>
+            <div class="meter"><i style="width:62%"></i><s style="left:55%"></s></div>
+            <div class="r2"><span class="pace ok" data-i18n="m.onpace">On pace</span><span data-i18n="m.reset1">resets in 2h 10m</span></div>
+            <div class="r"><span data-i18n="m.weekly">Weekly</span><b data-i18n="m.left14">14% left</b></div>
+            <div class="meter low"><i style="width:14%"></i><s style="left:42%"></s></div>
+            <div class="r2"><span class="pace bad" data-i18n="m.runsout">Runs out in 1d 4h at this pace</span><span data-i18n="m.reset2">resets in 3d 2h</span></div>
+          </div>
+          <div class="toast">
+            <strong data-i18n="m.guard.t">Claude Max: 14% left</strong>
+            <span data-i18n="m.guard.d">Resets in 3d 2h · 2 agents use this plan.</span>
+            <div class="acts"><span data-i18n="m.guard.go">Hand off to omp</span><span data-i18n="m.guard.open">Open usage</span></div>
+          </div>
+        </div>
+        <span class="how pixel" data-i18n="l.how">How to</span>
+        <ol class="steps">
+          <li data-i18n="s7.1">Press <kbd>Ctrl+Shift+U</kbd>, or click <b>Usage</b> at the bottom of the sidebar.</li>
+          <li data-i18n="s7.2">Each window (session, weekly…) shows what's left and when it resets. The pace line says whether you're <b>on pace</b> or when it <b>runs out at this pace</b>; the small tick marks where an even pace would be.</li>
+          <li data-i18n="s7.3">In <b>Settings → Agents → Limit guard</b>, keep <b>Warn before a plan runs out</b> on, set <b>Warn at</b> (a % left) and choose who to <b>Hand off to</b>.</li>
+          <li data-i18n="s7.4">When the warning appears, click <b>Hand off to …</b> and the work moves on with its context.</li>
+        </ol>
+        <div class="tip note"><span class="pixel"><i></i><span data-i18n="l.note">Good to know</span></span><p data-i18n="s7.tip">Plan limits come live from omp's account checks and from Codex. Token counts are read from the agents' own logs on your PC (last 30 days), so nothing leaves your machine for this.</p></div>
+        <div class="keyrow"><span class="pixel" data-i18n="l.keys">Keys</span><span><kbd>Ctrl+Shift+U</kbd> <span data-i18n="k.usage">Token usage</span></span></div>
+      </section>
+
+      <!-- 08 Handoff -->
+      <section class="doc" id="handoff">
+        <div class="dh"><canvas class="num" data-n="08"></canvas><div><span class="kick pixel" data-i18n="g.models">Models &amp; accounts</span><h2 data-i18n="t.handoff">Hand off between agents</h2></div></div>
+        <p class="what" data-i18n="s8.what">Move a task, with its context, from one agent to another.</p>
+        <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s8.why">When an agent is about to run out or gets stuck, another one continues without you explaining everything again.</p></div>
+        <span class="how pixel" data-i18n="l.how">How to</span>
+        <ol class="steps">
+          <li data-i18n="s8.1">Right-click the agent's pane, its header or its row in the sidebar, and open <b>Hand off to</b>.</li>
+          <li data-i18n="s8.2">Pick the next agent. From Claude Code or Codex to omp, omp <b>imports the session</b> itself.</li>
+          <li data-i18n="s8.3">Other pairs get <b>handoff notes</b>: a written summary the new agent reads first.</li>
+          <li data-i18n="s8.4">A notice confirms the handoff and links to the notes. The limit guard offers the same move when a plan gets low.</li>
+        </ol>
+        <div class="mock row2" aria-hidden="true">
+          <div class="menu">
+            <div class="gl pixel" data-i18n="m.rc">Right-click · Claude Code</div>
+            <div class="mi sel"><span data-i18n="m.ho">Hand off to</span><span class="ch">›</span></div>
+            <div class="mi" data-i18n="m.sessUsage">Usage of this session</div>
+            <div class="mi"><span data-i18n="m.pwd">Push when done</span><kbd>Ctrl+Shift+K</kbd></div>
+          </div>
+          <div class="menu">
+            <div class="mi sel"><span class="mk">om</span><b style="font-weight:500">omp</b><small data-i18n="m.imports">imports the session</small></div>
+            <div class="mi"><span class="mk">cx</span>Codex<small data-i18n="m.notes">reads handoff notes</small></div>
+          </div>
+        </div>
+        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s8.tip">On an omp pane, <b>omp /handoff</b> compacts the conversation in place: same agent, fresh room to keep going.</p></div>
+      </section>
+
+      <!-- 09 Terminals -->
+      <section class="doc" id="terminals">
+        <div class="dh"><canvas class="num" data-n="09"></canvas><div><span class="kick pixel" data-i18n="g.tools">Tools</span><h2 data-i18n="t.terms">Terminals &amp; agent TUIs</h2></div></div>
+        <p class="what" data-i18n="s9.what">Real terminals in panes: PowerShell, Command Prompt, Git Bash, and agent TUIs (text interfaces) like omp, Claude Code, Codex and Gemini CLI.</p>
+        <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s9.why">Keep the tools you know, now side by side, with each agent's status in the sidebar.</p></div>
+        <div class="mock row2" aria-hidden="true">
+          <div class="menu">
+            <div class="mi sel"><span data-i18n="m.default">Default · click +</span><small>ObliChat</small></div>
+            <div class="gl pixel" data-i18n="m.agentsTerm">Agents in a terminal</div>
+            <div class="mi"><span class="mk">om</span>omp<kbd>Ctrl+Shift+O</kbd></div>
+            <div class="mi"><span class="mk">cc</span>Claude Code</div>
+            <div class="mi"><span class="mk">cx</span>Codex</div>
+            <div class="mi off"><span class="mk">ge</span>Gemini CLI<small data-i18n="m.notInst">(not installed)</small></div>
+            <div class="gl pixel" data-i18n="m.shells">Shells</div>
+            <div class="mi"><span class="mk">&gt;_</span>PowerShell<kbd>Ctrl+Shift+T</kbd></div>
+            <div class="gl pixel" data-i18n="m.yours">Yours</div>
+            <div class="mi"><span class="mk">dv</span>dev server<small>bun run dev</small></div>
+          </div>
+          <div class="card term">
+            <div class="l c-dim" data-i18n="m.addL">Settings → Launchers → Add a launcher</div>
+            <div class="l kv"><span class="c-v" data-i18n="m.name">Name</span><span>dev server</span></div>
+            <div class="l kv"><span class="c-v" data-i18n="m.cmd">Command</span><span>bun run dev</span></div>
+            <div class="l c-dim" data-i18n="m.runs">Runs bun with 2 arguments</div>
+          </div>
+        </div>
+        <span class="how pixel" data-i18n="l.how">How to</span>
+        <ol class="steps">
+          <li data-i18n="s9.1">Rest the pointer on <b>+</b> in the tab bar to open its menu, then pick from <b>Chat</b>, <b>Agents in a terminal</b>, <b>Shells</b> or <b>Tools</b>. A plain click on + starts the default. <kbd>Ctrl+Shift+T</kbd> opens a terminal and <kbd>Ctrl+Shift+O</kbd> opens omp.</li>
+          <li data-i18n="s9.2">Agents you haven't installed are marked “not installed”; install them and they become available.</li>
+          <li data-i18n="s9.3">Add your own command in <b>Settings → Launchers</b>: a name and a command. It shows up under <b>Yours</b> in the + menu.</li>
+          <li data-i18n="s9.4">Make anything the default: drag it onto <b>Default</b> in the + menu, or right-click → <b>Make default for +</b>. A single click on + then starts it.</li>
+        </ol>
+        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s9.tip"><b>Settings → Terminal</b> changes text size, line height, cursor and font in every open terminal at once. Nerd Fonts draw the icons that prompts and agents use.</p></div>
+        <div class="keyrow"><span class="pixel" data-i18n="l.keys">Keys</span><span><kbd>Ctrl+Shift+T</kbd> <span data-i18n="k.term">New terminal tab</span></span><span><kbd>Ctrl+Shift+O</kbd> <span data-i18n="k.omp">New omp tab</span></span></div>
+      </section>
+
+      <!-- 10 Git -->
+      <section class="doc" id="git">
+        <div class="dh"><canvas class="num" data-n="10"></canvas><div><span class="kick pixel" data-i18n="g.tools">Tools</span><h2 data-i18n="t.git">Git &amp; GitHub</h2></div></div>
+        <p class="what" data-i18n="s10.what">Git and GitHub with buttons: connect, review, commit, push and work on parallel branches without typing git commands.</p>
+        <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s10.why">See exactly what an agent changed, back your work up on GitHub, and let agents try ideas without touching your main code.</p></div>
+        <div class="mock row2" aria-hidden="true">
+          <div class="toast">
+            <strong data-i18n="m.gh.t">Enter this code on GitHub</strong>
+            <div class="code">4D2E-91AC</div>
+            <div class="acts"><span data-i18n="m.gh.open">Open github.com</span><span data-i18n="m.copycode">Copy code</span></div>
+            <div style="margin-top:10px" data-i18n="m.gh.wait">This window continues on its own once you approve on GitHub.</div>
+          </div>
+          <div class="card">
+            <div class="ph"><b>omp</b><span class="path">~/shop</span><span class="fill"></span><span class="armed">↑ <span data-i18n="m.pwd2">push when done</span></span></div>
+            <div class="chg">
+              <div><span class="st" data-i18n="m.changed">changed</span>src/total.ts<span class="add">+12</span><span class="del">−7</span></div>
+              <div><span class="st" data-i18n="m.new">new</span>src/total.test.ts<span class="add">+48</span><span class="del">−0</span></div>
+            </div>
+          </div>
+        </div>
+        <span class="how pixel" data-i18n="l.how">How to</span>
+        <ol class="steps">
+          <li data-i18n="s10.1"><b>Settings → GitHub → Connect GitHub…</b> GitHub shows a one-time code; enter it on github.com. ObliOne never sees your password, and installs git or the GitHub CLI if they're missing.</li>
+          <li data-i18n="s10.2">Arm <b>Push when done</b> on an agent: the ↑ button in its pane header, its right-click menu, or <kbd>Ctrl+Shift+K</kbd>. Choose once or every time it finishes. ObliOne then commits with the agent's task as the subject and pushes. Nothing is pushed unless you arm it.</li>
+          <li data-i18n="s10.3">Rather not think about it? Turn on <b>Push automatically</b> in Settings → GitHub.</li>
+          <li data-i18n="s10.4"><b>Review changes</b> from the space menu, or accept the review offered when an agent finishes, to see files and lines. Then <b>Commit</b>, <b>Commit &amp; push</b>, or discard a file.</li>
+          <li data-i18n="s10.5">Make a <b>workspace</b> (a git worktree on a new branch) from the space menu: agents in it never touch your main checkout. When it's good, open a pull request or merge it back.</li>
+          <li data-i18n="s10.6">With <b>Clean up merged worktrees</b> on, ObliOne offers to remove a workspace's folder and branch once its pull request is merged on GitHub.</li>
+        </ol>
+        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s10.tip">If GitHub moved on, the push rebases first; a conflict stops it and leaves your branch untouched. Folder isn't a git repository yet? ObliOne offers <code>git init</code> with a first commit, and <b>Publish to GitHub…</b> creates the repository. Want options? Turn on <b>Ask several agents</b> (Settings → Agents) to send one prompt to two to four agents, each in its own workspace, and keep the best.</p></div>
+        <div class="keyrow"><span class="pixel" data-i18n="l.keys">Keys</span><span><kbd>Ctrl+Shift+K</kbd> <span data-i18n="k.push">Push when the focused agent finishes</span></span></div>
+      </section>
+
+      <!-- 11 Browser & files -->
+      <section class="doc" id="browser">
+        <div class="dh"><canvas class="num" data-n="11"></canvas><div><span class="kick pixel" data-i18n="g.tools">Tools</span><h2 data-i18n="t.browser">Browser, files &amp; viewers</h2></div></div>
+        <p class="what" data-i18n="s11.what">A built-in browser pane, a Files panel, and viewers for text, Markdown and images.</p>
+        <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s11.why">Watch your app run next to the agent building it, and read files without leaving ObliOne.</p></div>
+        <div class="mock row2" aria-hidden="true">
+          <div class="card files">
+            <div class="d"><span class="ic" style="background:var(--violet)"></span>src</div>
+            <div class="in sel"><span class="ic" style="background:var(--cyan)"></span>total.ts</div>
+            <div class="in"><span class="ic" style="background:var(--cyan)"></span>tax.ts</div>
+            <div><span class="ic" style="background:var(--pink)"></span>README.md</div>
+            <div><span class="ic" style="background:var(--working)"></span>banner.png</div>
+            <div class="d" style="margin-top:6px;font-family:var(--ui);font-size:11.5px" data-i18n="m.filesHint">Click: read beside your terminal · Double-click: system app</div>
+          </div>
+          <div class="card bro">
+            <div class="url"><span>localhost:5173</span></div>
+            <div class="site"><div><b>shop</b><small data-i18n="m.live">live reload</small></div></div>
+          </div>
+        </div>
+        <span class="how pixel" data-i18n="l.how">How to</span>
+        <ol class="steps">
+          <li data-i18n="s11.1"><kbd>Ctrl+Shift+B</kbd> opens a browser pane. Type an address or open a local server; dev-server ports also show up in the sidebar under <b>Ports</b>.</li>
+          <li data-i18n="s11.2">Links in ObliChat open in ObliOne's browser; <kbd>Ctrl</kbd>+click opens your system browser instead.</li>
+          <li data-i18n="s11.3"><kbd>Ctrl+Shift+F</kbd> shows <b>Files</b>. Click a file to read it beside your terminal; double-click opens it in its usual app. Right-click to copy its path or insert it into the terminal.</li>
+          <li data-i18n="s11.4">The reader shows Markdown as <b>Preview</b> or <b>Source</b>. Images open in the image viewer: <b>Fit</b>, <b>Actual size</b>, <b>Copy image</b>, <b>Save as…</b>, <b>Show in folder</b>.</li>
+        </ol>
+        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s11.tip">Agents can use the built-in browser themselves, so they can check the page they just changed. Images an agent generates open in the same viewer.</p></div>
+        <div class="keyrow"><span class="pixel" data-i18n="l.keys">Keys</span><span><kbd>Ctrl+Shift+B</kbd> <span data-i18n="k.browser">Browser pane</span></span><span><kbd>Ctrl+Shift+F</kbd> <span data-i18n="k.files">Files</span></span></div>
+      </section>
+
+      <!-- 12 Settings -->
+      <section class="doc" id="settings">
+        <div class="dh"><canvas class="num" data-n="12"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.settings">Settings tour</h2></div></div>
+        <p class="what" data-i18n="s12.what">Every preference in one place, saved automatically. Open it with <kbd>Ctrl+,</kbd> or from the bottom of the sidebar.</p>
+        <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s12.why">Make ObliOne look and behave the way you like, and know where each switch lives.</p></div>
+        <div class="setgrid">
+          <div><b data-i18n="st.app">Appearance</b><span data-i18n="st.app.d">Theme, the lit pane edge and the interface font.</span></div>
+          <div><b>Terminal</b><span data-i18n="st.term.d">Text size, line height, cursor and font for every terminal.</span></div>
+          <div><b data-i18n="st.launch">Launchers</b><span data-i18n="st.launch.d">Your own commands in the + menu.</span></div>
+          <div><b data-i18n="st.agents">Agents</b><span data-i18n="st.agents.d">Accounts, model fallbacks, notices, the limit guard, handoffs.</span></div>
+          <div><b>GitHub</b><span data-i18n="st.gh.d">Your account, push when done, auto push, worktree cleanup.</span></div>
+          <div><b data-i18n="st.gen">General</b><span data-i18n="st.gen.d">How you work, language, omp, updates, startup and resets.</span></div>
+        </div>
+        <div class="mock" aria-hidden="true">
+          <div class="themes">
+            <div class="sw oled card lit"><div class="pv"></div><b>OLED</b><small data-i18n="m.oled">True black, hairlines and light. Neon pink, violet and cyan.</small></div>
+            <div class="sw pastel card"><div class="pv"></div><b>Pastel</b><small data-i18n="m.pastel">Warm graphite with peach, lavender and periwinkle. Softer contrast.</small></div>
+          </div>
+          <div class="setrow"><span data-i18n="m.ilang">Interface language</span><div class="segm"><span class="on" data-i18n="m.system">System</span><span>English</span><span>Türkçe</span></div></div>
+          <div class="setrow"><span data-i18n="m.notify">Notify me · only while I'm elsewhere</span><span class="tg on"></span></div>
+        </div>
+        <span class="how pixel" data-i18n="l.how">How to</span>
+        <ol class="steps">
+          <li data-i18n="s12.1"><b>Appearance</b>: pick <b>OLED</b> or <b>Pastel</b>, then tune the lit <b>pane edge</b>: colours, brightness, thickness, motion, and whether every pane is lit or only the focused one.</li>
+          <li data-i18n="s12.2"><b>Terminal</b>: font (built-in or any installed one), size, line height, cursor shape and blink. Changes apply to open terminals right away.</li>
+          <li data-i18n="s12.3"><b>General → Language</b>: <b>System</b> follows Windows, or choose English or Türkçe. The window restarts to switch; your spaces, tabs and chats stay.</li>
+          <li data-i18n="s12.4"><b>Agents → Notices</b>: a system notification when an agent finishes, fails or waits on you. Clicking it takes you to the agent.</li>
+          <li data-i18n="s12.5">Each page has <b>Reset</b>. <b>General → Restore every setting → Reset all</b> brings look and terminal settings back; launchers and spaces stay.</li>
+        </ol>
+        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s12.tip">The <b>Keyboard</b> page lists every shortcut, and the intro can be replayed from <b>General → Startup</b>.</p></div>
+      </section>
+
+      <!-- 13 Keys -->
+      <section class="doc" id="keys">
+        <div class="dh"><canvas class="num" data-n="13"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.keys">Keyboard shortcuts</h2></div></div>
+        <p class="what" data-i18n="s13.what">App keys all sit on <kbd>Ctrl+Shift</kbd>, so plain <kbd>Ctrl</kbd> keys stay with your shell and agents.</p>
+        <table class="ktable">
+          <thead><tr><th data-i18n="kt.key">Keys</th><th data-i18n="kt.does">What it does</th><th data-i18n="kt.more">More in</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Ctrl+Shift+O</kbd></td><td data-i18n="k.omp">New omp tab</td><td>09</td></tr>
+            <tr><td><kbd>Ctrl+Shift+T</kbd></td><td data-i18n="k.term">New terminal tab</td><td>09</td></tr>
+            <tr><td><kbd>Ctrl+Shift+D</kbd> / <kbd>E</kbd></td><td data-i18n="k.split">Split right / down</td><td>03</td></tr>
+            <tr><td><kbd>Ctrl+Shift+B</kbd></td><td data-i18n="k.browser">Browser pane</td><td>11</td></tr>
+            <tr><td><kbd>Ctrl+Shift+W</kbd></td><td data-i18n="k.close">Close pane</td><td>03</td></tr>
+            <tr><td><kbd>Ctrl+Tab</kbd></td><td data-i18n="k.nextFull">Next tab (Ctrl+Shift+Tab goes back)</td><td>03</td></tr>
+            <tr><td><kbd>Ctrl+Shift+J</kbd></td><td data-i18n="k.wait">Jump to a waiting agent</td><td>03</td></tr>
+            <tr><td><kbd>Ctrl+Shift+P</kbd></td><td data-i18n="k.jump">Jump to anything</td><td>03</td></tr>
+            <tr><td><kbd>Ctrl+Shift+S</kbd></td><td data-i18n="k.sidebar">Sidebar</td><td>03</td></tr>
+            <tr><td><kbd>Ctrl+Shift+F</kbd></td><td data-i18n="k.files">Files</td><td>11</td></tr>
+            <tr><td><kbd>Ctrl+Shift+U</kbd></td><td data-i18n="k.usage">Token usage</td><td>07</td></tr>
+            <tr><td><kbd>Ctrl+Shift+K</kbd></td><td data-i18n="k.push">Push when the focused agent finishes</td><td>10</td></tr>
+            <tr><td><kbd>Ctrl+,</kbd></td><td data-i18n="k.settings">Settings</td><td>12</td></tr>
+            <tr class="sec"><td colspan="3" class="pixel" data-i18n="kt.chat">In ObliChat</td></tr>
+            <tr><td><kbd>Enter</kbd> / <kbd>Shift+Enter</kbd></td><td data-i18n="k.sendLine">Send / new line</td><td>04</td></tr>
+            <tr><td><kbd>Enter</kbd> <span data-i18n="kt.while">while it works</span></td><td data-i18n="k.steer">Steer the agent with what you typed</td><td>04</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td data-i18n="k.stopTurn">Stop the current turn</td><td>04</td></tr>
+            <tr><td><code>/new</code></td><td data-i18n="k.new">New topic with a clean memory</td><td>04</td></tr>
+            <tr class="sec"><td colspan="3" class="pixel" data-i18n="kt.else">Elsewhere</td></tr>
+            <tr><td data-i18n="kt.dbl">Double-click a pane header</td><td data-i18n="k.zoom">Zoom the pane / restore the split</td><td>03</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <span data-i18n="kt.click">click a link</span></td><td data-i18n="k.sys">Open it in your system browser</td><td>11</td></tr>
+            <tr><td><kbd>Ctrl+Enter</kbd></td><td data-i18n="k.several">Start “Ask several agents”</td><td>10</td></tr>
+          </tbody>
+        </table>
+        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s13.tip">On macOS every <kbd>Ctrl</kbd> above is <kbd>⌘</kbd>, except <kbd>Ctrl+Tab</kbd>.</p></div>
+      </section>
+
+      <!-- 14 FAQ -->
+      <section class="doc" id="faq">
+        <div class="dh"><canvas class="num" data-n="14"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.faq">FAQ &amp; troubleshooting</h2></div></div>
+        <p class="what" data-i18n="s14.what">The quick fixes for the questions people ask most.</p>
+        <details class="faq"><summary data-i18n="f1.q">It says “omp isn't installed” or omp is not found</summary><div><p data-i18n="f1.a">Open <b>Settings → General</b> and click <b>Install omp…</b>. It takes a minute or two and needs no Bun. If you just installed omp some other way, restart ObliOne so it sees it. And remember: omp is optional; Claude Code, Codex and any shell work without it.</p></div></details>
+        <details class="faq"><summary data-i18n="f2.q">Signing in to an AI account fails or never finishes</summary><div><p data-i18n="f2.a">In the sign-in window, use <b>Open the page again</b>, or <b>Copy link</b> and open it in your browser yourself. If a code is shown, <b>Copy code</b> and paste it on that page. If the provider asks questions first, choose <b>Sign in in a terminal</b>. Then press <b>Try again</b>.</p></div></details>
+        <details class="faq"><summary data-i18n="f3.q">Usage shows nothing</summary><div><p data-i18n="f3.a">Token counts come from the agents' own logs of the last 30 days, so run an agent and send it something first. Plan limits appear once omp has talked to a subscription account (or from Codex): “No plan limits seen yet” just means that hasn't happened. The panel refreshes every 30 seconds; the refresh button does it now.</p></div></details>
+        <details class="faq"><summary data-i18n="f4.q">A model I want isn't in the picker</summary><div><p data-i18n="f4.a">Connect its account first: model menu → <b>Accounts…</b> (or Settings → Agents → Manage accounts…). Once connected, its models appear right away.</p></div></details>
+        <details class="faq"><summary data-i18n="f5.q">Push failed</summary><div><p data-i18n="f5.a">Check <b>Settings → GitHub</b> says you're signed in. “No remote” means the project isn't on GitHub yet: use <b>Publish to GitHub…</b> from the space menu. A rebase conflict leaves your branch untouched; open <b>Review changes</b> or ask an agent to resolve it, then push again.</p></div></details>
+        <details class="faq"><summary data-i18n="f6.q">How do I reset things?</summary><div><p data-i18n="f6.a">Settings: <b>Reset</b> on each page, or <b>General → Reset all</b>. Your mode's defaults: <b>General → How you work → Restore</b>. AI accounts: <b>Manage accounts…</b> → the provider → <b>Sign out</b>. Everything, omp included: uninstall ObliOne and tick the omp box on the uninstaller's omp page.</p></div></details>
+        <details class="faq"><summary data-i18n="f7.q">Will an update lose my work?</summary><div><p data-i18n="f7.a">No. Your spaces, tabs and chats stay through an update, and nothing installs until you choose <b>Update and restart</b>.</p></div></details>
+      </section>
+
+      <!-- 15 Glossary -->
+      <section class="doc" id="glossary">
+        <div class="dh"><canvas class="num" data-n="15"></canvas><div><span class="kick pixel" data-i18n="k.nontech">For non-technical users</span><h2 data-i18n="t.gloss">Plain-language glossary</h2></div></div>
+        <p class="what" data-i18n="s15.what">The words you'll meet in ObliOne, without the jargon.</p>
+        <dl class="gloss">
+          <div class="term-c"><dt><span data-i18n="w.agent">Agent</span><small>omp · Codex</small></dt><dd data-i18n="w.agent.d">An AI helper that doesn't just answer: it reads your files, edits them and runs commands to finish a task.</dd></div>
+          <div class="term-c"><dt><span data-i18n="w.term">Terminal</span><small>PowerShell</small></dt><dd data-i18n="w.term.d">A text window where you type commands to the computer. ObliOne has them, but with ObliChat you never need one.</dd></div>
+          <div class="term-c"><dt><span data-i18n="w.model">Model</span><small>Claude · GPT</small></dt><dd data-i18n="w.model.d">The AI “brain” an agent uses. Some are faster, some smarter, some cheaper; you can switch any time.</dd></div>
+          <div class="term-c"><dt><span data-i18n="w.token">Token</span><small data-i18n="w.token.s">≈ ¾ word</small></dt><dd data-i18n="w.token.d">The unit AI work is counted in: roughly a short word or part of one. Plans and prices are measured in tokens.</dd></div>
+          <div class="term-c"><dt><span data-i18n="w.limit">Plan limit</span><small data-i18n="w.limit.s">session · weekly</small></dt><dd data-i18n="w.limit.d">How much your subscription lets you use in a stretch of time, like a few hours or a week. When it's used up, you wait for it to reset or switch to another model.</dd></div>
+          <div class="term-c"><dt><span>Git</span><small data-i18n="w.git.s">history</small></dt><dd data-i18n="w.git.d">A save history for a project. Every change is recorded, so you can see what changed and undo it.</dd></div>
+          <div class="term-c"><dt><span>Commit</span><small data-i18n="w.commit.s">snapshot</small></dt><dd data-i18n="w.commit.d">One saved step in that history: a snapshot of changes with a short note about what was done.</dd></div>
+          <div class="term-c"><dt><span>Push</span><small>→ GitHub</small></dt><dd data-i18n="w.push.d">Sending your commits to GitHub, so your work is backed up online and others can see it.</dd></div>
+          <div class="term-c"><dt><span>Worktree</span><small data-i18n="w.wt.s">workspace</small></dt><dd data-i18n="w.wt.d">A second copy of your project on its own branch. An agent can experiment there without touching your main copy. ObliOne calls it a workspace.</dd></div>
+          <div class="term-c"><dt><span data-i18n="w.space">Space</span><small data-i18n="w.space.s">folder</small></dt><dd data-i18n="w.space.d">A project folder opened in ObliOne, with its own tabs, chats and agents.</dd></div>
+        </dl>
+        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s15.tip">Stuck on a word that isn't here? Ask ObliChat: “Explain what a branch is, like I'm new to this.”</p></div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>ObliOne · © <span id="year">2026</span></span>
+    <span><a href="./" data-i18n="nav.home">Home</a> · <a href="https://github.com/ademiru/ObliOne-releases/releases/latest/download/ObliOne-setup.exe" data-i18n="nav.download">Download</a> · <a href="https://github.com/ademiru/ObliOne-releases/releases" data-i18n="footer.releases">releases</a></span>
+  </footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+$("year").textContent = new Date().getFullYear();
+
+// ---------- language: English lives in the HTML, Turkish in this dictionary ----------
+// Same mechanism as the landing page: data-i18n="key" (its HTML) or data-i18n-attr="attr:key …".
+const TR = {
+  "title": "ObliOne Belgeleri: her özellik, adım adım",
+  "desc": "ObliOne'ın her özelliği için kısa, sıralı rehberler: kurulum, ObliChat, hesaplar, model yedekleri, kullanım limitleri, devirler, terminaller, git ve GitHub, yerleşik tarayıcı ve ayarlar.",
+  "theme": "Tema",
+  "lang": "Dil",
+  "nav.home": "Ana sayfa",
+  "nav.docs": "Belgeler",
+  "nav.download": "İndir",
+  "nav.releases": "Sürümler",
+  "footer.releases": "sürümler",
+  "hero.eyebrow": "Belgeler · v0.3.0",
+  "hero.title": 'ObliOne\'ı <span class="lit-word">tek oturuşta</span> öğren.',
+  "hero.sub": "Her özellik için kısa, sıralı rehberler. Her biri ne olduğunu, neden işine yarayacağını ve birkaç adımda nasıl yapılacağını anlatır. Kodlama ajanlarında yeni misin? Sondaki sözlük kelimeleri açıklar.",
+  "hero.start": "3 dakikada başla",
+  "hero.download": "Windows için indir",
+
+  "toc.title": "İçindekiler",
+  "toc.home": "Ana sayfaya dön",
+  "g.start": "Başlarken",
+  "g.work": "Çalışma ortamın",
+  "g.models": "Modeller ve hesaplar",
+  "g.tools": "Araçlar",
+  "g.ref": "Başvuru",
+  "t.quick": "3 dakikada hızlı başlangıç",
+  "t.install": "Kurulum ve ilk açılış",
+  "t.modes": "Nasıl çalışacağını seç",
+  "t.spaces": "Alanlar, sekmeler ve paneller",
+  "t.accounts": "Yapay zekâ hesaplarını bağla",
+  "t.fallback": "Bir model bittiğinde",
+  "t.usage": "Kullanım ve plan limitleri",
+  "t.handoff": "Ajanlar arasında devir",
+  "t.terms": "Terminaller ve ajan TUI'leri",
+  "t.git": "Git ve GitHub",
+  "t.browser": "Tarayıcı, dosyalar ve görüntüleyiciler",
+  "t.settings": "Ayarlar turu",
+  "t.keys": "Klavye kısayolları",
+  "t.faq": "SSS ve sorun giderme",
+  "t.gloss": "Sade dille sözlük",
+
+  "l.why": "Neden işine yarar",
+  "l.how": "Nasıl yapılır",
+  "l.tip": "İpucu",
+  "l.note": "Bilmekte fayda var",
+  "l.keys": "Tuşlar",
+  "k.everyone": "Herkes için",
+  "k.nontech": "Teknik olmayanlar için",
+
+  // 00
+  "q.what": "İndirmeden ilk bitmiş işine kadar. Terminal bilgisi gerekmez.",
+  "q.t1": "1 dk", "q.t2": "30 sn", "q.t3": "1 dk",
+  "q.h1": "1 · Kur",
+  "q.p1": '<a href="https://github.com/ademiru/ObliOne-releases/releases/latest/download/ObliOne-setup.exe">ObliOne-setup.exe</a> dosyasını indir ve çalıştır. Yönetici izni gerekmez; <b>omp</b>\'yi de beraberinde getirir.',
+  "q.h2": "2 · Bir stil seç, bir klasör aç",
+  "q.p2": "<b>Terminal tutkunu</b> ya da <b>Modernist</b>'i seç, sonra bir proje klasörü aç. Klasör bir alan olur.",
+  "q.h3": "3 · Bağla ve sor",
+  "q.p3": "Birkaç tıkla bir yapay zekâ hesabı bağla, sonra <b>ObliChat</b>'e ne yapılmasını istediğini söyle.",
+  "q.after": "Bu kadar. Ajan işini bitirince bir bildirim gelir; tek tıkla neyin değiştiğini görürsün.",
+
+  // 01
+  "s1.what": "ObliOne'ı ve gerekirse omp'yi, yani ObliOne'ın etrafında kurulduğu kodlama ajanını kuran sıradan bir Windows kurulum dosyası.",
+  "s1.why": "Tek indirmeyle çalışan bir ajan kurulumun olur: Bun yok, Node.js yok, komut satırı yok, yönetici izni yok.",
+  "s1.1": '<a href="https://github.com/ademiru/ObliOne-releases/releases/latest/download/ObliOne-setup.exe">ObliOne-setup.exe</a> dosyasını indir ve çalıştır.',
+  "s1.2": "Bilgisayarında omp yoksa kurulum onu da kurar: sağlama toplamı doğrulanmış tek dosya; Bun ya da Node.js gerekmez.",
+  "s1.3": "ObliOne'ı aç. Kısa bir giriş oynar (herhangi bir tuş geçer), ardından nasıl çalışacağını seçersin.",
+  "s1.4": "Güncellemeler uygulamanın içine gelir: yeni sürümün hazır olduğunu bir bildirim söyler; sen <b>Güncelle ve yeniden başlat</b>'a tıklamadan hiçbir şey kurulmaz. Alanların, sekmelerin ve sohbetlerin yerinde kalır.",
+  "m.inst1": "omp kendi kurulum betiğiyle kuruluyor (tek dosya, Bun gerekmez)…",
+  "m.inst2": "omp kuruldu.",
+  "m.upd.t": "ObliOne 0.3.1 hazır",
+  "m.upd.d": "Sendeki sürüm: 0.3.0.",
+  "m.upd.go": "Güncelle ve yeniden başlat",
+  "m.later": "Sonra",
+  "s1.tip": "omp isteğe bağlıdır: Claude Code, Codex ve her kabuk onsuz da çalışır. Kurulum omp'yi kuramadıysa ObliOne ilk açılışta yeniden önerir (ya da <b>Ayarlar → Genel → omp'yi kur…</b>). ObliOne'ı kaldırmak omp'ye dokunmaz; kaldırıcının omp sayfasındaki kutuyu işaretlersen omp de verisiyle (<code>~\\.omp</code>: ayarlar, oturum açmalar, oturumlar) birlikte silinir.",
+
+  // 02
+  "s2.what": "İlk açılışta iki stil arasında bir seçim. Yalnızca ObliOne'ın varsayılanlarını değiştirir; iki modda da hiçbir şey kilitlenmez.",
+  "s2.why": "Terminal sevenler kabukları ve ajan TUI'lerini en önde bulur. Diğer herkes bir sohbet penceresi ve tek tıkla bağlanan hesaplar alır.",
+  "m.reading": "total.ts okunuyor",
+  "m.tests": "5 test geçti",
+  "m.tl": "Terminal tutkunu",
+  "m.tl.d": "Önce kabuklar ve ajan TUI'leri, klasik yol.",
+  "m.tl.1": "Yeni alan bir terminalle açılır",
+  "m.tl.2": "+ bir terminal başlatır",
+  "m.tl.3": "omp, Claude Code ve Codex kendi terminal arayüzlerinde çalışır",
+  "m.tl.4": "ObliChat istediğin an + menüsünde",
+  "m.bub": "giriş yönlendirmesini düzelt",
+  "m.mo.d": "Önce ObliChat: ajanlarınla sohbet et, terminal gerekmez.",
+  "m.mo.1": "Yeni alan ObliChat ile açılır",
+  "m.mo.2": "+ yeni bir ObliChat başlatır",
+  "m.mo.3": "Yapay zekâ hesaplarını tek tıkla bağla, terminalden giriş yok",
+  "m.mo.4": "Terminaller bir tuş uzağında: Ctrl+Shift+T",
+  "m.choose": "seç",
+  "m.pick": "onayla",
+  "s2.1": "İlk açılışta <kbd>←</kbd> <kbd>→</kbd> ile bir kart seç ve <kbd>Enter</kbd>'a bas ya da karta tıkla.",
+  "s2.2": "Fikrin mi değişti? <b>Ayarlar → Genel → Çalışma şeklin</b>'i aç ve <b>Mod</b>'u değiştir.",
+  "s2.3": "Her varsayılanı orada ince ayarla: yeni bir alanın neyle açılacağı ve <b>+</b>'ya tıklayınca neyin başlayacağı. Sayfa artık <b>Özelleştirildi</b> der.",
+  "s2.4": "<b>Geri yükle</b>, modunun varsayılanlarını geri getirir.",
+  "s2.tip": "Her başlatıcı <b>+</b>'nın başlattığı şey olabilir: + menüsünde <b>Varsayılan</b> üzerine sürükle ya da sağ tıkla → <b>+ için varsayılan yap</b>.",
+
+  // 03
+  "s3.what": "Alan bir proje klasörüdür. İçinde sekmeler, sekmelerde de paneller olur; her panel bir terminal, ajan, sohbet, tarayıcı ya da dosyadır.",
+  "s3.why": "Birkaç ajan aynı projede yan yana çalışabilir; kenar çubuğu kimin meşgul olduğunu ve kimin seni beklediğini bir bakışta gösterir.",
+  "s3.1": "<b>Klasör aç</b>'a tıkla. Klasör kendi sohbetleri, terminalleri ve ajanlarıyla bir alan olur.",
+  "s3.2": "Odaktaki paneli <kbd>Ctrl+Shift+D</kbd> ile sağa, <kbd>Ctrl+Shift+E</kbd> ile aşağı böl. Bir paneli başlığından sürükleyerek başka bir panelle yer değiştir ya da yanına taşı.",
+  "s3.3": "Bir paneli büyütmek için başlığına çift tıkla; bölmeyi geri getirmek için yine çift tıkla.",
+  "s3.4": "<kbd>Ctrl+Shift+P</kbd> ile <b>Her şeye atla</b>: birkaç harf yazıp bir alana, sekmeye, ajana, başlatıcıya ya da eyleme ulaş.",
+  "m.jump": "Her şeye atla…",
+  "m.spaces": "Alanlar",
+  "m.fixing": "toplamları düzeltiyor",
+  "m.needs": "seni bekliyor",
+  "m.done3": "bitti · 3 dk",
+  "m.error": "hata",
+  "m.idle": "boşta",
+  "m.dots": "Kenar çubuğu noktaları",
+  "m.d.w": "Çalışıyor", "m.d.w2": "ajan işin başında",
+  "m.d.b": "Seni bekliyor", "m.d.b2": "bir soru ya da izin bekliyor",
+  "m.d.d": "Bitti", "m.d.d2": "iş tamam; neyin değiştiğini görmek için aç",
+  "m.d.e": "Hata", "m.d.e2": "bir sorunla durdu",
+  "m.d.i": "Boşta", "m.d.i2": "çalışan bir şey yok",
+  "s3.tip": "<kbd>Ctrl+Shift+J</kbd> seni bekleyen sonraki ajana doğrudan atlar. Bir alanı yeniden adlandırmak yalnızca ObliOne'daki adını değiştirir; diskteki klasör olduğu gibi kalır.",
+  "k.jump": "Her şeye atla",
+  "k.split": "Sağa / aşağı böl",
+  "k.close": "Paneli kapat",
+  "k.next": "Sonraki sekme",
+  "k.sidebar": "Kenar çubuğu",
+
+  // 04
+  "s4.what": "omp, Codex ya da Claude Code için tek bir sohbet penceresi. Ajan yine dosyaları düzenler ve komut çalıştırır, ama sen bunu bir sohbet olarak görürsün.",
+  "s4.why": "Öğrenecek terminal yok. Sağlayıcıyı, modeli ve düşünme seviyesini istediğin an değiştir, ekran görüntüsü yapıştır, kendi hafızası olan ayrı konular tut.",
+  "m.topic2": "Konu 2",
+  "m.topicName": "Ödeme yuvarlaması",
+  "m.hist": "Geçmiş (3)",
+  "m.newTopic": "Yeni konu",
+  "m.ask": "Toplam neden iki kez yuvarlanıyor? @total.ts",
+  "m.switched": "Claude Opus'a geçildi · aynı konu",
+  "m.reply": "<code>tax.ts</code> her satırı yuvarlıyor, ardından <code>total.ts</code> toplamı bir kez daha yuvarlıyor. En sonda tek sefer yuvarla.",
+  "m.place": "Ne istersen sor · @ dosyalar · / komutlar · görsel yapıştır",
+  "m.high": "Yüksek",
+  "m.ifout": "Biterse",
+  "s4.1": "ObliChat'i <b>+</b> menüsünden aç. Modernist modda yeni bir alan zaten onunla açılır.",
+  "s4.2": "Ne istediğini yaz. <kbd>Enter</kbd> gönderir, <kbd>Shift+Enter</kbd> yeni satır ekler. Ajan çalışırken yazıp <kbd>Enter</kbd>'a basarak onu yönlendirebilirsin; <kbd>Esc</kbd> durdurur.",
+  "s4.3": "Dosyalardan bahsetmek için <b>@</b>, komutlar için <b>/</b> yaz. Görsel düğmesiyle görsel ekle ya da <kbd>Ctrl+V</kbd> ile ekran görüntüsü yapıştır.",
+  "s4.4": "Kutunun altından sağlayıcıyı (omp, Codex, Claude Code) ve modeli seç. Sohbetin ortasında değiştirmek bağlamı korur: yenisi sohbetin şimdiye kadarki tamamını alır.",
+  "s4.5": "<b>Düşünme seviyesi</b>'ni ayarla: hızlı düzeltmelere düşük, zorlu hatalara yüksek ya da maksimum. Her sağlayıcının kendi seviyeleri var.",
+  "s4.6": "<b>Yeni konu</b> temiz bir hafızayla başlar; kapattığın konular sen silene kadar <b>Geçmiş</b>'te bekler. <code>/new</code> yazmak da aynı işi yapar.",
+  "s4.tip": "Konuyu değiştirdiğinde ObliChat “Bu yeni bir konuya benziyor. Temiz bir hafızayla başlatalım mı?” diye sorabilir. Bulunduğun konuda kalmak için <b>Burada kalsın</b>'ı seç.",
+  "k.send": "Gönder",
+  "k.line": "Yeni satır",
+  "k.stop": "Durdur",
+  "k.paste": "Görsel yapıştır",
+
+  // 05
+  "s5.what": "omp'nin kullandığı yapay zekâ hizmetlerine terminal komutları yerine birkaç tıkla giriş yap.",
+  "s5.why": "Zaten ödediğin planları (Claude Pro ya da Max, ChatGPT Plus ya da Pro, Copilot ve daha fazlası) ya da bir API anahtarını kullan. Terminaldeki omp de aynı hesapları görür.",
+  "s5.1": "<b>Ayarlar → Ajanlar → Hesapları yönet…</b>'i aç ya da ObliChat'te model menüsünü açıp <b>Hesaplar…</b>'ı seç.",
+  "s5.2": "<b>Popüler</b> altından bir sağlayıcı seç ya da hepsinde ara.",
+  "s5.3": "Abonelikler: tarayıcın sağlayıcının giriş sayfasını açar. Girişi orada tamamla, ObliOne gerisini halleder. Bir kod gösterilirse onu o sayfaya gir.",
+  "s5.4": "API anahtarları: anahtarı yapıştır ve kaydet. Modelleri hemen model seçicide belirir.",
+  "s5.5": "Birkaç sağlayıcı (örneğin GitHub Copilot) önce birkaç soru sorar; omp bunu yalnızca terminalde yapabilir. ObliOne senin için <code>omp login</code> ile bir terminal açar; sonra geri dön, açık omp sohbetleri hesabı kullanmaya başlar.",
+  "m.popular": "Popüler",
+  "m.acc1": "Claude Pro ya da Max aboneliğin",
+  "m.acc2": "ChatGPT Plus ya da Pro aboneliğin",
+  "m.acc3": "GitHub Copilot aboneliğin",
+  "m.acc4": "Bir DeepSeek API anahtarı",
+  "m.connected": "Bağlı",
+  "m.connect": "Bağla",
+  "m.every": "Tüm sağlayıcıları göster (40)",
+  "m.code.t": "Bu kodu açılan sayfaya gir",
+  "m.copycode": "Kodu kopyala",
+  "m.reopen": "Sayfayı yeniden aç",
+  "s5.tip": "Seçicide bir modelin olmaması genelde hesabının henüz bağlanmadığı anlamına gelir; seçici o zaman “Henüz model yok: bir hesap bağla” der. Hesaplar için omp'nin kurulu olması gerekir (Ayarlar → Genel).",
+
+  // 06
+  "s6.what": "Mevcut model plan limitine takıldığında, aynı sohbetin içinde hangi modelin devralacağını seçen kurallar.",
+  "s6.why": "Yarıda kalan yanıt yok, yeniden anlatacak bir şey yok: sıradaki model aynı hafızaya sahiptir ve öncekinin kaldığı yerden devam eder.",
+  "m.ifthis": "Bu model biterse",
+  "m.thisModel": "Bu model",
+  "m.anyProv": "Her Anthropic modeli",
+  "m.anyModel": "Her model",
+  "m.contOn": "önce",
+  "m.then": "sonra",
+  "m.addFb": "Bir yedek daha ekle",
+  "m.allFb": "Tüm yedek ayarları",
+  "m.r.when": "Ne zaman geçilsin",
+  "m.r.when2": "Kullanım limiti planın bitmesidir; hatalar kesinti ve aşırı yüktür.",
+  "m.r.out": "Bittiğinde",
+  "m.r.any": "Her hatada",
+  "m.r.err": "Yalnızca hatalarda",
+  "m.r.now": "Hemen geç",
+  "m.r.now2": "Kapalıyken: omp önce biten modeli birkaç kez yeniden dener.",
+  "m.r.early": "Bitmeden geç",
+  "m.r.early2": "%10 kalınca · sonra: Önce sor",
+  "m.r.after": "Sonrasında",
+  "m.r.back": "Sıfırlanınca dön",
+  "m.r.stay": "Kal",
+  "m.so": "Yani: <b>Claude Opus</b> biterse aynı sohbeti <b>GLM-5.2</b> devralır; o da biterse <b>Gemini 3 Pro</b>.",
+  "s6.1": "omp üzerindeki ObliChat'te, yazma alanındaki <b>Biterse</b> çipini bul. Neyin devralacağını gösterir, örneğin <b>Biterse → GLM-5.2</b>.",
+  "s6.2": "Tıkla ve bir yol seç: <b>Bu model</b> (yalnızca ona özel kural), bu sağlayıcının <b>her</b> modeli ya da <b>Her model</b> (ana yedeğin).",
+  "s6.3": "Devam edecek modeli seç. Sırayla denenmesi için birkaç tane ekleyebilirsin: ilki de bittiyse sıradaki devralır.",
+  "s6.4": "Kuralların tamamı için <b>Tüm yedek ayarları</b>'nı aç: <b>Ne zaman geçilsin</b> (bittiğinde, her hatada ya da yalnızca hatalarda), <b>Hemen geç</b>, belli bir yüzde kalınca <b>Bitmeden geç</b> (önce sor, direkt geç ya da durdur) ve <b>Sonrasında</b>: limit sıfırlanınca geri dön ya da devralanda kal.",
+  "s6.tip": "Aynı kurallar <b>Ayarlar → Ajanlar → Bir model bittiğinde → Ayarla…</b> altında da var. omp'nin kendi ayarlarına kaydedilir, yani terminaldeki omp de onlara uyar. “Bitmeden geç” planın kendi kullanım raporunu (Claude Pro/Max, ChatGPT Plus…) okur; böylece bir yanıt asla yarıda kesilmez.",
+
+  // 07
+  "s7.what": "Ajanlarının token'larına ve plan limitlerine canlı bir bakış; bir plan bitmeden önce de uyarı.",
+  "s7.why": "Oturum ya da haftalık pencerenden ne kadar kaldığını gör ve iş kesilmeden onu başka bir ajana aktar.",
+  "m.measured": "Ölçüm: az önce",
+  "m.session": "Oturum",
+  "m.left62": "%62 kaldı",
+  "m.onpace": "Hız normal",
+  "m.reset1": "2sa 10dk içinde sıfırlanır",
+  "m.weekly": "Haftalık",
+  "m.left14": "%14 kaldı",
+  "m.runsout": "Bu hızla 1g 4sa içinde biter",
+  "m.reset2": "3g 2sa içinde sıfırlanır",
+  "m.guard.t": "Claude Max: %14 kaldı",
+  "m.guard.d": "3g 2sa içinde sıfırlanır · Bu planı 2 ajan kullanıyor.",
+  "m.guard.go": "omp ajanına devret",
+  "m.guard.open": "Kullanımı aç",
+  "s7.1": "<kbd>Ctrl+Shift+U</kbd>'ya bas ya da kenar çubuğunun altındaki <b>Kullanım</b>'a tıkla.",
+  "s7.2": "Her pencere (oturum, haftalık…) ne kadar kaldığını ve ne zaman sıfırlanacağını gösterir. Hız satırı <b>hızın normal</b> olup olmadığını ya da <b>bu hızla</b> ne zaman biteceğini söyler; küçük çizgi, eşit hızda nerede olacağını işaretler.",
+  "s7.3": "<b>Ayarlar → Ajanlar → Limit koruması</b>'nda <b>Plan bitmeden uyar</b>'ı açık tut, <b>Uyarı eşiği</b>'ni (kalan yüzde) ayarla ve <b>Devredilecek ajan</b>'ı seç.",
+  "s7.4": "Uyarı çıktığında <b>… ajanına devret</b>'e tıkla; iş bağlamıyla birlikte devam eder.",
+  "s7.tip": "Plan limitleri canlı olarak omp'nin hesap kontrollerinden ve Codex'ten gelir. Token sayıları bilgisayarındaki ajanların kendi günlüklerinden (son 30 gün) okunur; bunun için makinenden hiçbir şey dışarı çıkmaz.",
+  "k.usage": "Token kullanımı",
+
+  // 08
+  "s8.what": "Bir görevi bağlamıyla birlikte bir ajandan diğerine aktar.",
+  "s8.why": "Bir ajanın limiti bitmek üzereyse ya da takıldıysa, her şeyi yeniden anlatmana gerek kalmadan başka biri devam eder.",
+  "s8.1": "Ajanın paneline, başlığına ya da kenar çubuğundaki satırına sağ tıkla ve <b>Devret</b>'i aç.",
+  "s8.2": "Sıradaki ajanı seç. Claude Code ya da Codex'ten omp'ye geçerken omp <b>oturumu içe aktarır</b>.",
+  "s8.3": "Diğer eşleşmeler <b>devir notu</b> alır: yeni ajanın ilk okuduğu yazılı bir özet.",
+  "s8.4": "Bir bildirim devri onaylar ve notlara bağlantı verir. Plan azaldığında limit koruması da aynı geçişi önerir.",
+  "m.rc": "Sağ tık · Claude Code",
+  "m.ho": "Devret",
+  "m.sessUsage": "Bu oturumun kullanımı",
+  "m.pwd": "Bitince push",
+  "m.imports": "oturumu içe aktarır",
+  "m.notes": "devir notlarını okur",
+  "s8.tip": "Bir omp panelinde <b>omp /handoff</b> sohbeti yerinde sıkıştırır: aynı ajan, devam etmek için yeni yer.",
+
+  // 09
+  "s9.what": "Panellerde gerçek terminaller: PowerShell, Komut İstemi, Git Bash ve omp, Claude Code, Codex, Gemini CLI gibi ajan TUI'leri (metin arayüzleri).",
+  "s9.why": "Bildiğin araçları kullanmaya devam et; artık yan yana ve her ajanın durumu kenar çubuğunda.",
+  "m.default": "Varsayılan · + tıkla",
+  "m.agentsTerm": "Terminaldeki ajanlar",
+  "m.notInst": "(kurulu değil)",
+  "m.shells": "Kabuklar",
+  "m.yours": "Seninkiler",
+  "m.addL": "Ayarlar → Başlatıcılar → Başlatıcı ekle",
+  "m.name": "Ad",
+  "m.cmd": "Komut",
+  "m.runs": "bun 2 argümanla çalışır",
+  "s9.1": "Sekme çubuğundaki <b>+</b>'nın üzerinde biraz bekle, menüsü açılsın; sonra <b>Sohbet</b>, <b>Terminaldeki ajanlar</b>, <b>Kabuklar</b> ya da <b>Araçlar</b>'dan birini seç. +'ya düz bir tık varsayılanı başlatır. <kbd>Ctrl+Shift+T</kbd> bir terminal, <kbd>Ctrl+Shift+O</kbd> omp açar.",
+  "s9.2": "Kurmadığın ajanlar “kurulu değil” diye işaretlenir; kurduğunda kullanılabilir olurlar.",
+  "s9.3": "<b>Ayarlar → Başlatıcılar</b>'da kendi komutunu ekle: bir ad ve bir komut. + menüsünde <b>Seninkiler</b> altında görünür.",
+  "s9.4": "İstediğini varsayılan yap: + menüsünde <b>Varsayılan</b> üzerine sürükle ya da sağ tıkla → <b>+ için varsayılan yap</b>. Artık +'ya tek tık onu başlatır.",
+  "s9.tip": "<b>Ayarlar → Terminal</b> metin boyutunu, satır yüksekliğini, imleci ve yazı tipini açık tüm terminallerde aynı anda değiştirir. Nerd Font'lar istemlerin ve ajanların kullandığı simgeleri çizer.",
+  "k.term": "Yeni terminal sekmesi",
+  "k.omp": "Yeni omp sekmesi",
+
+  // 10
+  "s10.what": "Düğmelerle git ve GitHub: bağlan, incele, commit et, push et ve paralel dallarda çalış; git komutu yazmadan.",
+  "s10.why": "Bir ajanın neyi değiştirdiğini tam olarak gör, işini GitHub'a yedekle ve ajanların ana koduna dokunmadan fikir denemesine izin ver.",
+  "m.gh.t": "Bu kodu GitHub'a gir",
+  "m.gh.open": "github.com'u aç",
+  "m.gh.wait": "GitHub'da onayladığında bu pencere kendiliğinden devam eder.",
+  "m.pwd2": "bitince push",
+  "m.changed": "değişti",
+  "m.new": "yeni",
+  "s10.1": "<b>Ayarlar → GitHub → GitHub'ı bağla…</b> GitHub tek kullanımlık bir kod gösterir; onu github.com'a gir. ObliOne parolanı asla görmez; git ya da GitHub CLI eksikse onları da kurar.",
+  "s10.2": "Bir ajanda <b>Bitince push</b>'u kur: panel başlığındaki ↑ düğmesi, sağ tık menüsü ya da <kbd>Ctrl+Shift+K</kbd>. Bir kez mi yoksa her bitirdiğinde mi olacağını seç. ObliOne ajanın görevini başlık yaparak commit eder ve push yapar. Sen kurmadıkça hiçbir şey push edilmez.",
+  "s10.3": "Hiç uğraşmak istemiyor musun? Ayarlar → GitHub'da <b>Otomatik push</b>'u aç.",
+  "s10.4": "Dosyaları ve satırları görmek için alan menüsünden <b>Değişiklikleri incele</b>'yi aç ya da bir ajan bitince önerilen incelemeyi kabul et. Sonra <b>Commit</b>, <b>Commit ve push</b> ya da bir dosyayı at.",
+  "s10.5": "Alan menüsünden bir <b>çalışma alanı</b> (yeni bir dalda git worktree) oluştur: içindeki ajanlar ana checkout'una asla dokunmaz. İş iyi olunca pull request aç ya da geri birleştir.",
+  "s10.6": "<b>Birleştirilen worktree'leri temizle</b> açıkken, pull request'i GitHub'da birleştirilen bir çalışma alanının klasörünü ve dalını kaldırmayı ObliOne önerir.",
+  "s10.tip": "GitHub'daki dal ilerlediyse push önce rebase eder; çakışma olursa durur ve dalına dokunmaz. Klasör henüz bir git deposu değil mi? ObliOne ilk commit'iyle <code>git init</code> önerir; <b>GitHub'da yayımla…</b> depoyu oluşturur. Seçenek mi istiyorsun? <b>Birkaç ajana sor</b>'u aç (Ayarlar → Ajanlar): tek istem, her biri kendi çalışma alanında iki ila dört ajana gider; en iyisini tutarsın.",
+  "k.push": "Odaktaki ajan bitince push et",
+
+  // 11
+  "s11.what": "Yerleşik bir tarayıcı paneli, bir Dosyalar paneli ve metin, Markdown ve görseller için görüntüleyiciler.",
+  "s11.why": "Uygulamanın çalışmasını onu yazan ajanın yanında izle; ObliOne'dan çıkmadan dosya oku.",
+  "m.filesHint": "Tıkla: terminalinin yanında oku · Çift tıkla: sistem uygulaması",
+  "m.live": "canlı yenileme",
+  "s11.1": "<kbd>Ctrl+Shift+B</kbd> bir tarayıcı paneli açar. Bir adres yaz ya da yerel bir sunucu aç; geliştirme sunucularının portları kenar çubuğunda <b>Portlar</b> altında da görünür.",
+  "s11.2": "ObliChat'teki bağlantılar ObliOne'ın tarayıcısında açılır; <kbd>Ctrl</kbd>+tıklama sistem tarayıcını açar.",
+  "s11.3": "<kbd>Ctrl+Shift+F</kbd> <b>Dosyalar</b>'ı gösterir. Bir dosyaya tıklayınca terminalinin yanında okursun; çift tıklama onu kendi uygulamasında açar. Sağ tıkla yolunu kopyala ya da terminale ekle.",
+  "s11.4": "Okuyucu Markdown'ı <b>Önizleme</b> ya da <b>Kaynak</b> olarak gösterir. Görseller görsel görüntüleyicide açılır: <b>Sığdır</b>, <b>Gerçek boyut</b>, <b>Görseli kopyala</b>, <b>Farklı kaydet…</b>, <b>Klasörde göster</b>.",
+  "s11.tip": "Ajanlar yerleşik tarayıcıyı kendileri de kullanabilir; böylece az önce değiştirdikleri sayfayı kontrol edebilirler. Bir ajanın ürettiği görseller de aynı görüntüleyicide açılır.",
+  "k.browser": "Tarayıcı paneli",
+  "k.files": "Dosyalar",
+
+  // 12
+  "s12.what": "Tüm tercihler tek yerde, otomatik kaydedilir. <kbd>Ctrl+,</kbd> ile ya da kenar çubuğunun altından aç.",
+  "s12.why": "ObliOne'ın istediğin gibi görünmesini ve davranmasını sağla; hangi ayarın nerede olduğunu bil.",
+  "st.app": "Görünüm", "st.app.d": "Tema, ışıklı panel kenarı ve arayüz yazı tipi.",
+  "st.term.d": "Tüm terminaller için metin boyutu, satır yüksekliği, imleç ve yazı tipi.",
+  "st.launch": "Başlatıcılar", "st.launch.d": "+ menüsünde kendi komutların.",
+  "st.agents": "Ajanlar", "st.agents.d": "Hesaplar, model yedekleri, bildirimler, limit koruması, devirler.",
+  "st.gh.d": "Hesabın, bitince push, otomatik push, worktree temizliği.",
+  "st.gen": "Genel", "st.gen.d": "Çalışma şeklin, dil, omp, güncellemeler, açılış ve sıfırlama.",
+  "m.oled": "Saf siyah, ince çizgiler ve ışık. Neon pembe, mor ve camgöbeği.",
+  "m.pastel": "Şeftali, lavanta ve çivit mavisiyle sıcak grafit. Daha yumuşak kontrast.",
+  "m.ilang": "Arayüz dili",
+  "m.system": "Sistem",
+  "m.notify": "Bana bildir · yalnızca başka yerdeyken",
+  "s12.1": "<b>Görünüm</b>: <b>OLED</b> ya da <b>Pastel</b>'i seç, sonra ışıklı <b>panel kenarı</b>nı ayarla: renkler, parlaklık, kalınlık, hareket ve her panelin mi yoksa yalnızca odaktakinin mi aydınlanacağı.",
+  "s12.2": "<b>Terminal</b>: yazı tipi (yerleşik ya da kurulu herhangi biri), boyut, satır yüksekliği, imleç şekli ve yanıp sönme. Değişiklikler açık terminallere hemen uygulanır.",
+  "s12.3": "<b>Genel → Dil</b>: <b>Sistem</b> Windows'u izler, ya da English veya Türkçe'yi seç. Dil değişince pencere yeniden başlar; alanların, sekmelerin ve sohbetlerin kalır.",
+  "s12.4": "<b>Ajanlar → Bildirimler</b>: bir ajan bitirdiğinde, hata verdiğinde ya da seni beklediğinde sistem bildirimi. Tıklayınca ajana gidersin.",
+  "s12.5": "Her sayfada <b>Sıfırla</b> var. <b>Genel → Tüm ayarları geri yükle → Tümünü sıfırla</b> görünüm ve terminal ayarlarını geri getirir; başlatıcılar ve alanlar kalır.",
+  "s12.tip": "<b>Klavye</b> sayfası tüm kısayolları listeler; giriş animasyonunu da <b>Genel → Açılış</b>'tan yeniden oynatabilirsin.",
+  "k.settings": "Ayarlar",
+
+  // 13
+  "s13.what": "Uygulama tuşlarının hepsi <kbd>Ctrl+Shift</kbd> üzerinde; düz <kbd>Ctrl</kbd> tuşları kabuğuna ve ajanlarına kalır.",
+  "kt.key": "Tuşlar",
+  "kt.does": "Ne yapar",
+  "kt.more": "Bölüm",
+  "k.nextFull": "Sonraki sekme (Ctrl+Shift+Tab geri gider)",
+  "k.wait": "Bekleyen bir ajana atla",
+  "kt.chat": "ObliChat'te",
+  "k.sendLine": "Gönder / yeni satır",
+  "kt.while": "ajan çalışırken",
+  "k.steer": "Yazdığınla ajanı yönlendir",
+  "k.stopTurn": "Mevcut turu durdur",
+  "k.new": "Temiz hafızalı yeni konu",
+  "kt.else": "Diğer",
+  "kt.dbl": "Panel başlığına çift tıkla",
+  "k.zoom": "Paneli büyüt / bölmeyi geri getir",
+  "kt.click": "bağlantıya tıkla",
+  "k.sys": "Sistem tarayıcında aç",
+  "k.several": "“Birkaç ajana sor”u başlat",
+  "s13.tip": "macOS'ta yukarıdaki her <kbd>Ctrl</kbd>, <kbd>Ctrl+Tab</kbd> dışında <kbd>⌘</kbd> olur.",
+
+  // 14
+  "s14.what": "En sık sorulan sorular için hızlı çözümler.",
+  "f1.q": "“omp kurulu değil” diyor ya da omp bulunamıyor",
+  "f1.a": "<b>Ayarlar → Genel</b>'i aç ve <b>omp'yi kur…</b>'a tıkla. Bir iki dakika sürer ve Bun gerekmez. omp'yi başka bir yolla az önce kurduysan, görmesi için ObliOne'ı yeniden başlat. Unutma: omp isteğe bağlıdır; Claude Code, Codex ve her kabuk onsuz da çalışır.",
+  "f2.q": "Bir yapay zekâ hesabına giriş başarısız oluyor ya da hiç bitmiyor",
+  "f2.a": "Giriş penceresinde <b>Sayfayı yeniden aç</b>'ı kullan ya da <b>Bağlantıyı kopyala</b> deyip tarayıcında kendin aç. Bir kod gösteriliyorsa <b>Kodu kopyala</b> ile alıp o sayfaya yapıştır. Sağlayıcı önce soru soruyorsa <b>Terminalde giriş yap</b>'ı seç. Sonra <b>Tekrar dene</b>'ye bas.",
+  "f3.q": "Kullanım hiçbir şey göstermiyor",
+  "f3.a": "Token sayıları ajanların son 30 günlük kendi günlüklerinden gelir; önce bir ajan çalıştırıp ona bir şey gönder. Plan limitleri, omp bir abonelik hesabıyla konuştuğunda (ya da Codex'ten) görünür: “Henüz plan limiti görülmedi” yalnızca bunun henüz olmadığı anlamına gelir. Panel her 30 saniyede bir yenilenir; yenile düğmesi bunu hemen yapar.",
+  "f4.q": "İstediğim model seçicide yok",
+  "f4.a": "Önce hesabını bağla: model menüsü → <b>Hesaplar…</b> (ya da Ayarlar → Ajanlar → Hesapları yönet…). Bağlanınca modelleri hemen belirir.",
+  "f5.q": "Push başarısız oldu",
+  "f5.a": "<b>Ayarlar → GitHub</b>'da giriş yapmış göründüğünü kontrol et. “Remote yok”, projenin henüz GitHub'da olmadığı demektir: alan menüsünden <b>GitHub'da yayımla…</b>'yı kullan. Rebase çakışması dalına dokunmaz; <b>Değişiklikleri incele</b>'yi aç ya da çözmesini bir ajandan iste, sonra yeniden push et.",
+  "f6.q": "Bir şeyleri nasıl sıfırlarım?",
+  "f6.a": "Ayarlar: her sayfadaki <b>Sıfırla</b> ya da <b>Genel → Tümünü sıfırla</b>. Modunun varsayılanları: <b>Genel → Çalışma şeklin → Geri yükle</b>. Yapay zekâ hesapları: <b>Hesapları yönet…</b> → sağlayıcı → <b>Çıkış yap</b>. Her şey, omp dahil: ObliOne'ı kaldır ve kaldırıcının omp sayfasındaki kutuyu işaretle.",
+  "f7.q": "Güncelleme çalışmalarımı siler mi?",
+  "f7.a": "Hayır. Güncelleme sırasında alanların, sekmelerin ve sohbetlerin kalır; sen <b>Güncelle ve yeniden başlat</b>'ı seçmeden hiçbir şey kurulmaz.",
+
+  // 15
+  "s15.what": "ObliOne'da karşılaşacağın kelimeler, jargonsuz.",
+  "w.agent": "Ajan",
+  "w.agent.d": "Yalnızca cevap vermekle kalmayan bir yapay zekâ yardımcısı: bir işi bitirmek için dosyalarını okur, düzenler ve komut çalıştırır.",
+  "w.term": "Terminal",
+  "w.term.d": "Bilgisayara komut yazdığın metin penceresi. ObliOne'da var ama ObliChat ile hiç ihtiyacın olmaz.",
+  "w.model": "Model",
+  "w.model.d": "Bir ajanın kullandığı yapay zekâ “beyni”. Kimi daha hızlı, kimi daha akıllı, kimi daha ucuz; istediğin an değiştirebilirsin.",
+  "w.token": "Token",
+  "w.token.s": "≈ kelime parçası",
+  "w.token.d": "Yapay zekâ işinin sayıldığı birim: kabaca kısa bir kelime ya da bir kelimenin parçası. Planlar ve fiyatlar token ile ölçülür.",
+  "w.limit": "Plan limiti",
+  "w.limit.s": "oturum · haftalık",
+  "w.limit.d": "Aboneliğinin belli bir süre içinde (birkaç saat ya da bir hafta) ne kadar kullanmana izin verdiği. Bitince sıfırlanmasını beklersin ya da başka bir modele geçersin.",
+  "w.git.s": "geçmiş",
+  "w.git.d": "Bir projenin kayıt geçmişi. Her değişiklik kaydedilir; neyin değiştiğini görebilir ve geri alabilirsin.",
+  "w.commit.s": "anlık kayıt",
+  "w.commit.d": "Bu geçmişteki tek bir kayıtlı adım: ne yapıldığına dair kısa bir notla birlikte değişikliklerin anlık görüntüsü.",
+  "w.push.d": "Commit'lerini GitHub'a göndermek; böylece işin çevrimiçi yedeklenir ve başkaları da görebilir.",
+  "w.wt.s": "çalışma alanı",
+  "w.wt.d": "Projenin kendi dalındaki ikinci bir kopyası. Bir ajan orada ana kopyana dokunmadan deneme yapabilir. ObliOne buna çalışma alanı der.",
+  "w.space": "Alan",
+  "w.space.s": "klasör",
+  "w.space.d": "ObliOne'da açılmış, kendi sekmeleri, sohbetleri ve ajanları olan bir proje klasörü.",
+  "s15.tip": "Burada olmayan bir kelimede mi takıldın? ObliChat'e sor: “Dal nedir, yeni başlayan birine anlatır gibi açıkla.”",
+};
+const LANG_KEY = "oblione.site.lang";
+/** ?lang= wins, then the saved choice, then the browser's first English or Turkish language. */
+function pickLang() {
+  const asked = new URLSearchParams(location.search).get("lang");
+  if (asked === "en" || asked === "tr") return asked;
+  const saved = localStorage.getItem(LANG_KEY);
+  if (saved === "en" || saved === "tr") return saved;
+  for (const l of navigator.languages) {
+    const base = l.slice(0, 2).toLowerCase();
+    if (base === "en" || base === "tr") return base;
+  }
+  return "en";
+}
+let lang = pickLang();
+const STATIC = [...document.querySelectorAll("[data-i18n]")].map((el) => ({ el, key: el.dataset.i18n, en: el.innerHTML }));
+const ATTRS = [...document.querySelectorAll("[data-i18n-attr]")].flatMap((el) => el.dataset.i18nAttr.split(" ").map((pair) => {
+  const [attr, key] = pair.split(":");
+  return { el, attr, key, en: el.getAttribute(attr) };
+}));
+function applyLang() {
+  document.documentElement.lang = lang;
+  for (const s of STATIC) s.el.innerHTML = lang === "tr" ? TR[s.key] : s.en;
+  for (const a of ATTRS) a.el.setAttribute(a.attr, lang === "tr" ? TR[a.key] : a.en);
+  for (const b of document.querySelectorAll(".seg [data-lang]")) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+}
+applyLang();
+
+// ---------- theme: the page wears the app's two themes ----------
+let palette = [];
+const css = (name) => {
+  const n = parseInt(getComputedStyle(document.documentElement).getPropertyValue(name).trim().slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const mixPalette = (u) => {
+  const f = (((u % 1) + 1) % 1) * 3, i = f | 0, m = f - i;
+  const a = palette[i % 3], b = palette[(i + 1) % 3];
+  return [a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m, a[2] + (b[2] - a[2]) * m];
+};
+const rgb = ([r, g, b], a = 1) => `rgba(${r | 0},${g | 0},${b | 0},${a})`;
+
+// ---------- pixel art: icons and section numbers, from bitmaps in the theme's colours ----------
+const ICONS = {
+  bot: ["....XX....", "..XXXXXX..", ".X......X.", ".X.XX.XX.X", ".X......X.", ".X.XXXX.X.", "..XXXXXX..", "...X..X...", "..XX..XX..", ".........."],
+  stack: ["..XXXXXX..", ".X......X.", "XXXXXXXXXX", "X........X", "XXXXXXXXXX", "X........X", "XXXXXXXXXX", "..........", "..........", ".........."],
+  arrow: ["....XX....", "....XX....", "....XX....", ".XX.XX.XX.", "..XXXXXX..", "...XXXX...", "....XX....", "..........", ".XXXXXXXX.", ".........."],
+};
+const DIGITS = {
+  0: ["XXX", "X.X", "X.X", "X.X", "XXX"], 1: [".X.", "XX.", ".X.", ".X.", "XXX"], 2: ["XXX", "..X", "XXX", "X..", "XXX"],
+  3: ["XXX", "..X", ".XX", "..X", "XXX"], 4: ["X.X", "X.X", "XXX", "..X", "..X"], 5: ["XXX", "X..", "XXX", "..X", "XXX"],
+  6: ["XXX", "X..", "XXX", "X.X", "XXX"], 7: ["XXX", "..X", ".X.", ".X.", ".X."], 8: ["XXX", "X.X", "XXX", "X.X", "XXX"],
+  9: ["XXX", "X.X", "XXX", "..X", "XXX"],
+};
+function paint(c, rows, span) {
+  c.width = rows[0].length; c.height = rows.length;
+  const g = c.getContext("2d");
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch !== "X") return;
+    g.fillStyle = rgb(mixPalette((x + y) / span));
+    g.fillRect(x, y, 1, 1);
+  }));
+}
+function drawPixels() {
+  for (const c of document.querySelectorAll("canvas[data-icon]")) paint(c, ICONS[c.dataset.icon], 22);
+  for (const c of document.querySelectorAll("canvas.num")) {
+    const [a, b] = [...c.dataset.n].map((d) => DIGITS[d]);
+    paint(c, a.map((row, y) => row + "." + b[y]), 14);
+  }
+}
+
+// ---------- a quiet pixel sky: fixed stars, seeded so a resize keeps them in place ----------
+const field = $("field");
+function drawField() {
+  const w = Math.ceil(innerWidth / 3), h = Math.ceil(innerHeight / 3);
+  field.width = w; field.height = h;
+  const g = field.getContext("2d");
+  let seed = 7;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0, n = (w * h) / 700; i < n; i++) {
+    const x = rand() * w | 0, y = rand() * h | 0, bright = rand();
+    g.fillStyle = bright > 0.86 ? rgb(mixPalette(rand()), 0.75) : `rgba(255,255,255,${0.08 + bright * 0.22})`;
+    g.fillRect(x, y, 1, 1);
+  }
+}
+let resizing = 0;
+addEventListener("resize", () => { cancelAnimationFrame(resizing); resizing = requestAnimationFrame(drawField); });
+
+const setTheme = (t) => {
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name="theme-color"]').content = t === "pastel" ? "#18181b" : "#000000";
+  for (const b of document.querySelectorAll(".seg [data-set]")) b.setAttribute("aria-pressed", String(b.dataset.set === t));
+  localStorage.setItem("oblione.site.theme", t);
+  palette = [css("--pink"), css("--violet"), css("--cyan")];
+  drawPixels();
+  drawField();
+};
+for (const b of document.querySelectorAll(".seg [data-set]")) b.onclick = () => setTheme(b.dataset.set);
+setTheme(localStorage.getItem("oblione.site.theme") || "oled");
+
+// ---------- contents: follows the scroll; a menu on narrow screens ----------
+const toc = $("toc"), tocBtn = $("tocBtn"), tocCur = $("tocCur");
+const links = [...toc.querySelectorAll('a[href^="#"]')];
+const sections = links.map((a) => document.querySelector(a.getAttribute("href")));
+let current = null;
+const showCurrent = () => { tocCur.textContent = current.lastElementChild.textContent; };
+function spy() {
+  const line = innerHeight * 0.25;
+  let i = 0;
+  for (let k = 0; k < sections.length; k++) if (sections[k].getBoundingClientRect().top <= line) i = k;
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) i = sections.length - 1;
+  if (links[i] === current) return;
+  current?.classList.remove("on");
+  current?.removeAttribute("aria-current");
+  current = links[i];
+  current.classList.add("on");
+  current.setAttribute("aria-current", "true");
+  showCurrent();
+}
+let spying = 0;
+addEventListener("scroll", () => { if (!spying) spying = requestAnimationFrame(() => { spying = 0; spy(); }); }, { passive: true });
+spy();
+const setOpen = (open) => { toc.classList.toggle("open", open); tocBtn.setAttribute("aria-expanded", String(open)); };
+tocBtn.onclick = () => setOpen(!toc.classList.contains("open"));
+for (const a of links) a.addEventListener("click", () => setOpen(false));
+addEventListener("click", (e) => { if (!toc.contains(e.target)) setOpen(false); });
+addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
+
+// ---------- language switch: everything re-renders in place, no reload ----------
+for (const b of document.querySelectorAll(".seg [data-lang]")) b.onclick = () => {
+  if (b.dataset.lang === lang) return;
+  lang = b.dataset.lang;
+  localStorage.setItem(LANG_KEY, lang);
+  // A ?lang= link would win on the next load, so keep it in step (file:// pages cannot rewrite their URL).
+  const url = new URL(location.href);
+  if (url.searchParams.has("lang") && location.protocol !== "file:") { url.searchParams.set("lang", lang); history.replaceState(null, "", url); }
+  applyLang();
+  showCurrent();
+};
+</script>
+</body>
+</html>
