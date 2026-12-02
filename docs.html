@@ -61,7 +61,7 @@
     border: 1px solid var(--line-strong); border-radius: var(--pill);
     background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(6px); color: var(--muted);
   }
-  .eyebrow i, .tip .pixel i {
+  .eyebrow i {
     position: relative; width: 3px; height: 3px; margin: 0 5px 3px 0; background: var(--cyan); flex: none;
     box-shadow: 4px 0 0 var(--violet), 0 4px 0 var(--pink), 4px 4px 0 var(--cyan);
     animation: cluster 2.4s steps(1) infinite;
@@ -120,9 +120,8 @@
   .toc a { position: relative; display: flex; gap: 11px; align-items: baseline; padding: 6px 10px; border-radius: 8px; color: var(--muted); font-size: 14px; line-height: 1.35; transition: background 0.15s, color 0.15s; }
   .toc a .n { flex: none; width: 16px; font: 500 10.5px var(--mono); color: var(--faint); }
   .toc a:hover { color: var(--fg-strong); background: var(--raise); }
-  .toc a.on { color: var(--fg-strong); background: var(--raise-2); }
+  .toc a.on { color: var(--fg-strong); background: var(--raise-2); box-shadow: inset 0 0 0 1px var(--line-strong), inset 0 1px 0 color-mix(in srgb, var(--fg-strong) 5%, transparent); }
   .toc a.on .n { color: var(--fg); }
-  .toc a.on::before { content: ""; position: absolute; left: -1px; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: linear-gradient(var(--pink), var(--violet), var(--cyan)); }
   .toc .home { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
 
   main { min-width: 0; max-width: 840px; }
@@ -148,10 +147,23 @@
   .doc a.u, .faq a, .tip a, ol.steps a { color: var(--fg-strong); border-bottom: 1px solid color-mix(in srgb, var(--violet) 70%, transparent); }
   .doc a.u:hover, ol.steps a:hover { border-color: var(--cyan); }
 
-  .tip { position: relative; margin: 24px 0 0; padding: 15px 18px 15px 22px; border: 1px solid var(--line-strong); border-radius: 12px; background: color-mix(in srgb, var(--raise) 82%, transparent); overflow: hidden; }
-  .tip::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(var(--pink), var(--violet), var(--cyan)); }
-  .tip.note::before { background: var(--working); }
-  .tip .pixel { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; color: var(--fg-strong); }
+  /* Callouts: a quiet card with its glyph in a tile, no coloured strip. */
+  .tip { position: relative; margin: 26px 0 0; padding: 15px 20px 17px 60px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--raise) 72%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fg-strong) 4%, transparent); }
+  .tip::before { content: ""; position: absolute; left: 16px; top: 15px; width: 28px; height: 28px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--raise-2); }
+  .tip::after {
+    content: ""; position: absolute; left: 23px; top: 22px; width: 14px; height: 14px;
+    background: linear-gradient(135deg, var(--pink), var(--violet) 55%, var(--cyan));
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12h4M6.75 14.25h2.5M8 1.75a4.25 4.25 0 0 0-2.55 7.65c.35.27.55.68.55 1.12V11h4v-.48c0-.44.2-.85.55-1.12A4.25 4.25 0 0 0 8 1.75z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12h4M6.75 14.25h2.5M8 1.75a4.25 4.25 0 0 0-2.55 7.65c.35.27.55.68.55 1.12V11h4v-.48c0-.44.2-.85.55-1.12A4.25 4.25 0 0 0 8 1.75z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .tip.note::after {
+    background: var(--working);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 7.25v4M8 4.75v.1'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 7.25v4M8 4.75v.1'/%3E%3C/svg%3E");
+  }
+  .tip.note::before { border-color: color-mix(in srgb, var(--working) 28%, var(--line-strong)); background: color-mix(in srgb, var(--working) 8%, var(--raise-2)); }
+  .tip .pixel { display: block; margin: 6px 0 7px; color: var(--muted); }
+  .tip .pixel i { display: none; }
   .tip.note .pixel { color: var(--working); }
   .tip p { margin: 0; color: var(--fg); font-size: 15px; }
   .keyrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 22px; color: var(--muted); font-size: 14px; }

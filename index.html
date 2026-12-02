@@ -120,105 +120,200 @@
   .try::before, .try::after { content: ""; width: 48px; border-top: 1px solid var(--line-strong); }
   .try b { color: var(--muted); font-weight: 500; }
 
-  /* ---------- the app, as it really looks ---------- */
-  .stage { position: relative; margin: 0 auto; }
+  /* ---------- the app, as it really looks: the same metrics as the app's styles.css ---------- */
+  /* The window lies back on the horizon and sits up as you scroll to it (--p: 0 → 1). */
+  .stage { --p: 1; --tilt: 18deg; position: relative; margin: 0 auto; perspective: 2400px; perspective-origin: 50% 20%; }
+  .stage::before {
+    content: ""; position: absolute; z-index: -1; inset: 18% 4% -8%; pointer-events: none;
+    background:
+      radial-gradient(50% 55% at 50% 55%, color-mix(in srgb, var(--violet) 42%, transparent), transparent 72%),
+      radial-gradient(30% 40% at 22% 70%, color-mix(in srgb, var(--cyan) 22%, transparent), transparent 70%),
+      radial-gradient(30% 40% at 78% 70%, color-mix(in srgb, var(--pink) 18%, transparent), transparent 70%);
+    filter: blur(48px); opacity: calc(0.35 + 0.35 * var(--p));
+  }
   .app {
-    position: relative; display: grid; grid-template-columns: 236px 1fr; height: 620px;
-    border: 1px solid var(--line-strong); border-radius: 14px; background: var(--bg); overflow: hidden;
-    font-size: 13px; text-align: left; box-shadow: 0 50px 140px -40px #000, 0 0 0 1px #000;
-    transition: grid-template-columns 0.2s cubic-bezier(.2,.9,.3,1);
-    user-select: none;
+    position: relative; display: grid; grid-template-columns: 248px 1fr; grid-template-rows: minmax(0, 1fr); height: 660px;
+    border: 1px solid var(--line-strong); border-radius: 12px; background: var(--bg); overflow: hidden;
+    font-size: 13px; text-align: left; user-select: none;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px #000, 0 2px 6px rgba(0,0,0,.5), 0 40px 80px -24px rgba(0,0,0,.9), 0 90px 180px -40px #000;
+    transform-origin: 50% 100%;
+    transform: translateY(calc((1 - var(--p)) * 28px)) rotateX(calc((1 - var(--p)) * var(--tilt))) scale(calc(0.93 + 0.07 * var(--p)));
+    will-change: transform;
+    transition: grid-template-columns 0.18s cubic-bezier(.2,.9,.3,1);
   }
-  .app.rail { grid-template-columns: 60px 1fr; }
-  .sb { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--line); background: var(--bg); }
-  .sb-brand { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 12px 0 16px; }
-  .sb-brand .mark { height: 15px; width: auto; color: var(--fg-strong); }
-  .ib { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: var(--muted); }
+  /* Glare on the glass while it lies back; gone once it faces you. */
+  .app::before {
+    content: ""; position: absolute; inset: 0; z-index: 20; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(172deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.015) 28%, transparent 42%);
+    opacity: calc(1 - var(--p));
+  }
+  .app.rail { grid-template-columns: 56px 1fr; }
+
+  /* sidebar */
+  .sb { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--line); background: var(--bg); }
+  .sb-brand { display: flex; align-items: center; justify-content: space-between; height: 52px; flex: none; padding: 0 10px 0 18px; }
+  .sb-brand .mark { height: 20px; width: 82px; color: var(--fg-strong); }
+  .ib { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; color: var(--muted); }
   .ib:hover { background: var(--raise-2); color: var(--fg-strong); }
-  .jump { display: flex; align-items: center; gap: 8px; height: 34px; margin: 0 10px 12px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 9px; color: var(--faint); font-size: 12.5px; }
-  .jump:hover { color: var(--muted); border-color: var(--faint); }
-  .jump kbd { margin-left: auto; height: auto; min-width: 0; padding: 0; border: 0; background: none; font-size: 10px; color: var(--faint); }
-  .side-head { display: flex; align-items: center; justify-content: space-between; padding: 0 12px 6px 18px; color: var(--faint); font: 500 10.5px var(--ui); letter-spacing: 0.12em; text-transform: uppercase; }
-  .spaces { display: flex; flex-direction: column; gap: 2px; padding: 0 10px; }
-  .srow { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 8px; border-radius: 8px; color: var(--fg); font-size: 13.5px; text-align: left; width: 100%; }
+  .sb-brand .ib { width: 32px; height: 32px; border-radius: 8px; }
+  .jump { display: flex; align-items: center; gap: 8px; flex: none; height: 32px; margin: 0 10px 8px; padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--faint); font-size: 12.5px; }
+  .jump:hover { color: var(--muted); border-color: var(--line-strong); }
+  .jump kbd { margin-left: auto; height: auto; min-width: 0; padding: 0; border: 0; background: none; font: 400 10px var(--mono); color: var(--faint); }
+  .side-head { display: flex; align-items: center; justify-content: space-between; height: 30px; margin: 0 8px; padding: 0 2px 0 4px; }
+  .side-head > span { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 6px; color: var(--faint); font: 600 10.5px var(--ui); letter-spacing: 0.08em; text-transform: uppercase; }
+  .side-head > span .i { width: 12px; height: 12px; }
+  .side-head .ib { width: 24px; height: 24px; color: var(--faint); }
+  .spaces { display: flex; flex-direction: column; min-height: 0; padding: 0 8px; overflow: hidden; }
+  .srow { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px; border-radius: 8px; color: var(--fg); font-weight: 500; text-align: left; }
   .srow:hover { background: var(--raise); }
-  .srow.on { background: var(--raise-2); color: var(--fg-strong); font-weight: 500; }
-  .srow .br { margin-left: auto; font: 400 10.5px var(--mono); color: var(--faint); }
-  .badge { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 6px; color: #000; font: 700 8.5px var(--ui); }
-  .arow { display: flex; align-items: center; gap: 9px; height: 30px; margin-left: 18px; padding: 0 8px 0 12px; border-left: 1px solid var(--line-strong); color: var(--muted); font-size: 12.5px; cursor: pointer; }
-  .arow:hover { color: var(--fg-strong); }
-  .arow.focus { color: var(--fg-strong); }
-  .arow .what { margin-left: auto; font-size: 11px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96px; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; transition: background 0.3s; }
-  .dot.working { background: var(--working); animation: pulse 1.2s ease-in-out infinite; }
-  .dot.done { background: var(--done); }
-  .dot.blocked { background: var(--blocked); animation: pulse 0.7s ease-in-out infinite; }
+  .srow.on { color: var(--fg-strong); }
+  .srow .nm { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .srow .br { max-width: 72px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 10.5px var(--mono); color: var(--faint); }
+  .badge { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 6px; color: #000; font: 700 9px var(--ui); }
+  /* Agents hang under their space on a guide line from the badge. */
+  .agents { position: relative; display: flex; flex-direction: column; gap: 1px; margin: 2px 0 6px; padding-left: 30px; }
+  .agents::before { content: ""; position: absolute; top: 0; bottom: 6px; left: 19.5px; width: 1px; background: var(--line-strong); }
+  .arow { display: flex; align-items: flex-start; gap: 8px; min-height: 30px; padding: 5px 8px; border-radius: 8px; color: var(--muted); cursor: pointer; }
+  .arow:hover { background: var(--raise); color: var(--fg); }
+  .arow.focus { background: var(--raise-2); color: var(--fg-strong); }
+  .arow .st { display: grid; place-items: center; width: 16px; height: 20px; flex: none; }
+  .arow .at { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .arow .nm { font-size: 12.5px; font-weight: 450; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .arow .msg { font-size: 11.5px; line-height: 1.35; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .arow .tm { line-height: 20px; font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; transition: color 0.3s; }
+  .s-idle { color: var(--muted); } .s-working { color: var(--working); } .s-done { color: var(--done); } .s-blocked { color: var(--blocked); }
+  .arow .msg.s-idle, .arow .msg.s-working { color: var(--muted); }
+  .dot.s-blocked { animation: pulse 0.9s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: 0.3; } }
-  .sb-hint { margin: 10px 18px; color: var(--faint); font-size: 12px; line-height: 1.5; }
-  .sb-hint code { font: 500 11px var(--mono); color: var(--muted); }
-  .usage { margin: auto 10px 6px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--raise); font-size: 12px; }
-  .usage .h { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; color: var(--fg-strong); font-weight: 600; }
-  .usage .h small { margin-left: auto; font-weight: 400; color: var(--faint); }
-  .usage .r { display: flex; justify-content: space-between; color: var(--muted); }
-  .usage .r b { color: var(--fg-strong); }
-  .meter { height: 4px; border-radius: 2px; background: var(--line-strong); margin: 5px 0 8px; overflow: hidden; }
-  .meter i { display: block; height: 100%; background: var(--fg-strong); border-radius: 2px; transition: width 1s; }
-  .meter.low i { background: var(--error); }
-  .settings { display: flex; align-items: center; gap: 10px; height: 40px; margin: 0 10px 10px; padding: 0 10px; border-radius: 8px; color: var(--muted); font-size: 13px; }
-  .settings:hover { background: var(--raise); color: var(--fg-strong); }
-  .settings kbd { margin-left: auto; border: 0; background: none; font-size: 10.5px; color: var(--faint); height: auto; }
-  .app.rail .sb-brand .mark, .app.rail .jump span, .app.rail .jump kbd, .app.rail .side-head, .app.rail .srow span:not(.badge), .app.rail .arow, .app.rail .sb-hint, .app.rail .usage, .app.rail .settings span, .app.rail .settings kbd { display: none; }
-  .app.rail .jump { justify-content: center; padding: 0; }
+  .side-foot { margin-top: auto; flex: none; padding: 6px 8px 8px; border-top: 1px solid var(--line); }
+  .usage-mini { display: flex; flex-direction: column; gap: 8px; margin-bottom: 6px; padding: 9px 10px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane); font-size: 11.5px; }
+  .usage-mini:hover { border-color: var(--line-strong); }
+  .mini-head { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .mini-head > .i { width: 13px; height: 13px; color: var(--muted); }
+  .mini-head .lbl { color: var(--muted); }
+  .mini-head b { color: var(--fg-strong); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .mini-head .unit { color: var(--faint); }
+  .mini-spark { display: block; flex: none; margin-left: auto; }
+  .mini-spark rect { fill: var(--faint); }
+  .mini-spark rect:last-child { fill: var(--fg-strong); }
+  .mini-grid { display: grid; grid-template-columns: auto minmax(20px, 1fr) auto auto; align-items: center; gap: 8px; }
+  .mini-label { display: inline-flex; align-items: center; gap: 5px; color: var(--fg); white-space: nowrap; }
+  .mini-label svg { width: 12px; height: 12px; flex: none; }
+  .meter { position: relative; display: block; height: 4px; border-radius: 3px; background: var(--raise-2); }
+  .meter span { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--fg); transition: width 0.6s ease, background 0.3s; }
+  .meter i { position: absolute; top: -2px; bottom: -2px; width: 1.5px; margin-left: -0.75px; border-radius: 1px; background: var(--muted); }
+  .meter.warn span { background: var(--working); }
+  .mini-pct { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; color: var(--fg-strong); }
+  .mini-pct.warn { color: var(--working); }
+  .mini-aside { color: var(--faint); font-size: 10.5px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .foot-row { display: flex; align-items: center; gap: 4px; }
+  .settings { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; color: var(--muted); font-size: 13px; }
+  .settings span { font-weight: 500; }
+  .settings:hover, .awake:hover { background: var(--raise); color: var(--fg); }
+  .settings kbd { margin-left: auto; height: auto; min-width: 0; padding: 0; border: 0; background: none; font: 400 10.5px var(--mono); color: var(--faint); }
+  .awake { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 8px; color: var(--muted); }
+  .app.rail .sb-brand .mark, .app.rail .jump span, .app.rail .jump kbd, .app.rail .side-head, .app.rail .srow .nm, .app.rail .srow .br, .app.rail .agents, .app.rail .usage-mini, .app.rail .settings span, .app.rail .settings kbd, .app.rail .awake { display: none; }
+  .app.rail .jump { justify-content: center; padding: 0; margin: 0 8px 8px; }
   .app.rail .sb-brand { justify-content: center; padding: 0; }
+  .app.rail .srow { justify-content: center; padding: 0; }
+  .app.rail .settings { justify-content: center; padding: 0; }
 
-  .main { display: flex; flex-direction: column; min-width: 0; }
-  .tb { display: flex; align-items: center; gap: 6px; height: 52px; padding: 0 8px 0 12px; }
-  .tb .space { display: inline-flex; align-items: center; gap: 8px; padding-right: 12px; margin-right: 4px; border-right: 1px solid var(--line); color: var(--fg-strong); font-weight: 600; font-size: 13px; }
+  /* the working mark: the app's brain, cycling hue, a signal running each side */
+  .brain { flex: none; overflow: visible; animation: brain-hue 3s linear infinite; }
+  .brain path { stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+  .brain .brain-base { opacity: 0.85; }
+  .brain .brain-fold { animation: brain-fire 1.2s ease-in-out infinite; }
+  .brain .brain-signal { stroke: #fff; stroke-width: 1.8px; stroke-dasharray: 0.22 0.78; animation: brain-signal 1.2s linear infinite; }
+  .brain.still, .brain.still .brain-fold { animation: none; }
+  .brain.still .brain-signal { display: none; }
+  @keyframes brain-hue { to { filter: hue-rotate(360deg); } }
+  @keyframes brain-signal { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes brain-fire { 0%, 100% { opacity: 0.45; } 40% { opacity: 1; } }
+
+  /* titlebar */
+  .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .tb { display: flex; align-items: center; gap: 8px; height: 52px; flex: none; padding-left: 8px; }
+  .tb .space { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 4px; margin-right: 6px; border-right: 1px solid var(--line); color: var(--fg-strong); font-weight: 500; font-size: 12.5px; white-space: nowrap; }
+  .tb .space .badge { border-radius: 5px; }
   .tabs { display: flex; gap: 4px; min-width: 0; overflow: hidden; }
-  .tab { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px 0 12px; border: 1px solid transparent; border-radius: 10px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .tab { display: inline-flex; align-items: center; gap: 9px; height: 36px; max-width: 180px; padding: 0 7px 0 13px; border: 1px solid transparent; border-radius: 10px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .tab .kind { display: grid; place-items: center; color: var(--faint); }
+  .tab .kind svg { width: 14px; height: 14px; }
   .tab:hover { background: var(--raise); color: var(--fg); }
-  .tab.on { background: var(--pane); border-color: var(--line-strong); color: var(--fg-strong); font-weight: 500; }
-  .tab .x { opacity: 0; color: var(--faint); }
+  .tab.on { background: var(--pane); border-color: var(--line-strong); color: var(--fg-strong); box-shadow: inset 0 1px 0 rgba(255,255,255,.04); }
+  .tab.on .kind { color: var(--fg); }
+  .tab .x { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; color: var(--faint); opacity: 0; }
+  .tab .x .i { width: 12px; height: 12px; }
   .tab:hover .x, .tab.on .x { opacity: 1; }
-  .tb .omp { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 8px; color: var(--muted); }
-  .tb .omp:hover { background: var(--raise-2); color: var(--fg-strong); }
-  .tb .omp svg { width: 15px; height: 13px; }
+  .tb #plus { width: 30px; height: 30px; color: var(--fg); }
   .tb .fill { flex: 1; }
-  .tb .lab { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 10px; border-radius: 8px; color: var(--muted); font-size: 13px; }
+  .tb .lab { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px; border-radius: 8px; color: var(--muted); font-size: 13px; }
   .tb .lab:hover { background: var(--raise-2); color: var(--fg-strong); }
-  .tb .sep { width: 1px; height: 18px; background: var(--line); margin: 0 6px; }
+  .tb .sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
   .wc { display: flex; }
-  .wc span { display: grid; place-items: center; width: 34px; height: 32px; color: var(--muted); }
+  .wc span { display: grid; place-items: center; width: 40px; height: 32px; color: var(--muted); }
+  .wc .i { width: 14px; height: 14px; }
 
-  .work { position: relative; flex: 1; display: grid; gap: 8px; padding: 0 8px 8px; min-height: 0; }
+  /* panes */
+  .work { position: relative; flex: 1; display: grid; gap: 8px; padding: 4px 8px 8px; min-height: 0; }
   .pane { position: relative; display: flex; flex-direction: column; min-height: 0; min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--pane); overflow: hidden; box-shadow: inset 0 1px 0 rgba(255,255,255,.035); cursor: default; }
-  .pane.focused::after {
-    content: ""; position: absolute; inset: -1px; border-radius: 12px; padding: 1px;
-    background: var(--edge) 0 0 / 200% 100%;
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
-    animation: drift 8s linear infinite; pointer-events: none;
+  /* The lit edge: a gradient border that drifts; pane content keeps its clip. */
+  .pane.focused {
+    border-color: transparent;
+    background: linear-gradient(var(--pane), var(--pane)) padding-box, var(--edge) border-box;
+    background-size: 100% 100%, 200% 100%;
+    animation: drift 8s linear infinite;
   }
-  .ph { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12.5px; flex: none; }
-  .ph b { color: var(--fg-strong); font-weight: 600; white-space: nowrap; }
-  .ph .kind { width: 14px; height: 14px; display: grid; place-items: center; }
+  .ph { display: flex; align-items: center; gap: 8px; height: 32px; flex: none; padding: 0 6px 0 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+  .pane.focused .ph { color: var(--fg); }
+  .ph .kind { display: grid; place-items: center; width: 15px; flex: none; color: var(--faint); }
   .ph .kind svg { width: 14px; height: 14px; }
-  .ph .path { font: 400 11px var(--mono); color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .ph .tools { margin-left: auto; display: flex; gap: 2px; opacity: 0; transition: opacity 0.15s; }
+  .pane.focused .ph .kind { color: var(--fg-strong); }
+  .ph b { flex: none; max-width: 45%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500; }
+  .ph .path { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 11px var(--mono); color: var(--faint); }
+  .ph .state { display: inline-flex; align-items: center; gap: 5px; flex: none; height: 18px; padding: 0 7px; border-radius: 9px; background: var(--raise-2); font-size: 10.5px; font-weight: 500; }
+  .ph .state .dot { width: 6px; height: 6px; }
+  .ph .push-chip { display: inline-flex; align-items: center; gap: 5px; flex: none; height: 20px; padding: 0 8px; border: 1px solid color-mix(in srgb, var(--done) 40%, var(--line-strong)); border-radius: 6px; color: var(--done); font-size: 11px; }
+  .ph .push-chip .i { width: 12px; height: 12px; }
+  .ph .grow { flex: 1; }
+  .ph .tools { display: flex; gap: 1px; flex: none; opacity: 0.55; transition: opacity 0.12s; }
   .pane:hover .tools, .pane.focused .tools { opacity: 1; }
   .ph .tools span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--faint); cursor: pointer; }
   .ph .tools span:hover { background: var(--raise-2); color: var(--fg-strong); }
   .ph .tools .i { width: 14px; height: 14px; }
-  .pb { flex: 1; padding: 10px 14px; font: 400 12.5px/1.7 var(--mono); color: var(--fg); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
-  .pb .l { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
-  .c-dim { color: var(--faint); } .c-ok { color: var(--done); } .c-acc { color: var(--pink); } .c-v { color: var(--violet); } .c-cy { color: var(--cyan); } .c-w { color: var(--working); } .c-b { color: var(--fg-strong); font-weight: 700; } .c-er { color: var(--error); }
+  .ph .tools [data-close] .i { width: 12px; height: 12px; }
+  /* Like the app, a narrow pane's header sheds detail: zoom and detach go first, then the path. */
+  .pane { container-type: inline-size; }
+  @container (max-width: 480px) { .ph .tools [data-t="zoom"], .ph .tools [data-t="detach"] { display: none; } }
+  @container (max-width: 380px) { .ph .path { display: none; } }
+
+  /* terminals: content starts at the top, like a real one, and scrolls off the top when full */
+  .pb { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px 12px 10px; font: 400 12.5px/1.65 var(--mono); color: var(--fg); overflow: hidden; }
+  .pb .lines { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .pb .l { flex: none; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+  .c-dim { color: var(--faint); } .c-ok { color: var(--done); } .c-acc { color: var(--pink); } .c-v { color: var(--violet); } .c-cy { color: var(--cyan); } .c-w { color: var(--working); } .c-b { color: var(--fg-strong); font-weight: 700; } .c-er { color: var(--error); } .c-cl { color: #d97757; }
   .caret { display: inline-block; width: 7px; height: 14px; vertical-align: -2px; background: var(--fg-strong); animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
-  .pb.reader { justify-content: flex-start; font: 400 13.5px/1.65 var(--ui); padding: 18px 22px; }
+  /* omp's own banner and status line */
+  .omp-banner { display: flex; align-items: center; gap: 12px; flex: none; padding: 4px 0 10px; }
+  .omp-banner svg { width: 30px; height: 25px; }
+  .omp-banner b { display: block; color: var(--fg-strong); font-weight: 700; letter-spacing: 0.04em; }
+  .omp-banner small { display: block; color: var(--faint); font-size: 11px; line-height: 1.4; }
+  .omp-banner em { color: var(--pink); font-style: italic; }
+  .omp-bar { display: flex; align-items: center; gap: 8px; flex: none; margin-top: 8px; font-size: 11.5px; white-space: nowrap; overflow: hidden; }
+  .omp-bar .seg { padding: 1px 8px; border-radius: 3px; background: var(--raise-2); color: var(--faint); }
+  .omp-bar .rule { flex: 1; height: 1px; background: color-mix(in srgb, var(--pink) 50%, var(--line-strong)); }
+  /* Codex and Claude Code open with their own boxed headers */
+  .cli-box { flex: none; align-self: flex-start; max-width: 100%; margin: 2px 0 10px; padding: 5px 12px; border: 1px solid var(--line-strong); border-radius: 6px; line-height: 1.55; overflow: hidden; }
+  .cli-box.claude { border-color: color-mix(in srgb, #d97757 70%, transparent); }
+  .cli-box .l { white-space: nowrap; }
+  .pb.reader { padding: 18px 22px; font: 400 13.5px/1.65 var(--ui); }
   .pb.reader h4 { margin: 0 0 8px; font: 600 20px var(--ui); color: var(--fg-strong); letter-spacing: -0.02em; }
   .pb.reader p { margin: 0 0 10px; color: var(--fg); }
   .pb.reader code { font: 400 12px var(--mono); padding: 1px 5px; border-radius: 4px; background: var(--raise-2); }
-  .browser { padding: 0; justify-content: flex-start; font-family: var(--ui); }
-  .browser .url { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-bottom: 1px solid var(--line); font: 400 12px var(--mono); color: var(--muted); }
+  .browser { padding: 0; font-family: var(--ui); }
+  .browser .url { display: flex; align-items: center; gap: 8px; height: 34px; flex: none; padding: 0 10px; border-bottom: 1px solid var(--line); font: 400 12px var(--mono); color: var(--muted); }
   .browser .url span { flex: 1; padding: 4px 10px; border-radius: 7px; background: var(--raise); }
   .browser .site { flex: 1; display: grid; place-items: center; background: #f6f3ee; color: #1c1917; }
   .browser .site div { text-align: center; }
@@ -226,19 +321,43 @@
   .browser .site small { color: #78716c; font-size: 12.5px; }
   .browser .site canvas { width: 160px; height: 90px; display: block; margin: 0 auto 12px; border-radius: 8px; }
 
-  .launch { position: absolute; z-index: 5; top: 46px; width: 250px; padding: 6px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--menu); box-shadow: 0 18px 50px -12px #000; display: none; }
+  /* ObliChat, as a pane */
+  .pb.oc { padding: 0; font: 400 13px/1.55 var(--ui); }
+  .oc-topics { display: flex; align-items: center; gap: 8px; height: 38px; flex: none; margin: 0 12px; border-bottom: 1px solid var(--line); }
+  .oc-topics .n { font: 400 11.5px var(--mono); color: var(--faint); }
+  .oc-topics .t { flex: 1; min-width: 0; display: inline-flex; align-items: center; gap: 4px; color: var(--fg-strong); font-weight: 500; white-space: nowrap; overflow: hidden; }
+  .oc-topics .t .i { width: 13px; height: 13px; color: var(--faint); }
+  .oc-topics .new { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--line-strong); border-radius: 7px; color: var(--fg); }
+  .oc-topics .new .i { width: 13px; height: 13px; }
+  .oc-tx { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 4px; overflow: hidden; }
+  .oc-tx > * { flex: none; }
+  .oc-user { align-self: flex-end; max-width: 85%; padding: 6px 11px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--raise); color: var(--fg-strong); }
+  .oc-meta { font: 400 11px var(--mono); color: var(--faint); }
+  .oc-meta .shimmer { font-family: var(--ui); font-size: 12px; }
+  .oc-box { flex: none; margin: 4px 10px 10px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--raise); }
+  .oc-box .ph2 { height: 32px; padding: 0 12px; display: flex; align-items: center; color: var(--faint); white-space: nowrap; overflow: hidden; }
+  .oc-bar { display: flex; align-items: center; gap: 2px; padding: 0 6px 6px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .oc-bar > span { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 6px; border-radius: 6px; }
+  .oc-bar .i, .oc-bar svg { width: 13px; height: 13px; }
+  .oc-bar .grow { flex: 1; padding: 0; }
+  .oc-bar .sendb { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 7px; background: var(--raise-2); color: var(--faint); }
+
+  .launch { position: absolute; z-index: 5; top: 48px; width: 250px; padding: 6px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--menu); box-shadow: 0 18px 50px -12px #000; display: none; }
   .launch.open { display: block; }
   .launch button { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px; border-radius: 8px; color: var(--fg); font-size: 13px; text-align: left; }
   .launch button:hover { background: var(--raise-2); color: var(--fg-strong); }
   .launch button svg { width: 15px; height: 15px; }
   .launch button kbd { margin-left: auto; border: 0; background: none; height: auto; font-size: 10.5px; color: var(--faint); }
   .launch hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
-  .toast { position: absolute; z-index: 6; right: 18px; bottom: 18px; width: 300px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--menu); box-shadow: 0 18px 50px -12px #000; font-size: 12.5px; color: var(--muted); opacity: 0; transform: translateY(10px); transition: opacity 0.35s, transform 0.35s; pointer-events: none; }
+  /* Bottom of the omp pane: the agent that finished, without covering the ones still working. */
+  .toast { position: absolute; z-index: 6; left: 272px; bottom: 50px; width: 300px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--menu); box-shadow: 0 1px 2px rgba(0,0,0,.32), 0 6px 14px -4px rgba(0,0,0,.4), 0 20px 40px -12px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.04); font-size: 12.5px; color: var(--muted); opacity: 0; transform: translateY(12px); transition: opacity 0.35s, transform 0.35s cubic-bezier(.2,.9,.3,1); pointer-events: none; }
+  .app.rail .toast { left: 80px; }
+  @media (max-width: 900px) { .toast, .app.rail .toast { left: 16px; } }
   .toast.show { opacity: 1; transform: none; pointer-events: auto; }
-  .toast strong { display: block; color: var(--fg-strong); font-size: 13px; margin-bottom: 2px; }
+  .toast strong { display: block; color: var(--fg-strong); font-size: 13px; font-weight: 600; margin-bottom: 2px; }
   .toast .acts { display: flex; gap: 6px; margin-top: 10px; }
-  .toast .acts span { padding: 4px 12px; border-radius: var(--pill); border: 1px solid var(--line-strong); font-size: 11.5px; color: var(--fg); }
-  .toast .acts span:first-child { background: var(--primary); color: var(--on-primary); border-color: transparent; font-weight: 600; }
+  .toast .acts span { padding: 5px 12px; border-radius: 8px; border: 1px solid var(--line-strong); font-size: 12px; font-weight: 600; color: var(--fg); }
+  .toast .acts span:first-child { background: var(--primary); color: var(--on-primary); border-color: transparent; }
 
   /* ---------- room between sections ---------- */
   .gap { height: 200px; }
@@ -363,7 +482,8 @@
     .feats { display: grid; grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 900px) {
-    .app { grid-template-columns: 1fr; height: 540px; }
+    .stage { --tilt: 8deg; }
+    .app { grid-template-columns: 1fr; height: 560px; }
     /* One pane at a time on a phone: the focused one. */
     .work { grid-template-columns: 1fr !important; grid-template-rows: 1fr !important; }
     .work .pane { grid-row: auto !important; grid-column: auto !important; }
@@ -390,6 +510,7 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ocg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f84fcc"/><stop offset=".5" stop-color="#9362f4"/><stop offset="1" stop-color="#00dbe4"/></linearGradient><linearGradient id="brainc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f6d"/><stop offset=".25" stop-color="#ffc371"/><stop offset=".5" stop-color="#47e891"/><stop offset=".75" stop-color="#3fb8ff"/><stop offset="1" stop-color="#b26bff"/></linearGradient></defs></svg>
 <canvas class="pix" id="field" aria-hidden="true"></canvas>
 <div class="wrap">
   <header class="top">
@@ -427,22 +548,27 @@
         <aside class="sb">
           <div class="sb-brand"><svg class="mark" viewBox="0 0 164 40" role="img" aria-label="ObliOne" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="wmfade2" gradientUnits="userSpaceOnUse" x1="70" y1="0" x2="160" y2="0"><stop offset=".72" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".1"/></linearGradient></defs><circle cx="15" cy="20" r="12"/><path d="M33.5 6V32"/><circle cx="40" cy="25.5" r="6.5"/><path d="M53 6V32"/><path d="M60.5 19V32"/><circle cx="60.5" cy="11.5" r="2" fill="currentColor" stroke="none"/><path transform="translate(-7 0)" stroke="url(#wmfade2)" d="M90 9C80 8 74 20 77 27C80 34 94 32 98 21C101 12 95 7 89 10C85 12 88 17 96 17C101 17 103 20 103 24L103 32L103 24C103 19 107 17 110.5 17C114 17 116 19 116 23L116 28C116 31 118 32 121 31C127 29 132 24 131 20C130 16 124 17 122 22C120 28 125 33 132 31C140 29 148 23 160 21"/></svg><button class="ib" id="rail" title="Collapse sidebar" data-i18n-attr="title:app.collapse"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <rect x="2" y="3" width="12" height="10" rx="2" /> <path d="M6.5 3v10" /> </svg></button></div>
           <button class="jump" id="jump"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="7" cy="7" r="4.5" /> <path d="M10.5 10.5l3 3" /> </svg><span data-i18n="app.jump">Jump to…</span><kbd>Ctrl+Shift+P</kbd></button>
-          <div class="side-head"><span data-i18n="app.spaces">Spaces</span><button class="ib" title="New space" data-i18n-attr="title:app.newSpace" style="width:22px;height:22px"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 3.5v9M3.5 8h9" /> </svg></button></div>
+          <div class="side-head"><span><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6.5 4 4 4-4"/></svg><span data-i18n="app.spaces">Spaces</span></span><button class="ib" title="New space" data-i18n-attr="title:app.newSpace"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 3.5v9M3.5 8h9" /> </svg></button></div>
           <div class="spaces" id="spaces"></div>
-          <p class="sb-hint" id="hint"></p>
-          <div class="usage">
-            <div class="h"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M2.75 11.25a5.25 5.25 0 1 1 10.5 0" /> <path d="M8 11.25l2.5-3.5" /> <path d="M4.5 12.75h7" /> </svg><span data-i18n="app.usage">Usage</span><small id="tok">436.7M today</small></div>
-            <div class="r">Claude <b id="u-c">74% left</b></div><div class="meter"><i id="m-c" style="width:74%"></i></div>
-            <div class="r">ChatGPT <b id="u-g">61% left</b></div><div class="meter"><i id="m-g" style="width:61%"></i></div>
+          <div class="side-foot">
+            <div class="usage-mini">
+              <span class="mini-head"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M2.75 11.25a5.25 5.25 0 1 1 10.5 0" /> <path d="M8 11.25l2.5-3.5" /> <path d="M4.5 12.75h7" /> </svg><span class="lbl" data-i18n="app.today">Today</span><b id="tok">436.7M</b><span class="unit" data-i18n="app.tokens">tokens</span><svg class="mini-spark" width="34" height="14" viewBox="0 0 34 14" aria-hidden="true"><rect x="0" y="8" width="3.14" height="6" rx="1"/><rect x="5.14" y="6" width="3.14" height="8" rx="1"/><rect x="10.29" y="9" width="3.14" height="5" rx="1"/><rect x="15.43" y="4" width="3.14" height="10" rx="1"/><rect x="20.57" y="7" width="3.14" height="7" rx="1"/><rect x="25.71" y="2" width="3.14" height="12" rx="1"/><rect x="30.86" y="5" width="3.14" height="9" rx="1"/></svg></span>
+              <span class="mini-grid">
+                <span class="mini-label" id="ml-c">Claude</span><span class="meter" id="m-c"><span style="width:74%"></span><i style="left:58%"></i></span><span class="mini-pct" id="u-c">74%</span><span class="mini-aside" id="r-c">1h 31m</span>
+                <span class="mini-label" id="ml-g">ChatGPT</span><span class="meter" id="m-g"><span style="width:61%"></span><i style="left:44%"></i></span><span class="mini-pct" id="u-g">61%</span><span class="mini-aside" id="r-g">6d 11h</span>
+              </span>
+            </div>
+            <div class="foot-row">
+              <button class="settings"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="8" cy="8" r="2" /> <path d="M8 2.5v1.5M8 12v1.5M2.5 8H4M12 8h1.5M4.1 4.1l1.1 1.1M10.8 10.8l1.1 1.1M4.1 11.9l1.1-1.1M10.8 5.2l1.1-1.1" /> </svg><span data-i18n="app.settings">Settings</span><kbd>Ctrl+,</kbd></button>
+              <button class="awake" title="Stay awake" data-i18n-attr="title:app.awake"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h8.5v3.25a3.25 3.25 0 0 1-3.25 3.25h-2A3.25 3.25 0 0 1 3 9.75z"/><path d="M11.5 7.5h.5a1.75 1.75 0 0 1 0 3.5h-.75"/><path d="M5.75 2.25v2"/><path d="M8.75 2.25v2"/></svg></button>
+            </div>
           </div>
-          <button class="settings"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="8" cy="8" r="2" /> <path d="M8 2.5v1.5M8 12v1.5M2.5 8H4M12 8h1.5M4.1 4.1l1.1 1.1M10.8 10.8l1.1 1.1M4.1 11.9l1.1-1.1M10.8 5.2l1.1-1.1" /> </svg><span data-i18n="app.settings">Settings</span><kbd>Ctrl+,</kbd></button>
         </aside>
         <div class="main">
           <div class="tb">
             <span class="space" id="tb-space"></span>
             <div class="tabs" id="tabs"></div>
             <button class="ib" id="plus" title="New pane  Ctrl+Shift+O" data-i18n-attr="title:app.newPane"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 3.5v9M3.5 8h9" /> </svg></button>
-            <button class="omp" id="omp-btn" title="Start omp" data-i18n-attr="title:app.startOmp"><svg viewBox="0 0 12 10" shape-rendering="crispEdges" width="15" height="13"><defs><linearGradient id="pi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f84fcc"/><stop offset=".5" stop-color="#9362f4"/><stop offset="1" stop-color="#00dbe4"/></linearGradient></defs><g fill="url(#pi)"><rect x="0" y="0" width="1.02" height="2.02"/><rect x="1" y="0" width="1.02" height="2.02"/><rect x="2" y="0" width="1.02" height="2.02"/><rect x="3" y="0" width="1.02" height="2.02"/><rect x="4" y="0" width="1.02" height="2.02"/><rect x="5" y="0" width="1.02" height="2.02"/><rect x="6" y="0" width="1.02" height="2.02"/><rect x="7" y="0" width="1.02" height="2.02"/><rect x="8" y="0" width="1.02" height="2.02"/><rect x="9" y="0" width="1.02" height="2.02"/><rect x="10" y="0" width="1.02" height="2.02"/><rect x="11" y="0" width="1.02" height="2.02"/><rect x="3" y="2" width="1.02" height="2.02"/><rect x="4" y="2" width="1.02" height="2.02"/><rect x="7" y="2" width="1.02" height="2.02"/><rect x="8" y="2" width="1.02" height="2.02"/><rect x="3" y="4" width="1.02" height="2.02"/><rect x="4" y="4" width="1.02" height="2.02"/><rect x="7" y="4" width="1.02" height="2.02"/><rect x="8" y="4" width="1.02" height="2.02"/><rect x="3" y="6" width="1.02" height="2.02" opacity=".45"/><rect x="4" y="6" width="1.02" height="2.02" opacity=".45"/><rect x="7" y="6" width="1.02" height="2.02"/><rect x="8" y="6" width="1.02" height="2.02"/><rect x="7" y="8" width="1.02" height="2.02"/><rect x="8" y="8" width="1.02" height="2.02"/></g></svg><span>omp</span></button>
             <span class="fill"></span>
             <span class="ib"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="8" cy="8" r="5.5" /> <path d="M2.5 8h11M8 2.5c1.5 1.6 2.2 3.4 2.2 5.5S9.5 11.9 8 13.5C6.5 11.9 5.8 10.1 5.8 8S6.5 4.1 8 2.5z" /> </svg></span><span class="sep"></span>
             <span class="lab"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M2.75 11.25a5.25 5.25 0 1 1 10.5 0" /> <path d="M8 11.25l2.5-3.5" /> <path d="M4.5 12.75h7" /> </svg><span data-i18n="app.usage">Usage</span></span><span class="lab"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M2 4.5a1 1 0 0 1 1-1h3.2l1.5 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" /> </svg><span data-i18n="app.files">Files</span></span>
@@ -455,7 +581,7 @@
           <button data-add="omp"><svg viewBox="0 0 12 10" shape-rendering="crispEdges" width="15" height="13"><defs><linearGradient id="pi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f84fcc"/><stop offset=".5" stop-color="#9362f4"/><stop offset="1" stop-color="#00dbe4"/></linearGradient></defs><g fill="url(#pi)"><rect x="0" y="0" width="1.02" height="2.02"/><rect x="1" y="0" width="1.02" height="2.02"/><rect x="2" y="0" width="1.02" height="2.02"/><rect x="3" y="0" width="1.02" height="2.02"/><rect x="4" y="0" width="1.02" height="2.02"/><rect x="5" y="0" width="1.02" height="2.02"/><rect x="6" y="0" width="1.02" height="2.02"/><rect x="7" y="0" width="1.02" height="2.02"/><rect x="8" y="0" width="1.02" height="2.02"/><rect x="9" y="0" width="1.02" height="2.02"/><rect x="10" y="0" width="1.02" height="2.02"/><rect x="11" y="0" width="1.02" height="2.02"/><rect x="3" y="2" width="1.02" height="2.02"/><rect x="4" y="2" width="1.02" height="2.02"/><rect x="7" y="2" width="1.02" height="2.02"/><rect x="8" y="2" width="1.02" height="2.02"/><rect x="3" y="4" width="1.02" height="2.02"/><rect x="4" y="4" width="1.02" height="2.02"/><rect x="7" y="4" width="1.02" height="2.02"/><rect x="8" y="4" width="1.02" height="2.02"/><rect x="3" y="6" width="1.02" height="2.02" opacity=".45"/><rect x="4" y="6" width="1.02" height="2.02" opacity=".45"/><rect x="7" y="6" width="1.02" height="2.02"/><rect x="8" y="6" width="1.02" height="2.02"/><rect x="7" y="8" width="1.02" height="2.02"/><rect x="8" y="8" width="1.02" height="2.02"/></g></svg>omp<kbd>Ctrl+Shift+O</kbd></button>
           <button data-add="codex"><svg viewBox="0 0 24 24"><path fill="#e8e8ea" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>Codex</button>
           <button data-add="claude"><svg viewBox="0 0 24 24"><path fill="#d97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>Claude Code</button>
-          <button data-add="chat"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M3 4.25A1.75 1.75 0 0 1 4.75 2.5h6.5A1.75 1.75 0 0 1 13 4.25v4.5a1.75 1.75 0 0 1-1.75 1.75H7.5L4.5 13v-2.5h0A1.5 1.5 0 0 1 3 9z" /> <path d="M5.75 6.5h4.5" /> </svg>ObliChat</button>
+          <button data-add="chat"><svg viewBox="0 0 16 16" width="15" height="15" fill="none"><path d="M5.8 13.3A5.2 5.2 0 1 0 2.9 10.6L2.2 14.2Z" stroke="url(#ocg)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13.9" cy="2.3" r="1.3" fill="url(#ocg)"/></svg>ObliChat</button>
           <hr>
           <button data-add="shell"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <rect x="2" y="3" width="12" height="10" rx="2" /> <path d="M5 6.5L7 8l-2 1.5M8.5 10h2.5" /> </svg>PowerShell</button>
           <button data-add="browser"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="8" cy="8" r="5.5" /> <path d="M2.5 8h11M8 2.5c1.5 1.6 2.2 3.4 2.2 5.5S9.5 11.9 8 13.5C6.5 11.9 5.8 10.1 5.8 8S6.5 4.1 8 2.5z" /> </svg><span data-i18n="app.browser">Browser</span><kbd>Ctrl+Shift+B</kbd></button>
@@ -471,7 +597,7 @@
     <div class="head2">
       <p class="eyebrow pixel"><i></i>ObliChat</p>
       <h2 data-i18n="chat.title">One chat. <span class="lit-word">Every</span> model.</h2>
-      <p data-i18n="chat.lead">Claude, GPT and omp's models in the same conversation. Switch mid-topic, turn the effort up, paste a screenshot, make an image. No terminal needed.</p>
+      <p data-i18n="chat.lead">Claude, GPT and more in the same conversation. Switch mid-topic, turn the effort up, paste a screenshot, make an image. No terminal needed.</p>
     </div>
     <div class="chatsec">
       <div class="feats" id="feats">
@@ -482,7 +608,7 @@
         <button class="feat" data-demo="push"><canvas class="pix" data-icon="arrow"></canvas><div><b data-i18n="feat.push">Push when done</b><span data-i18n="feat.push.d">Arm it, walk away. When the agent finishes, ObliOne commits and pushes.</span></div></button>
       </div>
       <div class="chat">
-        <div class="ph"><span class="kind"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M3 4.25A1.75 1.75 0 0 1 4.75 2.5h6.5A1.75 1.75 0 0 1 13 4.25v4.5a1.75 1.75 0 0 1-1.75 1.75H7.5L4.5 13v-2.5h0A1.5 1.5 0 0 1 3 9z" /> <path d="M5.75 6.5h4.5" /> </svg></span><b>ObliChat</b><span class="path">C:\code\shop</span></div>
+        <div class="ph"><span class="kind"><svg viewBox="0 0 16 16" width="15" height="15" fill="none"><path d="M5.8 13.3A5.2 5.2 0 1 0 2.9 10.6L2.2 14.2Z" stroke="url(#ocg)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13.9" cy="2.3" r="1.3" fill="url(#ocg)"/></svg></span><b>ObliChat</b><span class="path">C:\code\shop</span></div>
         <div class="topics"><span class="n" id="tn">1/1</span><span class="t" id="tt"><span id="tt-name">Checkout rounding</span> <svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m4 6.5 4 4 4-4" /> </svg></span><button class="new" id="newtopic"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 3.5v9M3.5 8h9" /> </svg><span data-i18n="chat.newTopic">New topic</span></button></div>
         <div class="tx" id="tx"></div>
         <div class="chips" id="chips">
@@ -494,7 +620,6 @@
           <div class="cbar">
             <span class="ib"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m12.5 7.5-4.6 4.6a2.75 2.75 0 0 1-3.9-3.9l4.95-4.95a1.85 1.85 0 0 1 2.6 2.6L6.6 10.8a.9.9 0 0 1-1.3-1.3l4.25-4.25" /> </svg></span>
             <span class="prov" id="prov">
-              <button data-p="omp" title="omp"><svg viewBox="0 0 12 10" shape-rendering="crispEdges" width="15" height="13"><defs><linearGradient id="pi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f84fcc"/><stop offset=".5" stop-color="#9362f4"/><stop offset="1" stop-color="#00dbe4"/></linearGradient></defs><g fill="url(#pi)"><rect x="0" y="0" width="1.02" height="2.02"/><rect x="1" y="0" width="1.02" height="2.02"/><rect x="2" y="0" width="1.02" height="2.02"/><rect x="3" y="0" width="1.02" height="2.02"/><rect x="4" y="0" width="1.02" height="2.02"/><rect x="5" y="0" width="1.02" height="2.02"/><rect x="6" y="0" width="1.02" height="2.02"/><rect x="7" y="0" width="1.02" height="2.02"/><rect x="8" y="0" width="1.02" height="2.02"/><rect x="9" y="0" width="1.02" height="2.02"/><rect x="10" y="0" width="1.02" height="2.02"/><rect x="11" y="0" width="1.02" height="2.02"/><rect x="3" y="2" width="1.02" height="2.02"/><rect x="4" y="2" width="1.02" height="2.02"/><rect x="7" y="2" width="1.02" height="2.02"/><rect x="8" y="2" width="1.02" height="2.02"/><rect x="3" y="4" width="1.02" height="2.02"/><rect x="4" y="4" width="1.02" height="2.02"/><rect x="7" y="4" width="1.02" height="2.02"/><rect x="8" y="4" width="1.02" height="2.02"/><rect x="3" y="6" width="1.02" height="2.02" opacity=".45"/><rect x="4" y="6" width="1.02" height="2.02" opacity=".45"/><rect x="7" y="6" width="1.02" height="2.02"/><rect x="8" y="6" width="1.02" height="2.02"/><rect x="7" y="8" width="1.02" height="2.02"/><rect x="8" y="8" width="1.02" height="2.02"/></g></svg></button>
               <button data-p="gpt" title="ChatGPT"><svg viewBox="0 0 24 24"><path fill="#e8e8ea" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></button>
               <button data-p="claude" class="on" title="Claude"><svg viewBox="0 0 24 24"><path fill="#d97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg></button>
             </span>
@@ -591,14 +716,16 @@ const TR = {
   "app.usage": "Kullanım",
   "app.settings": "Ayarlar",
   "app.newPane": "Yeni panel  Ctrl+Shift+O",
-  "app.startOmp": "omp'yi başlat",
+  "app.today": "Bugün",
+  "app.tokens": "token",
+  "app.awake": "Ayık kal",
   "app.files": "Dosyalar",
   "app.browser": "Tarayıcı",
   "toast.title": "omp, shop'ta işini bitirdi",
   "toast.body": "2 dosya değişti · testler geçti",
   "toast.review": "İncele",
   "chat.title": 'Tek sohbet. <span class="lit-word">Her</span> model.',
-  "chat.lead": "Claude, GPT ve omp'nin modelleri aynı sohbette. Konunun ortasında model değiştir, düşünme seviyesini artır, ekran görüntüsü yapıştır, görsel üret. Terminale gerek yok.",
+  "chat.lead": "Claude, GPT ve daha fazlası aynı sohbette. Konunun ortasında model değiştir, düşünme seviyesini artır, ekran görüntüsü yapıştır, görsel üret. Terminale gerek yok.",
   "feat.switch": "Konunun ortasında model değiştir",
   "feat.switch.d": "Claude'dan GPT'ye ve geri, aynı sohbette. Aşağıdan bir sağlayıcı seç.",
   "feat.effort": "Mesaj başına düşünme seviyesi",
@@ -642,28 +769,32 @@ const TR = {
   "Release notes": "Sürüm notları",
   "first release soon": "ilk sürüm yakında",
   "download": "indir",
-  "Three agents on one repo. Each shows here what it is doing.": "Tek repoda üç ajan. Her biri ne yaptığını burada gösterir.",
-  "Run anything: shells, your own launchers.": "Ne istersen çalıştır: kabuklar, kendi başlatıcıların.",
-  "A dev server beside the agent that builds it.": "Geliştirme sunucusu, onu yazan ajanın hemen yanında.",
   "agents": "ajanlar",
-  "Claude Opus · High": "Claude Opus · Yüksek",
+  "Push when this agent finishes": "Bu ajan bitince push et",
+  "Move to its own tab": "Kendi sekmesine taşı",
   "Split right": "Sağa böl",
   "Split down": "Aşağı böl",
   "Zoom": "Büyüt",
   "Close": "Kapat",
-  "idle": "boşta",
+  "Idle": "Boşta",
+  "Working": "Çalışıyor",
+  "Done": "Bitti",
+  "Needs you": "Seni bekliyor",
   "starting": "başlıyor",
   "reading log": "log okuyor",
   "fixing totals": "toplamları düzeltiyor",
   "writing tests": "test yazıyor",
   "reviewing": "inceliyor",
   "needs you": "seni bekliyor",
-  "done": "bitti",
-  "done · 3m": "bitti · 3 dk",
-  "done · 2 files": "bitti · 2 dosya",
-  "done · 5 tests": "bitti · 5 test",
-  "{n}% left": "%{n} kaldı",
-  "{n}M today": "bugün {n}M",
+  "finished": "bitti",
+  "<1m": "<1 dk",
+  "1m": "1 dk",
+  "3m": "3 dk",
+  "{n}%": "%{n}",
+  "1h 31m": "1sa 31dk",
+  "6d 11h": "6g 11sa",
+  "Review before push": "Push öncesi inceleme",
+  "Ask anything · @ files · / commands · paste images": "Ne istersen sor · @ dosyalar · / komutlar · görsel yapıştır",
   "what changed today?": "bugün ne değişti?",
   "Rounding fix, coupon tests, and a review. All green.": "Yuvarlama düzeltmesi, kupon testleri ve bir inceleme. Hepsi yeşil.",
   "scraped {n} listings · live reload": "{n} ilan çekildi · canlı yenileme",
@@ -672,7 +803,6 @@ const TR = {
   "cover the coupon edge cases": "kuponun uç durumlarını test et",
   "Review both diffs before I push?": "Push etmeden önce iki diff'e de bakar mısın?",
   "Both clean. One nit: tax.ts rounds per line, so a receipt can be a cent off.": "İkisi de temiz. Ufak bir not: tax.ts her satırı ayrı yuvarlıyor, bu yüzden fiş bir kuruş şaşabilir.",
-  "↑ Push when done · armed": "↑ Bitince push et · kurulu",
   "<h4>shop</h4><p>A small store front. Totals round once, in <code>total.ts</code>.</p><p>Run <code>bun test</code> before you push, or let ObliOne do it: arm <b>Push when done</b> and walk away.</p>":
     "<h4>shop</h4><p>Küçük bir mağaza vitrini. Toplamlar <code>total.ts</code> içinde tek sefer yuvarlanır.</p><p>Push etmeden önce <code>bun test</code> çalıştır ya da bunu ObliOne'a bırak: <b>Bitince push et</b> seçeneğini kur ve arkana yaslan.</p>",
   "make astar allocate less": "astar daha az bellek ayırsın",
@@ -958,7 +1088,8 @@ function planetPixel(out, x, y, L, lit) {
   let arcTop = 0, base = null, twinkle = [], geo = null;
   const build = () => {
     const top = canvas.getBoundingClientRect().top + scrollY;
-    const app = $("app").getBoundingClientRect();
+    // The stage, not the window: the window is tilted, the stage keeps its flat layout box.
+    const app = document.querySelector(".stage").getBoundingClientRect();
     const cta = document.querySelector(".hero .try").getBoundingClientRect();
     canvas.style.height = `${Math.round(app.bottom + scrollY - top + 140)}px`;
     // Clear of the buttons, rising just above the window.
@@ -1099,80 +1230,127 @@ const ICON = {
   codex: `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>`,
   claude: `<svg viewBox="0 0 24 24"><path fill="#d97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>`,
   shell: `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <rect x="2" y="3" width="12" height="10" rx="2" /> <path d="M5 6.5L7 8l-2 1.5M8.5 10h2.5" /> </svg>`,
-  chat: `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M3 4.25A1.75 1.75 0 0 1 4.75 2.5h6.5A1.75 1.75 0 0 1 13 4.25v4.5a1.75 1.75 0 0 1-1.75 1.75H7.5L4.5 13v-2.5h0A1.5 1.5 0 0 1 3 9z" /> <path d="M5.75 6.5h4.5" /> </svg>`,
+  chat: `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-label="ObliChat"><path d="M5.8 13.3A5.2 5.2 0 1 0 2.9 10.6L2.2 14.2Z" stroke="url(#ocg)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13.9" cy="2.3" r="1.3" fill="url(#ocg)"/></svg>`,
   reader: `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M2 4.5a1 1 0 0 1 1-1h3.2l1.5 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" /> </svg>`,
   browser: `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="8" cy="8" r="5.5" /> <path d="M2.5 8h11M8 2.5c1.5 1.6 2.2 3.4 2.2 5.5S9.5 11.9 8 13.5C6.5 11.9 5.8 10.1 5.8 8S6.5 4.1 8 2.5z" /> </svg>`,
 };
-const TOOLS = `<span class="tools"><span title="Split right"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <rect x="2.5" y="3" width="11" height="10" rx="2" /> <path d="M8 3v10" /> </svg></span><span title="Split down"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <rect x="2.5" y="3" width="11" height="10" rx="2" /> <path d="M2.5 8h11" /> </svg></span><span title="Zoom"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5L9.5 6.5M2.5 13.5l4-4" /> </svg></span><span title="Close" data-close><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /> </svg></span></span>`;
+const svg16 = (inner) => `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const TOOL = {
+  right: ["Split right", svg16('<rect x="2.5" y="3" width="11" height="10" rx="2"/><path d="M8 3v10"/>')],
+  down: ["Split down", svg16('<rect x="2.5" y="3" width="11" height="10" rx="2"/><path d="M2.5 8h11"/>')],
+  push: ["Push when this agent finishes", svg16('<path d="M8 13V3.5M4 7.25L8 3.25l4 4"/>')],
+  zoom: ["Zoom", svg16('<path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5L9.5 6.5M2.5 13.5l4-4"/>')],
+  detach: ["Move to its own tab", svg16('<rect x="2" y="5" width="9" height="9" rx="1.5"/><path d="M7 2.5h5a1.5 1.5 0 0 1 1.5 1.5v5M9.5 6.5l4-4M10.5 2.5h3v3"/>')],
+};
+const CLOSE = svg16('<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>');
+const CARET = svg16('<path d="m4 6.5 4 4 4-4"/>');
+const AGENT_KINDS = ["omp", "codex", "claude", "chat"];
+/** The pane's header tools, as the app shows them: zoom and detach only beside a sibling. */
+function tools(kind, n) {
+  const keys = ["right", "down", ...(AGENT_KINDS.includes(kind) ? ["push"] : []), ...(n > 1 ? ["zoom", "detach"] : [])];
+  return `<span class="tools">${keys.map((k) => `<span data-t="${k}" title="${T(TOOL[k][0])}">${TOOL[k][1]}</span>`).join("")}<span title="${T("Close")}" data-close>${CLOSE}</span></span>`;
+}
+/** The app's working mark: a brain in a hue-cycling gradient, a signal running round each half. */
+const BRAIN_L = "M8 2.6C6.8 1.6 4.7 2 4.3 3.5C2.7 3.7 1.8 5.3 2.5 6.7C1.5 7.7 1.7 9.6 3 10.2C2.9 12 4.6 13.4 6.3 12.8C6.8 13.8 7.6 13.9 8 13.5";
+const BRAIN_R = "M8 2.6C9.2 1.6 11.3 2 11.7 3.5C13.3 3.7 14.2 5.3 13.5 6.7C14.5 7.7 14.3 9.6 13 10.2C13.1 12 11.4 13.4 9.7 12.8C9.2 13.8 8.4 13.9 8 13.5";
+const BRAIN_FOLDS = ["M4.6 5.7C5.6 5.6 6.4 6.3 6.4 7.3", "M11.4 5.7C10.4 5.6 9.6 6.3 9.6 7.3", "M12 9.2C11 8.9 10.1 9.4 9.9 10.3", "M4 9.2C5 8.9 5.9 9.4 6.1 10.3"];
+const brain = (size, still = false) =>
+  `<svg class="brain${still ? " still" : ""}" width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="brain-base" stroke="url(#brainc)"><path d="${BRAIN_L}"/><path d="${BRAIN_R}"/><path d="M8 2.6V13.5"/></g>${BRAIN_FOLDS.map((d, i) => `<path class="brain-fold" d="${d}" stroke="url(#brainc)" style="animation-delay:${i * 0.3}s"/>`).join("")}<path class="brain-signal" d="${BRAIN_L}" pathLength="1"/><path class="brain-signal" d="${BRAIN_R}" pathLength="1"/></svg>`;
+
 const SPACES = [
   { id: "shop", name: "shop", badge: "TS", color: "#5b7cf0", branch: "main*", tabs: [
-    { id: "agents", title: "agents", kind: "shell", panes: [
+    { id: "agents", title: "agents", kind: "omp", rows: "0.8fr 1.2fr", panes: [
       { id: "omp", kind: "omp", title: "omp", path: "C:\\code\\shop" },
-      { id: "codex", kind: "codex", title: "Codex", path: "tests" },
-      { id: "chat", kind: "chat", title: "ObliChat", path: "Claude Opus · High" },
+      { id: "codex", kind: "codex", title: "Codex", path: "C:\\code\\shop\\tests" },
+      { id: "chat", kind: "chat", title: "ObliChat", path: "C:\\code\\shop", topic: "Review before push" },
     ] },
     { id: "readme", title: "README.md", kind: "reader", panes: [{ id: "readme", kind: "reader", title: "README.md", path: "C:\\code\\shop\\README.md" }] },
   ] },
   { id: "engine", name: "engine", badge: "RS", color: "#23a58e", branch: "perf", tabs: [
-    { id: "t", title: "cargo", kind: "shell", panes: [{ id: "cargo", kind: "shell", title: "PowerShell", path: "C:\\code\\engine" }, { id: "claude2", kind: "claude", title: "Claude Code", path: "C:\\code\\engine" }] },
+    { id: "t", title: "bench", kind: "claude", panes: [{ id: "claude2", kind: "claude", title: "Claude Code", path: "C:\\code\\engine" }, { id: "cargo", kind: "shell", title: "PowerShell", path: "C:\\code\\engine" }] },
   ] },
   { id: "scraper", name: "scraper", badge: "PY", color: "#e8a33d", branch: "main", tabs: [
     { id: "t", title: "dev", kind: "browser", panes: [{ id: "site", kind: "browser", title: "localhost:5173", path: "" }, { id: "omp2", kind: "omp", title: "omp", path: "C:\\code\\scraper" }] },
   ] },
 ];
-const AGENTS = { omp: { label: "omp", state: "", what: "idle" }, codex: { label: "Codex", state: "", what: "idle" }, chat: { label: "ObliChat", state: "", what: "idle" }, claude2: { label: "Claude Code", state: "done", what: "done · 3m" }, omp2: { label: "omp", state: "blocked", what: "needs you" } };
+/** Every pane ever shown, by id: closing one keeps its definition for scripts still writing to it. */
+const PANES = Object.fromEntries(SPACES.flatMap((s) => s.tabs.flatMap((t) => t.panes.map((p) => [p.id, { ...p, space: s.id }]))));
+for (const s of SPACES) for (const t of s.tabs) t.panes = t.panes.map((p) => PANES[p.id]);
+const AGENTS = {
+  omp: { label: "omp", state: "idle", msg: "", time: "" },
+  codex: { label: "Codex", state: "idle", msg: "", time: "" },
+  chat: { label: "ObliChat", state: "idle", msg: "", time: "" },
+  claude2: { label: "Claude Code", state: "done", msg: "finished", time: "3m" },
+  omp2: { label: "omp", state: "blocked", msg: "needs you", time: "1m" },
+};
+const STATE_LABEL = { idle: "Idle", working: "Working", done: "Done", blocked: "Needs you" };
 const ui = { space: "shop", tab: { shop: "agents", engine: "t", scraper: "t" }, focus: "omp" };
 const bodies = {};
-const bodyOf = (id) => (bodies[id] ??= Object.assign(document.createElement("div"), { className: "pb" }));
 const spaceOf = (id) => SPACES.find((s) => s.id === id);
 const tabOf = () => spaceOf(ui.space).tabs.find((t) => t.id === ui.tab[ui.space]);
 
 function renderSidebar() {
   const html = [];
   for (const sp of SPACES) {
-    html.push(`<button class="srow${sp.id === ui.space ? " on" : ""}" data-space="${sp.id}"><span class="badge" style="background:${sp.color}">${sp.badge}</span><span>${sp.name}</span><span class="br">${sp.branch}</span></button>`);
-    for (const t of sp.tabs) for (const p of t.panes) {
+    html.push(`<button class="srow${sp.id === ui.space ? " on" : ""}" data-space="${sp.id}"><span class="badge" style="background:${sp.color}">${sp.badge}</span><span class="nm">${sp.name}</span><span class="br">${sp.branch}</span></button>`);
+    const rows = sp.tabs.flatMap((t) => t.panes.filter((p) => AGENTS[p.id]).map((p) => {
       const a = AGENTS[p.id];
-      if (!a) continue;
-      html.push(`<div class="arow${p.id === ui.focus ? " focus" : ""}" data-goto="${sp.id}:${t.id}:${p.id}"><span class="dot ${a.state}"></span><span>${a.label}</span><span class="what">${T(a.what)}</span></div>`);
-    }
+      const st = a.state === "working" ? brain(15) : `<span class="dot s-${a.state}"></span>`;
+      const msg = a.msg ? `<span class="msg s-${a.state}">${T(a.msg)}</span>` : "";
+      const tm = a.time ? `<span class="tm">${T(a.time)}</span>` : "";
+      return `<div class="arow${p.id === ui.focus ? " focus" : ""}" data-goto="${sp.id}:${t.id}:${p.id}"><span class="st">${st}</span><span class="at"><span class="nm">${a.label}</span>${msg}</span>${tm}</div>`;
+    }));
+    if (rows.length) html.push(`<div class="agents">${rows.join("")}</div>`);
   }
   $("spaces").innerHTML = html.join("");
   const sp = spaceOf(ui.space);
   $("tb-space").innerHTML = `<span class="badge" style="background:${sp.color}">${sp.badge}</span>${sp.name}`;
-  $("hint").innerHTML = T(ui.space === "shop" ? "Three agents on one repo. Each shows here what it is doing." : ui.space === "engine" ? "Run anything: shells, your own launchers." : "A dev server beside the agent that builds it.");
 }
 function renderTabs() {
   const sp = spaceOf(ui.space);
-  $("tabs").innerHTML = sp.tabs.map((t) => `<button class="tab${t.id === ui.tab[ui.space] ? " on" : ""}" data-tab="${t.id}"><span class="kind">${ICON[t.kind]}</span>${T(t.title)}<span class="x"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" /> </svg></span></button>`).join("");
-  for (const svg of $("tabs").querySelectorAll(".kind svg")) { svg.style.width = "14px"; svg.style.height = "14px"; }
+  $("tabs").innerHTML = sp.tabs.map((t) => `<button class="tab${t.id === ui.tab[ui.space] ? " on" : ""}" data-tab="${t.id}"><span class="kind">${ICON[t.kind]}</span><span>${T(t.title)}</span><span class="x">${CLOSE}</span></button>`).join("");
+}
+function paneHead(p, n) {
+  const a = AGENTS[p.id];
+  const state = a ? `<span class="state s-${a.state}">${a.state === "working" ? brain(12, true) : '<span class="dot"></span>'}${T(STATE_LABEL[a.state])}</span>` : "";
+  const push = p.push ? `<span class="push-chip">${TOOL.push[1]}${T("Push when done")}</span>` : "";
+  const path = p.kind === "browser" ? "" : `<span class="path">${p.path}</span>`;
+  return `<div class="ph"><span class="kind">${ICON[p.kind]}</span><b>${p.title}</b>${path}${state}<span class="grow"></span>${push}${tools(p.kind, n)}</div>`;
+}
+/** Like a terminal: once a pane is full, the oldest lines scroll off the top. */
+function trim(host) {
+  while (host.childElementCount > 60) host.firstElementChild.remove();
+  while (host.childElementCount > 1 && host.scrollHeight > host.clientHeight + 1) host.firstElementChild.remove();
 }
 function renderWork() {
-  const tab = tabOf();
-  const work = $("work");
+  const tab = tabOf(), work = $("work"), n = tab.panes.length;
   work.innerHTML = "";
-  const n = tab.panes.length;
-  work.style.gridTemplateColumns = n === 1 ? "1fr" : n === 2 ? "1fr 1fr" : "1.15fr 1fr";
-  work.style.gridTemplateRows = n >= 3 ? "1fr 1fr" : "1fr";
+  work.style.gridTemplateColumns = n === 1 ? "1fr" : n === 2 ? "1fr 1fr" : "1.1fr 1fr";
+  work.style.gridTemplateRows = n >= 3 ? tab.rows || "1fr 1fr" : "1fr";
+  const focused = tab.panes.some((q) => q.id === ui.focus) ? ui.focus : tab.panes[0].id;
   tab.panes.forEach((p, i) => {
     const el = document.createElement("section");
-    el.className = "pane" + (p.id === ui.focus || (!tab.panes.some((q) => q.id === ui.focus) && i === 0) ? " focused" : "");
+    el.className = "pane" + (p.id === focused ? " focused" : "");
     if (n >= 3 && i === 0) el.style.gridRow = "1 / 3";
     if (n === 4 && i === 3) el.style.gridColumn = "1 / 3";
     el.dataset.pane = p.id;
-    el.innerHTML = `<div class="ph"><span class="kind">${ICON[p.kind]}</span><b>${p.title}</b><span class="path">${T(p.path)}</span>${TOOLS}</div>`;
-    for (const tool of el.querySelectorAll(".tools [title]")) tool.title = T(tool.title);
+    el.innerHTML = paneHead(p, n);
     el.append(bodyOf(p.id));
     work.append(el);
   });
+  for (const host of work.querySelectorAll(".lines, .oc-tx")) trim(host);
 }
+const refreshHead = (id) => {
+  const head = $("work").querySelector(`[data-pane="${id}"] .ph`);
+  if (head) head.outerHTML = paneHead(PANES[id], tabOf().panes.length);
+};
 function render() { renderSidebar(); renderTabs(); renderWork(); }
 function focusPane(id) {
   ui.focus = id;
   for (const p of document.querySelectorAll("#work .pane")) p.classList.toggle("focused", p.dataset.pane === id);
   for (const a of document.querySelectorAll(".arow")) a.classList.toggle("focus", a.dataset.goto.endsWith(":" + id));
 }
-const status = (id, state, what) => { Object.assign(AGENTS[id], { state, what }); renderSidebar(); };
+const status = (id, state, msg = "", time = "") => { Object.assign(AGENTS[id], { state, msg, time }); renderSidebar(); refreshHead(id); };
 
 $("spaces").addEventListener("click", (e) => {
   const row = e.target.closest("[data-space]"), go = e.target.closest("[data-goto]");
@@ -1195,11 +1373,13 @@ $("work").addEventListener("pointerdown", (e) => {
   focusPane(pane.dataset.pane);
 });
 $("rail").onclick = () => $("app").classList.toggle("rail");
-$("jump").onclick = () => { $("launch").classList.toggle("open"); place(); };
+/** The + menu opens under +, measured in the window's own (untilted) layout. */
 const place = () => {
-  const r = $("plus").getBoundingClientRect(), a = $("app").getBoundingClientRect();
-  $("launch").style.left = `${Math.min(r.left - a.left, a.width - 262)}px`;
+  let x = 0;
+  for (let el = $("plus"); el && el !== $("app"); el = el.offsetParent) x += el.offsetLeft;
+  $("launch").style.left = `${Math.min(x, $("app").offsetWidth - 262)}px`;
 };
+$("jump").onclick = () => { $("launch").classList.toggle("open"); place(); };
 $("plus").onclick = (e) => { e.stopPropagation(); $("launch").classList.toggle("open"); place(); };
 document.addEventListener("click", (e) => { if (!e.target.closest("#launch, #plus, #jump")) $("launch").classList.remove("open"); });
 let added = 0;
@@ -1208,22 +1388,61 @@ function addPane(kind) {
   if (tab.panes.length >= 4) tab.panes.shift();
   const id = `new${++added}`;
   const title = { omp: "omp", codex: "Codex", claude: "Claude Code", chat: "ObliChat", shell: "PowerShell", browser: "localhost:5173" }[kind];
-  tab.panes.push({ id, kind, title, path: kind === "browser" ? "" : `C:\\code\\${ui.space}` });
-  if (["omp", "codex", "claude", "chat"].includes(kind)) AGENTS[id] = { label: title, state: "working", what: "starting" };
+  PANES[id] = { id, kind, title, path: kind === "browser" ? "" : `C:\\code\\${ui.space}`, space: ui.space };
+  tab.panes.push(PANES[id]);
+  if (AGENT_KINDS.includes(kind)) AGENTS[id] = { label: title, state: "working", msg: "starting", time: "<1m" };
   ui.focus = id;
   render();
   bootPane(id, kind);
 }
 $("launch").addEventListener("click", (e) => { const b = e.target.closest("[data-add]"); if (!b) return; $("launch").classList.remove("open"); addPane(b.dataset.add); });
-$("omp-btn").onclick = () => addPane("omp");
 
-// ---------- what the panes show ----------
+// ---------- what the panes show: each kind opens the way the real program does ----------
+function bodyOf(id) {
+  if (bodies[id]) return bodies[id];
+  const p = PANES[id], b = document.createElement("div");
+  b.className = "pb";
+  const home = `~/code/${p.space}`;
+  if (p.kind === "omp") {
+    b.innerHTML = `<div class="lines"></div><div class="omp-bar"><span class="seg"><span class="c-acc">π</span> › <span class="c-cl">● Opus 5.5</span> › <span class="c-cy">${home}</span> › <span class="c-ok">main</span></span><span class="rule"></span><span class="c-dim">4% · 1M</span></div>`;
+  } else if (p.kind === "codex") {
+    b.innerHTML = `<div class="cli-box"><div class="l"><span class="c-dim">&gt;_</span> <span class="c-b">OpenAI Codex</span> <span class="c-dim">(v0.98)</span></div><div class="l"><span class="c-dim">model:</span>     gpt-5.5 high</div><div class="l"><span class="c-dim">directory:</span> ${home}</div></div><div class="lines"></div>`;
+  } else if (p.kind === "claude") {
+    b.innerHTML = `<div class="cli-box claude"><div class="l"><span class="c-cl">✻</span> Welcome to <span class="c-b">Claude Code</span>!</div><div class="l c-dim">  cwd: ${p.path}</div></div><div class="lines"></div>`;
+  } else if (p.kind === "chat") {
+    b.className = "pb oc";
+    b.innerHTML = `<div class="oc-topics"><span class="n">1/1</span><span class="t"><span class="tt"></span>${CARET}</span><span class="new">${svg16('<path d="M8 3.5v9M3.5 8h9"/>')}</span></div><div class="oc-tx"></div><div class="oc-box"><div class="ph2"></div><div class="oc-bar"><span>${svg16('<path d="m12.5 7.5-4.6 4.6a2.75 2.75 0 0 1-3.9-3.9l4.95-4.95a1.85 1.85 0 0 1 2.6 2.6L6.6 10.8a.9.9 0 0 1-1.3-1.3l4.25-4.25"/>')}</span><span>${ICON.claude}Opus 5.5${CARET}</span><span class="eff"></span><span class="grow"></span><span>${TOOL.push[1]}</span><span class="sendb">${svg16('<path d="M8 13V3.5M4 7.25L8 3.25l4 4"/>')}</span></div></div>`;
+    live(b.querySelector(".tt"), () => T(p.topic || "New topic"));
+    live(b.querySelector(".ph2"), () => T("Ask anything · @ files · / commands · paste images"));
+    live(b.querySelector(".eff"), () => `${T("High")}${CARET}`);
+  } else if (p.kind === "reader") {
+    b.className = "pb reader";
+    live(b.appendChild(document.createElement("div")), () => T("<h4>shop</h4><p>A small store front. Totals round once, in <code>total.ts</code>.</p><p>Run <code>bun test</code> before you push, or let ObliOne do it: arm <b>Push when done</b> and walk away.</p>"));
+  } else if (p.kind === "browser") {
+    browserBody(b);
+  } else {
+    b.innerHTML = `<div class="lines"></div>`;
+  }
+  return (bodies[id] = b);
+}
+const clearBody = (id) => { const host = bodyOf(id).querySelector(".lines, .oc-tx"); if (host) host.innerHTML = ""; };
 const line = (body, html) => {
+  const host = body.querySelector(".lines") || body;
   const el = document.createElement("div");
   el.className = "l";
   if (typeof html === "function") live(el, html); else el.innerHTML = html;
-  body.append(el);
-  while (body.children.length > 24) body.firstChild.remove();
+  host.append(el);
+  trim(host);
+  return el;
+};
+/** One row of an ObliChat pane's transcript. */
+const say = (id, cls, html) => {
+  const host = bodyOf(id).querySelector(".oc-tx");
+  const el = document.createElement("div");
+  el.className = cls;
+  if (typeof html === "function") live(el, html); else el.innerHTML = html;
+  host.append(el);
+  trim(host);
   return el;
 };
 /** Types `text` (English, shown in the page's language) after `prompt`. */
@@ -1236,24 +1455,41 @@ async function typed(body, prompt, text) {
   caret.remove();
   live(el, () => prompt + T(text));
 }
-const meter = { c: 74, g: 61 };
-const usage = (c, g) => { meter.c = c; meter.g = g; renderUsage(); };
+const meter = { c: 74, g: 61, tok: 436.7 };
+const usage = (c, g, tok) => { Object.assign(meter, { c, g, tok }); renderUsage(); };
 function renderUsage() {
-  $("m-c").style.width = `${meter.c}%`; $("u-c").textContent = T("{n}% left", { n: meter.c });
-  $("m-g").style.width = `${meter.g}%`; $("u-g").textContent = T("{n}% left", { n: meter.g });
-  $("m-g").parentElement.classList.toggle("low", meter.g < 20);
-  $("tok").textContent = T("{n}M today", { n: num(436.7, 1) });
+  for (const k of ["c", "g"]) {
+    const warn = meter[k] < 30;
+    $(`m-${k}`).firstElementChild.style.width = `${meter[k]}%`;
+    $(`m-${k}`).classList.toggle("warn", warn);
+    $(`u-${k}`).textContent = T("{n}%", { n: meter[k] });
+    $(`u-${k}`).classList.toggle("warn", warn);
+  }
+  $("r-c").textContent = T("1h 31m");
+  $("r-g").textContent = T("6d 11h");
+  $("tok").textContent = `${num(meter.tok, 1)}M`;
 }
+$("ml-c").insertAdjacentHTML("afterbegin", ICON.claude);
+$("ml-g").insertAdjacentHTML("afterbegin", ICON.codex);
 async function bootPane(id, kind) {
   const b = bodyOf(id);
-  if (kind === "browser") return browserBody(b);
+  if (kind === "browser") return;
   if (kind === "shell") { await typed(b, '<span class="c-dim">PS C:\\code&gt; </span>', "git status --short"); line(b, ' <span class="c-w">M</span> src/cart/total.ts'); line(b, ' <span class="c-w">M</span> src/cart/tax.ts'); return; }
-  const who = { omp: '<span class="c-acc">›</span> ', codex: '<span class="c-cy">codex ›</span> ', claude: '<span class="c-w">claude ›</span> ', chat: '<span class="c-v">›</span> ' }[kind];
+  if (kind === "chat") {
+    say(id, "oc-user", () => T("what changed today?"));
+    await sleep(1200);
+    const a = say(id, "oc-a", "");
+    await stream(a, () => T("Rounding fix, coupon tests, and a review. All green."), 55, null);
+    say(id, "oc-meta", () => `Claude Opus 5.5 · ${T("High")} · ${T("{n}s", { n: 2 })}`);
+    status(id, "done", "finished", "<1m");
+    return;
+  }
+  const who = { omp: '<span class="c-acc">› </span>', codex: '<span class="c-b">› </span>', claude: '<span class="c-dim">&gt; </span>' }[kind];
   await typed(b, who, "what changed today?");
-  status(id, "working", "reading log");
+  status(id, "working", "reading log", "<1m");
   await sleep(900); line(b, '  <span class="c-ok">✓</span> git log --since=today <span class="c-dim">· 6 commits</span>');
   await sleep(900); line(b, () => T("Rounding fix, coupon tests, and a review. All green."));
-  status(id, "done", "done");
+  status(id, "done", "finished", "<1m");
 }
 function browserBody(b) {
   b.className = "pb browser";
@@ -1264,22 +1500,20 @@ function browserBody(b) {
 
 async function ompScript() {
   const b = bodyOf("omp");
-  await typed(b, '<span class="c-dim">PS C:\\code\\shop&gt; </span>', "omp");
-  await sleep(400);
-  line(b, '<span class="c-acc">π</span> <span class="c-dim">opus · high · shop</span>');
+  await sleep(500);
   await typed(b, '<span class="c-acc">› </span>', "fix the checkout total rounding");
-  status("omp", "working", "fixing totals");
+  status("omp", "working", "fixing totals", "<1m");
   for (const [html, ms] of [
     ['  <span class="c-ok">✓</span> Read   <span class="c-b">src/cart/total.ts</span>', 700],
     ['  <span class="c-ok">✓</span> Grep   "toFixed" <span class="c-dim">· 4 hits</span>', 600],
     ['  <span class="c-v">✎</span> Edit   src/cart/total.ts  <span class="c-ok">+6</span> <span class="c-er">−3</span>', 900],
     ['  <span class="c-v">✎</span> Edit   src/cart/tax.ts  <span class="c-ok">+2</span> <span class="c-er">−2</span>', 800],
     ['  <span class="c-cy">▸</span> bun test cart  <span class="c-ok">14 passed</span>', 1100],
-    ["", 200],
+    [" ", 200],
     [() => `${T("Totals now round once, at the end.")} <span class="c-dim">47s</span>`, 300],
   ]) { await sleep(ms); line(b, html); }
-  status("omp", "done", "done · 2 files");
-  usage(71, 61);
+  status("omp", "done", "finished", "1m");
+  usage(71, 61, 437.9);
   $("toast").classList.add("show");
   await sleep(3400);
   $("toast").classList.remove("show");
@@ -1287,41 +1521,38 @@ async function ompScript() {
 async function codexScript() {
   const b = bodyOf("codex");
   await sleep(1800);
-  await typed(b, '<span class="c-cy">codex › </span>', "cover the coupon edge cases");
-  status("codex", "working", "writing tests");
+  await typed(b, '<span class="c-b">› </span>', "cover the coupon edge cases");
+  status("codex", "working", "writing tests", "<1m");
   for (const [html, ms] of [
-    ['• Explored <span class="c-b">tests/coupon.spec.ts</span>', 900],
-    ['• Wrote 5 tests <span class="c-dim">expired, stacked, 0%</span>', 1300],
-    ['• Ran bun test coupon → <span class="c-ok">5 passed</span>', 1500],
+    ['<span class="c-dim">•</span> Explored <span class="c-b">tests/coupon.spec.ts</span>', 900],
+    ['<span class="c-dim">•</span> Wrote 5 tests <span class="c-dim">expired, stacked, 0%</span>', 1300],
+    ['<span class="c-dim">•</span> Ran bun test coupon <span class="c-dim">└</span> <span class="c-ok">5 passed</span>', 1500],
   ]) { await sleep(ms); line(b, html); }
-  status("codex", "done", "done · 5 tests");
-  usage(71, 57);
+  status("codex", "done", "finished", "1m");
+  usage(71, 57, 438.4);
 }
 async function chatScript() {
-  const b = bodyOf("chat");
-  b.style.fontFamily = "var(--ui)";
   await sleep(4200);
-  line(b, () => `<span style="display:inline-block;padding:5px 10px;border-radius:12px 12px 4px 12px;background:var(--raise-2);color:var(--fg-strong);white-space:normal">${T("Review both diffs before I push?")}</span>`).style.textAlign = "right";
-  status("chat", "working", "reviewing");
-  await sleep(900);
-  const a = line(b, "");
-  a.style.whiteSpace = "normal";
+  say("chat", "oc-user", () => T("Review both diffs before I push?"));
+  status("chat", "working", "reviewing", "<1m");
+  const thinking = say("chat", "oc-meta", () => `<span class="shimmer">${T("Thinking")}</span>`);
+  await sleep(1300);
+  thinking.remove();
+  const a = say("chat", "oc-a", "");
   await stream(a, () => T("Both clean. One nit: tax.ts rounds per line, so a receipt can be a cent off."), 55, null);
+  say("chat", "oc-meta", () => `Claude Opus 5.5 · ${T("High")} · ${T("{n}s", { n: 6 })}`);
   await sleep(500);
-  status("chat", "blocked", "needs you");
-  line(b, () => `<span style="color:var(--done)">${T("↑ Push when done · armed")}</span>`);
+  status("chat", "blocked", "needs you", "<1m");
+  PANES.chat.push = true;
+  refreshHead("chat");
   await sleep(2600);
-  status("chat", "done", "done");
+  status("chat", "done", "finished", "1m");
 }
 function staticBodies() {
-  const r = bodyOf("readme");
-  r.className = "pb reader";
-  live(r.appendChild(document.createElement("div")), () => T("<h4>shop</h4><p>A small store front. Totals round once, in <code>total.ts</code>.</p><p>Run <code>bun test</code> before you push, or let ObliOne do it: arm <b>Push when done</b> and walk away.</p>"));
   const c = bodyOf("cargo");
   for (const l of ['<span class="c-dim">PS C:\\code\\engine&gt;</span> cargo bench', '   Compiling engine v0.4.0', '<span class="c-ok">    Finished</span> bench [optimized] in 18.2s', 'pathfind/astar   <span class="c-b">1.82 ms</span>  <span class="c-ok">−31.4%</span>', 'pathfind/jps     <span class="c-b">0.97 ms</span>  <span class="c-ok">−12.0%</span>']) line(c, l);
   const c2 = bodyOf("claude2");
-  for (const l of [() => `<span class="c-w">claude ›</span> ${T("make astar allocate less")}`, '  ● Read src/astar.rs', '  ● Update src/astar.rs <span class="c-ok">+14</span> <span class="c-er">−22</span>', () => T("Reused the open-set buffer between calls.")]) line(c2, l);
-  browserBody(bodyOf("site"));
+  for (const l of [() => `<span class="c-dim">&gt;</span> ${T("make astar allocate less")}`, " ", '<span class="c-ok">●</span> Read(<span class="c-b">src/astar.rs</span>)', '<span class="c-ok">●</span> Update(<span class="c-b">src/astar.rs</span>)', '  <span class="c-dim">⎿</span>  <span class="c-ok">+14</span> <span class="c-er">−22</span>', () => `<span class="c-b">●</span> ${T("Reused the open-set buffer between calls.")}`]) line(c2, l);
   const o2 = bodyOf("omp2");
   for (const l of [
     () => `<span class="c-acc">›</span> ${T("scrape the next 10 pages too?")}`,
@@ -1332,21 +1563,39 @@ function staticBodies() {
 }
 async function heroLoop() {
   for (;;) {
-    for (const id of ["omp", "codex", "chat"]) { bodyOf(id).innerHTML = ""; Object.assign(AGENTS[id], { state: "", what: "idle" }); }
+    for (const id of ["omp", "codex", "chat"]) { clearBody(id); Object.assign(AGENTS[id], { state: "idle", msg: "", time: "" }); }
+    PANES.chat.push = false;
     renderSidebar();
-    usage(74, 61);
+    for (const id of ["omp", "codex", "chat"]) refreshHead(id);
+    usage(74, 61, 436.7);
     await Promise.all([ompScript(), codexScript(), chatScript()]);
-    await sleep(4000);
+    await sleep(5000);
   }
 }
 staticBodies();
 render();
 heroLoop();
 
+// ---------- the window lies back on the horizon and sits up as it scrolls into view ----------
+(() => {
+  const stage = document.querySelector(".stage");
+  if (still) return stage.style.setProperty("--p", "1");
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const top = stage.getBoundingClientRect().top;
+    const p = Math.min(1, Math.max(0, 1 - (top - innerHeight * 0.12) / (innerHeight * 0.5)));
+    stage.style.setProperty("--p", (p * p * (3 - 2 * p)).toFixed(4));
+  };
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener("resize", update);
+  update();
+})();
+
 // =====================================================================
 // ObliChat demo
 // =====================================================================
-const MODELS = { claude: ["Claude Opus 5.5", ["Low", "Medium", "High", "Max"]], gpt: ["GPT-5.6 Luna", ["Minimal", "Low", "Medium", "High"]], omp: ["omp · auto", ["Low", "Medium", "High"]] };
+const MODELS = { claude: ["Claude Opus 5.5", ["Low", "Medium", "High", "Max"]], gpt: ["GPT-5.6 Luna", ["Minimal", "Low", "Medium", "High"]] };
 const chat = { p: "claude", effort: "High", busy: false, topics: 1, topic: 1, topicName: "Checkout rounding", armed: false };
 const tx = $("tx");
 const add = (cls, html) => {
@@ -1388,7 +1637,7 @@ $("effort").onclick = () => {
   chat.effort = levels[(levels.indexOf(chat.effort) + 1) % levels.length];
   renderChat();
 };
-$("model").onclick = () => setProvider({ claude: "gpt", gpt: "omp", omp: "claude" }[chat.p]);
+$("model").onclick = () => setProvider(chat.p === "claude" ? "gpt" : "claude");
 $("push").onclick = () => {
   chat.armed = !chat.armed;
   $("push").classList.toggle("armed", chat.armed);
