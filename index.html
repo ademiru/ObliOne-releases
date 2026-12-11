@@ -1070,8 +1070,7 @@ const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 /** Light colours from the theme: a cool rim, the body, a deep tone that leans to the third brand colour. */
 function lightColours() {
   const rim = css("--cyan"), body = css("--violet"), warm = css("--pink");
-  // OLED draws the face solid: saturated pixels on pure black, scattered on and off, read as TV static.
-  return { rim, hot: lerp3(rim, [255, 255, 255], 0.4), body, deep: lerp3(lerp3(body, warm, 0.3), [0, 0, 0], 0.62), night: lerp3(body, [0, 0, 0], 0.9), solid: document.documentElement.dataset.theme === "oled" };
+  return { rim, hot: lerp3(rim, [255, 255, 255], 0.6), body, deep: lerp3(lerp3(body, warm, 0.3), [0, 0, 0], 0.62), night: lerp3(body, [0, 0, 0], 0.9) };
 }
 const DIM = 0.84;
 const DUST = [228, 230, 240];
@@ -1093,18 +1092,14 @@ function planetPixel(out, x, y, L, lit) {
   }
   const t = -out / 0.34;
   let c;
-  // A thin hot rim, then a long blend into the body: far-apart hues (OLED's cyan and violet) must not band.
-  if (t < 0.02) c = lerp3(L.hot, L.rim, t / 0.02);
-  else if (t < 0.16) c = lerp3(L.rim, L.body, smooth((t - 0.02) / 0.14));
-  else if (t < 0.55) c = lerp3(L.body, L.deep, smooth((t - 0.16) / 0.39));
+  if (t < 0.035) c = lerp3(L.hot, L.rim, t / 0.035);
+  else if (t < 0.12) c = lerp3(L.rim, L.body, smooth((t - 0.035) / 0.085));
+  else if (t < 0.55) c = lerp3(L.body, L.deep, smooth((t - 0.12) / 0.43));
   else c = lerp3(L.deep, L.night, smooth((t - 0.55) / 0.45));
   // Dense at the rim, sparser and darker deeper in: the face fades out in dust.
-  const density = (t < 0.02 ? 0.97 : 0.9 - 0.62 * smooth(t)) * (0.55 + 0.45 * lit);
-  const alpha = 255 * DIM * (1 - 0.45 * smooth(t)) * (0.6 + 0.4 * lit);
-  // Solid: every pixel lit, its share of the dust's density as opacity, with a faint per-pixel grain.
-  if (L.solid) return [...c, alpha * density * (0.9 + 0.2 * n)];
+  const density = (t < 0.035 ? 0.97 : 0.9 - 0.62 * smooth(t)) * (0.55 + 0.45 * lit);
   if (n >= density) return null;
-  return [...c, alpha];
+  return [...c, 255 * DIM * (1 - 0.45 * smooth(t)) * (0.6 + 0.4 * lit)];
 }
 
 // ---------- the night sky behind the whole page ----------
