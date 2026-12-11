@@ -47,11 +47,6 @@
 
   /* The whole page sits in one pixel night sky: stars, shooting stars, cursor sparks. */
   #field { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; }
-  /* Film grain over the whole page, very faint, so flat black never looks dead. */
-  body::after {
-    content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: 0.045;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
 
   /* Small labels: mono small caps, wide tracking, quiet. */
   .pixel { font: 500 11px/1 var(--mono); letter-spacing: 0.18em; text-transform: uppercase; }
@@ -123,30 +118,19 @@
   /* ---------- the app, as it really looks: the same metrics as the app's styles.css ---------- */
   /* The window lies back on the horizon and sits up as you scroll to it (--p: 0 → 1). */
   .stage { --p: 1; --tilt: 18deg; position: relative; margin: 0 auto; perspective: 2400px; perspective-origin: 50% 20%; }
-  .stage::before {
-    content: ""; position: absolute; z-index: -1; inset: 18% 4% -8%; pointer-events: none;
-    background:
-      radial-gradient(50% 55% at 50% 55%, color-mix(in srgb, var(--violet) 42%, transparent), transparent 72%),
-      radial-gradient(30% 40% at 22% 70%, color-mix(in srgb, var(--cyan) 22%, transparent), transparent 70%),
-      radial-gradient(30% 40% at 78% 70%, color-mix(in srgb, var(--pink) 18%, transparent), transparent 70%);
-    filter: blur(48px); opacity: calc(0.35 + 0.35 * var(--p));
-  }
+  /* No glow behind the window: the planet is the light. */
   .app {
     position: relative; display: grid; grid-template-columns: 248px 1fr; grid-template-rows: minmax(0, 1fr); height: 660px;
     border: 1px solid var(--line-strong); border-radius: 12px; background: var(--bg); overflow: hidden;
     font-size: 13px; text-align: left; user-select: none;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px #000, 0 2px 6px rgba(0,0,0,.5), 0 40px 80px -24px rgba(0,0,0,.9), 0 90px 180px -40px #000;
+    box-shadow: 0 0 0 1px #000, 0 2px 6px rgba(0,0,0,.35), 0 40px 80px -24px rgba(0,0,0,.65);
     transform-origin: 50% 100%;
     transform: translateY(calc((1 - var(--p)) * 28px)) rotateX(calc((1 - var(--p)) * var(--tilt))) scale(calc(0.93 + 0.07 * var(--p)));
     will-change: transform;
     transition: grid-template-columns 0.18s cubic-bezier(.2,.9,.3,1);
   }
-  /* Glare on the glass while it lies back; gone once it faces you. */
-  .app::before {
-    content: ""; position: absolute; inset: 0; z-index: 20; pointer-events: none; border-radius: inherit;
-    background: linear-gradient(172deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.015) 28%, transparent 42%);
-    opacity: calc(1 - var(--p));
-  }
+  /* On pure black a drop shadow can't read; it only blots out the stars and the planet behind the window. */
+  [data-theme="oled"] .app { box-shadow: 0 0 0 1px #000; }
   .app.rail { grid-template-columns: 56px 1fr; }
 
   /* sidebar */
@@ -170,22 +154,44 @@
   .srow .nm { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .srow .br { max-width: 72px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 10.5px var(--mono); color: var(--faint); }
   .badge { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 6px; color: #000; font: 700 9px var(--ui); }
-  /* Agents hang under their space on a guide line from the badge. */
-  .agents { position: relative; display: flex; flex-direction: column; gap: 1px; margin: 2px 0 6px; padding-left: 30px; }
+  /* The tree, as the app draws it: a space, its agents on a guide from the badge, a chat's topics on a guide from
+     its mark. Marks are one ink, so only state carries colour; the tree keeps one highlight, the focused row's fill. */
+  .agents { position: relative; display: flex; flex-direction: column; gap: 1px; margin: 2px 0 6px; padding-left: 28px; }
   .agents::before { content: ""; position: absolute; top: 0; bottom: 6px; left: 19.5px; width: 1px; background: var(--line-strong); }
-  .arow { display: flex; align-items: flex-start; gap: 8px; min-height: 30px; padding: 5px 8px; border-radius: 8px; color: var(--muted); cursor: pointer; }
+  .arow { display: flex; align-items: flex-start; gap: 8px; min-height: 30px; padding: 5px 8px 5px 4px; border-radius: 6px; color: var(--muted); cursor: pointer; }
   .arow:hover { background: var(--raise); color: var(--fg); }
   .arow.focus { background: var(--raise-2); color: var(--fg-strong); }
-  .arow .st { display: grid; place-items: center; width: 16px; height: 20px; flex: none; }
+  .arow.parent.focus { background: none; }
+  .arow.parent .nm { color: var(--fg); font-weight: 500; }
+  .arow .st { position: relative; display: grid; place-items: center; width: 16px; height: 20px; flex: none; color: var(--muted); }
+  .arow:hover .st, .arow.focus .st { color: var(--fg-strong); }
+  .arow .st svg { width: 14px; height: 14px; }
+  .arow .st svg [fill^="#"], .arow .st svg [fill^="url"] { fill: currentColor; }
+  .arow .st svg [stroke^="url"] { stroke: currentColor; }
+  /* A busy or waiting agent's state, set on its mark's corner, cut out of the row. */
+  .pip { position: absolute; right: -1px; bottom: 2px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; outline: 2px solid var(--bg); }
+  .arow:hover .pip { outline-color: var(--raise); }
+  .arow.focus .pip { outline-color: var(--raise-2); }
   .arow .at { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .arow .nm { font-size: 12.5px; font-weight: 450; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .arow .msg { font-size: 11.5px; line-height: 1.35; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .arow .tm { line-height: 20px; font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .arow .tm, .trow .tm { line-height: 20px; font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tlist { position: relative; display: flex; flex-direction: column; gap: 1px; margin: 0 0 4px; padding-left: 20px; }
+  .tlist::before { content: ""; position: absolute; top: 0; bottom: 6px; left: 11.5px; width: 1px; background: var(--line-strong); }
+  .trow { position: relative; display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border-radius: 6px; color: var(--muted); font-size: 12px; cursor: pointer; }
+  .trow:hover { background: var(--raise); color: var(--fg); }
+  .trow .nm { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .trow.cur { color: var(--fg); font-weight: 500; }
+  .trow.on { background: var(--raise-2); color: var(--fg-strong); }
+  .trow.on .tm { color: var(--muted); }
+  /* The focused topic's bar, centred on the guide. */
+  .trow.on::before { content: ""; position: absolute; top: 50%; left: -9px; width: 2px; height: 14px; margin-top: -7px; border-radius: 1px; background: var(--primary); }
+  .trow .dot { width: 6px; height: 6px; margin-right: -4px; }
+  .trow.fold { color: var(--faint); font-size: 11.5px; }
+  .trow.fold .i { position: absolute; top: 50%; left: -14px; width: 12px; height: 12px; margin-top: -6px; padding: 2px; box-sizing: border-box; background: var(--bg); transform: rotate(-90deg); }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; transition: color 0.3s; }
   .s-idle { color: var(--muted); } .s-working { color: var(--working); } .s-done { color: var(--done); } .s-blocked { color: var(--blocked); }
   .arow .msg.s-idle, .arow .msg.s-working { color: var(--muted); }
-  .dot.s-blocked { animation: pulse 0.9s ease-in-out infinite; }
-  @keyframes pulse { 50% { opacity: 0.3; } }
   .side-foot { margin-top: auto; flex: none; padding: 6px 8px 8px; border-top: 1px solid var(--line); }
   .usage-mini { display: flex; flex-direction: column; gap: 8px; margin-bottom: 6px; padding: 9px 10px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--pane); font-size: 11.5px; }
   .usage-mini:hover { border-color: var(--line-strong); }
@@ -219,17 +225,15 @@
   .app.rail .srow { justify-content: center; padding: 0; }
   .app.rail .settings { justify-content: center; padding: 0; }
 
-  /* the working mark: the app's brain, cycling hue, a signal running each side */
-  .brain { flex: none; overflow: visible; animation: brain-hue 3s linear infinite; }
-  .brain path { stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
-  .brain .brain-base { opacity: 0.85; }
-  .brain .brain-fold { animation: brain-fire 1.2s ease-in-out infinite; }
-  .brain .brain-signal { stroke: #fff; stroke-width: 1.8px; stroke-dasharray: 0.22 0.78; animation: brain-signal 1.2s linear infinite; }
-  .brain.still, .brain.still .brain-fold { animation: none; }
-  .brain.still .brain-signal { display: none; }
-  @keyframes brain-hue { to { filter: hue-rotate(360deg); } }
-  @keyframes brain-signal { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-  @keyframes brain-fire { 0%, 100% { opacity: 0.45; } 40% { opacity: 1; } }
+  /* The app's working mark: a chrome brain turning, 60 frames in 2s, drawn 1.5× its box so its folds read when small. */
+  .brain {
+    --brain: 16px; --cell: calc(var(--brain) * 1.5);
+    display: inline-block; flex: none; width: var(--brain); height: var(--brain); margin: calc(var(--brain) * -0.25); padding: calc(var(--brain) * 0.25); box-sizing: content-box;
+    background: url(brain.webp) 0 50% / calc(var(--cell) * 60) var(--cell) no-repeat border-box;
+    animation: brain-turn 2s steps(60) infinite;
+  }
+  @keyframes brain-turn { to { background-position: calc(var(--cell) * -60) 50%; } }
+  .brain.still { animation: none; background-position: calc(var(--cell) * -8) 50%; }
 
   /* titlebar */
   .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
@@ -321,19 +325,17 @@
   .browser .site small { color: #78716c; font-size: 12.5px; }
   .browser .site canvas { width: 160px; height: 90px; display: block; margin: 0 auto 12px; border-radius: 8px; }
 
-  /* ObliChat, as a pane */
+  /* ObliChat, as a pane: the pieces of the big demo below, at pane size. */
   .pb.oc { padding: 0; font: 400 13px/1.55 var(--ui); }
   .oc-topics { display: flex; align-items: center; gap: 8px; height: 38px; flex: none; margin: 0 12px; border-bottom: 1px solid var(--line); }
-  .oc-topics .n { font: 400 11.5px var(--mono); color: var(--faint); }
   .oc-topics .t { flex: 1; min-width: 0; display: inline-flex; align-items: center; gap: 4px; color: var(--fg-strong); font-weight: 500; white-space: nowrap; overflow: hidden; }
   .oc-topics .t .i { width: 13px; height: 13px; color: var(--faint); }
-  .oc-topics .new { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--line-strong); border-radius: 7px; color: var(--fg); }
-  .oc-topics .new .i { width: 13px; height: 13px; }
-  .oc-tx { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 4px; overflow: hidden; }
+  .oc-topics .new { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--fg); font-size: 11.5px; white-space: nowrap; }
+  .oc-topics .new .i { width: 12px; height: 12px; }
+  .oc-tx { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7px; padding: 10px 12px 4px; overflow: hidden; }
   .oc-tx > * { flex: none; }
-  .oc-user { align-self: flex-end; max-width: 85%; padding: 6px 11px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--raise); color: var(--fg-strong); }
+  .oc-user { align-self: flex-end; max-width: 85%; padding: 6px 11px; border-radius: 12px 12px 4px 12px; background: var(--raise-2); color: var(--fg-strong); }
   .oc-meta { font: 400 11px var(--mono); color: var(--faint); }
-  .oc-meta .shimmer { font-family: var(--ui); font-size: 12px; }
   .oc-box { flex: none; margin: 4px 10px 10px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--raise); }
   .oc-box .ph2 { height: 32px; padding: 0 12px; display: flex; align-items: center; color: var(--faint); white-space: nowrap; overflow: hidden; }
   .oc-bar { display: flex; align-items: center; gap: 2px; padding: 0 6px 6px; color: var(--muted); font-size: 12px; white-space: nowrap; }
@@ -341,6 +343,50 @@
   .oc-bar .i, .oc-bar svg { width: 13px; height: 13px; }
   .oc-bar .grow { flex: 1; padding: 0; }
   .oc-bar .sendb { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 7px; background: var(--raise-2); color: var(--faint); }
+  .oc .step { font-size: 12px; gap: 7px; }
+  .oc .step code { font-size: 11px; }
+  .oc .tile { width: 18px; height: 18px; }
+  .oc .tile .gl { width: 8px; height: 8px; }
+  .oc .working { --orbit: 58px; column-gap: 10px; }
+  .oc .working .cap { display: none; }
+  .oc .working .val { font-size: 12px; }
+
+  /* ---------- ObliChat's own pieces, shared by the pane above and the demo below ---------- */
+  /* A step: the kind's pixel mark on a round tile in its colour, the verb, then what it touched. */
+  .step { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--muted); font-size: 14px; white-space: nowrap; }
+  .step b { flex: none; color: var(--fg); font-weight: 500; }
+  .step code { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 400 12.5px var(--mono); color: var(--faint); }
+  .step .add { color: var(--done); font: 400 12px var(--mono); }
+  .step .del { color: var(--error); font: 400 12px var(--mono); }
+  .tile { --k: var(--muted); display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--k) 14%, var(--pane)); color: var(--k); }
+  .tile .gl { width: 16px; height: 16px; }
+  .gl { display: block; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+  .k-read { --k: #6ea8fe; } .k-search { --k: #22d3ee; } .k-edit { --k: #34e0b0; } .k-bash { --k: #ffb020; } .k-think { --k: #b77cff; } .k-image { --k: #f472b6; } .k-push { --k: var(--done); }
+  /* While a turn runs: what it does now, the brain with its status running round a slow ring, what the turn has done. */
+  .working { --orbit: 84px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 18px; margin: 4px 0 2px; color: var(--muted); }
+  .working .now { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; text-align: right; }
+  .working .sofar { display: flex; align-items: center; min-width: 0; }
+  .working .wt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .working .now .wt { align-items: flex-end; }
+  .working .cap { color: var(--faint); font-size: 10.5px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+  .working .val { max-width: 100%; overflow: hidden; color: var(--fg); font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
+  .working .cnts { display: flex; align-items: center; gap: 12px; }
+  .working .cnt { display: inline-flex; align-items: center; gap: 5px; color: var(--fg); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .working .cnt .tile { width: 20px; height: 20px; }
+  .working .cnt .gl { width: 8px; height: 8px; }
+  .orbit { position: relative; display: grid; place-items: center; width: var(--orbit); height: var(--orbit); }
+  .orbit .brain { --brain: calc(var(--orbit) * 0.35); }
+  .orbit svg { position: absolute; inset: 0; overflow: visible; animation: orbit 16s linear infinite; }
+  .orbit text { fill: var(--muted); font: 500 8.6px var(--ui); letter-spacing: 0.08em; text-transform: uppercase; }
+  @keyframes orbit { to { transform: rotate(360deg); } }
+  /* The composer's engine, model and effort: one chip, as in the app. */
+  .mchip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 4px 0 8px; border-radius: 8px; color: var(--fg); white-space: nowrap; }
+  .mchip .eng { display: inline-flex; align-items: center; gap: 6px; }
+  .mchip .sep { width: 1px; height: 14px; background: var(--line-strong); }
+  .mchip svg { width: 14px; height: 14px; flex: none; }
+  .mchip .eff { color: var(--muted); }
+  .ctx { display: inline-flex; align-items: center; gap: 5px; color: var(--faint); font: 400 11px var(--mono); white-space: nowrap; }
+  .ctx svg { width: 14px; height: 14px; color: var(--muted); }
 
   .launch { position: absolute; z-index: 5; top: 48px; width: 250px; padding: 6px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--menu); box-shadow: 0 18px 50px -12px #000; display: none; }
   .launch.open { display: block; }
@@ -391,11 +437,8 @@
   .mu .att { display: block; width: 150px; height: 90px; margin-bottom: 8px; border-radius: 8px; image-rendering: pixelated; border: 1px solid var(--line-strong); }
   .ma { max-width: 92%; color: var(--fg); font-size: 14.5px; line-height: 1.6; }
   .ma code { font: 400 12.5px var(--mono); padding: 1px 5px; border-radius: 4px; background: var(--raise-2); }
-  .think { display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: 13px; }
-  .tool { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
-  .tool .i { width: 14px; height: 14px; }
-  .tool b { color: var(--fg); font-weight: 500; }
-  .tool code { font: 400 12px var(--mono); color: var(--faint); }
+  .tx .step b { font-weight: 500; }
+  .foot { font: 400 11.5px var(--mono); color: var(--faint); }
   .switch { display: flex; align-items: center; gap: 10px; color: var(--faint); font: 400 11.5px var(--mono); }
   .switch::before, .switch::after { content: ""; flex: 1; border-top: 1px dashed var(--line-strong); }
   .shimmer { background: linear-gradient(90deg, var(--muted) 0%, var(--fg-strong) 45%, var(--muted) 90%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shim 1.6s linear infinite; }
@@ -428,14 +471,13 @@
   .composer input::placeholder { color: var(--faint); }
   .cbar { display: flex; align-items: center; gap: 4px; padding: 0 8px 8px; }
   .cbar .ib { width: 32px; height: 30px; }
-  .prov { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px; }
-  .prov button { display: grid; place-items: center; width: 30px; height: 28px; border-radius: 7px; opacity: 0.45; transition: opacity .15s, background .15s; }
-  .prov button:hover { opacity: 0.85; }
-  .prov button.on { opacity: 1; background: var(--raise-2); }
-  .prov svg { width: 15px; height: 15px; }
-  .pick { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 8px; border-radius: 8px; color: var(--fg); font-size: 13.5px; }
-  .pick:hover { background: var(--raise-2); }
-  .pick .i { width: 13px; height: 13px; color: var(--faint); }
+  .cbar .mchip { font-size: 13.5px; }
+  .cbar .mchip button { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 4px; border-radius: 6px; }
+  .cbar .mchip button:hover { background: var(--raise-2); }
+  .cbar .mchip .i { width: 13px; height: 13px; color: var(--faint); }
+  .cchip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; border-radius: 8px; color: var(--muted); font-size: 13px; }
+  .cchip:hover { background: var(--raise-2); color: var(--fg); }
+  .cchip .i { width: 14px; height: 14px; }
   .cbar .fill { flex: 1; }
   .push { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: 8px; color: var(--muted); font-size: 13px; }
   .push.armed { color: var(--done); }
@@ -496,7 +538,7 @@
     .primary { white-space: nowrap; }
     .primary small { display: none; }
     .try::before, .try::after { width: 16px; }
-    .cbar .pick.effort, .push span { display: none; }
+    .cbar .mchip .eff, .cchip span, .push span, .ctx span { display: none; }
   }
   @media (max-width: 640px) {
     .top nav .links { display: none; }
@@ -506,11 +548,12 @@
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition: none !important; }
+    .brain { animation: none !important; background-position: calc(var(--cell) * -8) 50%; }
   }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ocg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f84fcc"/><stop offset=".5" stop-color="#9362f4"/><stop offset="1" stop-color="#00dbe4"/></linearGradient><linearGradient id="brainc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f6d"/><stop offset=".25" stop-color="#ffc371"/><stop offset=".5" stop-color="#47e891"/><stop offset=".75" stop-color="#3fb8ff"/><stop offset="1" stop-color="#b26bff"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ocg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f84fcc"/><stop offset=".5" stop-color="#9362f4"/><stop offset="1" stop-color="#00dbe4"/></linearGradient></defs></svg>
 <canvas class="pix" id="field" aria-hidden="true"></canvas>
 <div class="wrap">
   <header class="top">
@@ -601,7 +644,7 @@
     </div>
     <div class="chatsec">
       <div class="feats" id="feats">
-        <button class="feat on" data-demo="switch"><canvas class="pix" data-icon="swap"></canvas><div><b data-i18n="feat.switch">Switch models mid-topic</b><span data-i18n="feat.switch.d">From Claude to GPT and back, same conversation. Click a provider below.</span></div></button>
+        <button class="feat on" data-demo="switch"><canvas class="pix" data-icon="swap"></canvas><div><b data-i18n="feat.switch">Switch models mid-topic</b><span data-i18n="feat.switch.d">From Claude to GPT and back, same conversation. Click the model below.</span></div></button>
         <button class="feat" data-demo="effort"><canvas class="pix" data-icon="bolt"></canvas><div><b data-i18n="feat.effort">Effort, per message</b><span data-i18n="feat.effort.d">Low for quick edits, Max for the hard bug. Each provider's own levels.</span></div></button>
         <button class="feat" data-demo="image"><canvas class="pix" data-icon="image"></canvas><div><b data-i18n="feat.image">Images, made and pasted</b><span data-i18n="feat.image.d">Paste screenshots with Ctrl+V. Generated images develop right in the chat.</span></div></button>
         <button class="feat" data-demo="topics"><canvas class="pix" data-icon="stack"></canvas><div><b data-i18n="feat.topics">Topics that keep their history</b><span data-i18n="feat.topics.d">Start a clean session without losing the old one. Every topic stays until you delete it.</span></div></button>
@@ -619,14 +662,11 @@
           <input id="ask" placeholder="Ask anything · @ files · / commands · paste images" data-i18n-attr="placeholder:ask" autocomplete="off">
           <div class="cbar">
             <span class="ib"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m12.5 7.5-4.6 4.6a2.75 2.75 0 0 1-3.9-3.9l4.95-4.95a1.85 1.85 0 0 1 2.6 2.6L6.6 10.8a.9.9 0 0 1-1.3-1.3l4.25-4.25" /> </svg></span>
-            <span class="prov" id="prov">
-              <button data-p="gpt" title="ChatGPT"><svg viewBox="0 0 24 24"><path fill="#e8e8ea" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></button>
-              <button data-p="claude" class="on" title="Claude"><svg viewBox="0 0 24 24"><path fill="#d97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg></button>
-            </span>
-            <button class="pick" id="model"><span>Claude Opus 5.5</span><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m4 6.5 4 4 4-4" /> </svg></button>
-            <button class="pick effort" id="effort"><span>High</span><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m4 6.5 4 4 4-4" /> </svg></button>
+            <span class="cchip"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h3.75A1.75 1.75 0 0 1 8 5.25v8a1.5 1.5 0 0 0-1.5-1.5h-4z"/><path d="M13.5 3.5H9.75A1.75 1.75 0 0 0 8 5.25v8a1.5 1.5 0 0 1 1.5-1.5h4z"/></svg><span data-i18n="chat.skills">Skills</span></span>
+            <span class="mchip"><span class="eng"><svg viewBox="0 0 16 16" fill="none"><path d="M5.8 13.3A5.2 5.2 0 1 0 2.9 10.6L2.2 14.2Z" stroke="url(#ocg)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13.9" cy="2.3" r="1.3" fill="url(#ocg)"/></svg>ObliChat</span><span class="sep"></span><button id="model"></button><button id="effort"></button></span>
             <span class="fill"></span>
             <button class="push" id="push"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 13V3.5M4 7.25L8 3.25l4 4" /> </svg><span>Push</span></button>
+            <span class="ctx" id="ctx"></span>
             <button class="send" id="send"><svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 13V3.5M4 7.25L8 3.25l4 4" /> </svg></button>
           </div>
         </div>
@@ -644,11 +684,14 @@
     </div>
     <div class="keys">
       <div class="key"><canvas class="pix" data-icon="bot"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>O</kbd></div><h3 data-i18n="key.agent">Start any agent</h3><p data-i18n="key.agent.d">omp, Codex, Claude Code or your own command, in a pane of its own. The sidebar shows what each one is doing and when it needs you.</p></div>
-      <div class="key"><canvas class="pix" data-icon="swap"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>H</kbd></div><h3 data-i18n="key.handoff">Hand off</h3><p data-i18n="key.handoff.d">Out of tokens on one? Pass the work, with its context, to another agent and keep going.</p></div>
+      <div class="key"><canvas class="pix" data-icon="swap"></canvas><div class="combo"><kbd data-i18n="kbd.ifout">If out</kbd><kbd>→</kbd></div><h3 data-i18n="key.handoff">Hand off</h3><p data-i18n="key.handoff.d">Out of tokens on one? Pass the work, with its context, to another agent and keep going.</p></div>
       <div class="key"><canvas class="pix" data-icon="branch"></canvas><div class="combo"><kbd>↑</kbd><kbd>Push</kbd></div><h3 data-i18n="key.git">Git that needs no git</h3><p data-i18n="key.git.d">Connect GitHub with a click. Changes read like a story, publish with one button.</p></div>
       <div class="key"><canvas class="pix" data-icon="globe"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>B</kbd></div><h3 data-i18n="key.browser">A browser beside the code</h3><p data-i18n="key.browser.d">Your dev server opens in a pane next to the agent building it, and agents can drive it.</p></div>
       <div class="key"><canvas class="pix" data-icon="gauge"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>U</kbd></div><h3 data-i18n="key.usage">Usage, before it runs out</h3><p data-i18n="key.usage.d">Claude and ChatGPT limits in the sidebar, with a warning before a window closes.</p></div>
       <div class="key"><canvas class="pix" data-icon="star"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>,</kbd></div><h3 data-i18n="key.yours">Yours</h3><p data-i18n="key.yours.d">OLED black or Pastel, the lit pane edge, fonts, launchers. Updates arrive inside the app.</p></div>
+      <div class="key"><canvas class="pix" data-icon="undo"></canvas><div class="combo"><kbd>/rewind</kbd></div><h3 data-i18n="key.undo">Undo a turn</h3><p data-i18n="key.undo.d">Didn't like what a turn did? Roll it back and every file returns byte for byte. Redo is one click, and the agent is told.</p></div>
+      <div class="key"><canvas class="pix" data-icon="comment"></canvas><div class="combo"><kbd data-i18n="kbd.comment">Comment</kbd></div><h3 data-i18n="key.comment">Comment on the diff</h3><p data-i18n="key.comment.d">Leave notes on lines in Changes or Compare. They reach the agent as one message.</p></div>
+      <div class="key"><canvas class="pix" data-icon="compare"></canvas><div class="combo"><kbd data-i18n="kbd.compare">Compare</kbd></div><h3 data-i18n="key.compare">Compare, then merge</h3><p data-i18n="key.compare.d">Run one task in several workspaces, check each with one command, merge the smallest change that passes.</p></div>
     </div>
   </section>
 
@@ -727,7 +770,7 @@ const TR = {
   "chat.title": 'Tek sohbet. <span class="lit-word">Her</span> model.',
   "chat.lead": "Claude, GPT ve daha fazlası aynı sohbette. Konunun ortasında model değiştir, düşünme seviyesini artır, ekran görüntüsü yapıştır, görsel üret. Terminale gerek yok.",
   "feat.switch": "Konunun ortasında model değiştir",
-  "feat.switch.d": "Claude'dan GPT'ye ve geri, aynı sohbette. Aşağıdan bir sağlayıcı seç.",
+  "feat.switch.d": "Claude'dan GPT'ye ve geri, aynı sohbette. Aşağıdaki modele tıkla.",
   "feat.effort": "Mesaj başına düşünme seviyesi",
   "feat.effort.d": "Hızlı düzeltmelere Düşük, zorlu hatalara Maks. Her sağlayıcının kendi seviyeleri var.",
   "feat.image": "Görsel üret, görsel yapıştır",
@@ -737,6 +780,7 @@ const TR = {
   "feat.push": "Bitince push et",
   "feat.push.d": "Kur ve arkana yaslan. Ajan işini bitirince ObliOne commit'ler ve push eder.",
   "chat.newTopic": "Yeni konu",
+  "chat.skills": "Beceriler",
   "chip.banner": "Piksel sanat afişi yap",
   "chip.round": "Neden iki kez yuvarlıyor?",
   "ask": "Her şeyi sor · @ dosyalar · / komutlar · görsel yapıştır",
@@ -755,6 +799,15 @@ const TR = {
   "key.usage.d": "Claude ve ChatGPT limitleri kenar çubuğunda; bir pencere kapanmadan önce uyarı gelir.",
   "key.yours": "Tamamen senin",
   "key.yours.d": "OLED siyah ya da Pastel, ışıklı panel kenarı, yazı tipleri, başlatıcılar. Güncellemeler uygulamanın içine gelir.",
+  "key.undo": "Turu geri al",
+  "key.undo.d": "Bir turun yaptığını beğenmedin mi? Geri al, her dosya bayt bayt eski hâline döner. Yinele tek tık, ajana da haber verilir.",
+  "key.comment": "Farka yorum yaz",
+  "key.comment.d": "Değişiklikler ya da Karşılaştır panelinde satırlara not bırak. Ajana tek mesaj olarak gider.",
+  "key.compare": "Karşılaştır, sonra birleştir",
+  "key.compare.d": "Aynı işi birkaç çalışma alanında yürüt, her birini tek komutla kontrol et, geçen en küçük değişikliği birleştir.",
+  "kbd.ifout": "Biterse",
+  "kbd.comment": "Yorum",
+  "kbd.compare": "Karşılaştır",
   "get.title": "Hemen başla",
   "get.label": "İndir",
   "get.new": "Yenilikler",
@@ -824,7 +877,23 @@ const TR = {
   "Make a pixel-art banner for the shop": "Mağaza için piksel sanat bir afiş yap",
   "Why does the total round twice?": "Toplam neden iki kez yuvarlanıyor?",
   "Thinking": "Düşünüyor",
-  "Thought for {n}s · {model} · {effort}": "{n} sn düşündü · {model} · {effort}",
+  "Thought for {n}s": "{n} sn düşündü",
+  "Now": "Şu an",
+  "This turn": "Bu tur",
+  "1 step": "1 adım",
+  "{n} steps": "{n} adım",
+  "Starting…": "Başlatılıyor…",
+  "Read": "Okundu",
+  "Ran": "Çalıştırıldı",
+  "Searched": "Arandı",
+  "Made": "Üretildi",
+  "Reading {f}": "{f} okunuyor",
+  "Running {f}": "{f} çalıştırılıyor",
+  "Searching {f}": "{f} aranıyor",
+  "Making an image": "Görsel üretiliyor",
+  "History": "Geçmiş",
+  "1d": "1 g",
+  "image · 16:10": "görsel · 16:10",
   "Pushed": "Push edildi",
   "<code>tax.ts</code> rounds each line, then <code>total.ts</code> rounds the sum again. Round once, at the end, and the receipt adds up.":
     "<code>tax.ts</code> her satırı yuvarlıyor, ardından <code>total.ts</code> toplamı bir kez daha yuvarlıyor. En sonda tek sefer yuvarla, fiş tutsun.",
@@ -905,6 +974,9 @@ const ICONS = {
   image: ["XXXXXXXXXX", "X........X", "X.XX.....X", "X.XX.....X", "X.....X..X", "X....XXX.X", "X.X.XXXXXX", "XXXXXXXXXX", "..........", ".........."],
   stack: ["..XXXXXX..", ".X......X.", "XXXXXXXXXX", "X........X", "XXXXXXXXXX", "X........X", "XXXXXXXXXX", "..........", "..........", ".........."],
   arrow: ["....XX....", "...XXXX...", "..XXXXXX..", ".XX.XX.XX.", "....XX....", "....XX....", "....XX....", "..........", ".XXXXXXXX.", ".........."],
+  undo: ["..........", "..X.......", ".XX.......", "XXXXXXXX..", ".XX.....X.", "..X......X", ".........X", "........X.", "...XXXXX..", ".........."],
+  comment: ["..........", ".XXXXXXXX.", "X........X", "X.XXXXX..X", "X........X", "X.XXX....X", ".XXXXXXXX.", "..XX......", "..X.......", ".........."],
+  compare: ["XXXX..XXXX", "X..X..X..X", "X.XX..XX.X", "X..X..X..X", "X.XX..X..X", "X..X..XX.X", "XXXX..XXXX", "..........", "..X....X..", ".XXXXXXXX."],
 };
 function drawIcons() {
   for (const c of document.querySelectorAll("canvas[data-icon]")) {
@@ -998,7 +1070,7 @@ const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 /** Light colours from the theme: a cool rim, the body, a deep tone that leans to the third brand colour. */
 function lightColours() {
   const rim = css("--cyan"), body = css("--violet"), warm = css("--pink");
-  return { rim, hot: lerp3(rim, [255, 255, 255], 0.6), body, deep: lerp3(lerp3(body, warm, 0.3), [0, 0, 0], 0.62), night: lerp3(body, [0, 0, 0], 0.9) };
+  return { rim, hot: lerp3(rim, [255, 255, 255], 0.4), body, deep: lerp3(lerp3(body, warm, 0.3), [0, 0, 0], 0.62), night: lerp3(body, [0, 0, 0], 0.9) };
 }
 const DIM = 0.84;
 const DUST = [228, 230, 240];
@@ -1020,12 +1092,13 @@ function planetPixel(out, x, y, L, lit) {
   }
   const t = -out / 0.34;
   let c;
-  if (t < 0.035) c = lerp3(L.hot, L.rim, t / 0.035);
-  else if (t < 0.12) c = lerp3(L.rim, L.body, smooth((t - 0.035) / 0.085));
-  else if (t < 0.55) c = lerp3(L.body, L.deep, smooth((t - 0.12) / 0.43));
+  // A thin hot rim, then a long blend into the body: far-apart hues (OLED's cyan and violet) must not band.
+  if (t < 0.02) c = lerp3(L.hot, L.rim, t / 0.02);
+  else if (t < 0.16) c = lerp3(L.rim, L.body, smooth((t - 0.02) / 0.14));
+  else if (t < 0.55) c = lerp3(L.body, L.deep, smooth((t - 0.16) / 0.39));
   else c = lerp3(L.deep, L.night, smooth((t - 0.55) / 0.45));
   // Dense at the rim, sparser and darker deeper in: the face fades out in dust.
-  const density = (t < 0.035 ? 0.97 : 0.9 - 0.62 * smooth(t)) * (0.55 + 0.45 * lit);
+  const density = (t < 0.02 ? 0.97 : 0.9 - 0.62 * smooth(t)) * (0.55 + 0.45 * lit);
   if (n >= density) return null;
   return [...c, 255 * DIM * (1 - 0.45 * smooth(t)) * (0.6 + 0.4 * lit)];
 }
@@ -1196,6 +1269,72 @@ function planetPixel(out, x, y, L, lit) {
     s.ctx.putImageData(s.img, 0, 0);
   });
 })();
+// ---------- ObliChat's step marks: pixel bitmaps, used as masks so they take the tile's colour ----------
+const GLYPHS = {
+  read: [".XXXX...", ".X..XX..", ".X.XXXX.", ".X....X.", ".X.XX.X.", ".X....X.", ".X.XX.X.", ".XXXXXX."],
+  search: [".XXX....", "X...X...", "X...X...", "X...X...", ".XXX....", "....XX..", ".....XX.", "......X."],
+  edit: [".....XX.", "....X.XX", "...X.XX.", "..X.XX..", ".X.XX...", "XXXX....", "XXX.....", "........"],
+  bash: ["XXXXXXXX", "X......X", "X.X....X", "X..X...X", "X.X.XX.X", "X......X", "XXXXXXXX", "........"],
+  think: ["..XXXX..", ".X....X.", "X..XX..X", "X.X..X.X", "X.X.X..X", "X..X...X", ".X....X.", "..XXXX.."],
+  image: ["XXXXXXXX", "X......X", "X.XX...X", "X.XX...X", "X....X.X", "X...XXXX", "X.XXXXXX", "XXXXXXXX"],
+  push: ["...XX...", "..XXXX..", ".XXXXXX.", "...XX...", "...XX...", "...XX...", "........", ".XXXXXX."],
+};
+document.head.append(Object.assign(document.createElement("style"), {
+  textContent: Object.entries(GLYPHS).map(([k, rows]) => {
+    const rects = rows.flatMap((r, y) => [...r].map((ch, x) => (ch === "X" ? `<rect x='${x}' y='${y}' width='1' height='1'/>` : ""))).join("");
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${rows[0].length} ${rows.length}' shape-rendering='crispEdges'>${rects}</svg>`;
+    return `.gl-${k}{--m:url("data:image/svg+xml,${encodeURIComponent(svg)}")}`;
+  }).join("\n"),
+}));
+const glyph = (k) => `<span class="tile k-${k}"><i class="gl gl-${k}"></i></span>`;
+/** A finished step: mark, verb (English, shown in the page's language), what it touched. */
+const stepRow = (kind, verb, code, extra = "") => () => `${glyph(kind)}<b>${T(verb)}</b><code>${typeof code === "function" ? code() : code}</code>${extra}`;
+/** The composer's context meter: a ring filled to `pct`. */
+const ring = (pct) => `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" style="stroke:var(--line-strong)" stroke-width="2"/><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="2" stroke-linecap="round" pathLength="100" stroke-dasharray="${pct} 100" transform="rotate(-90 8 8)"/></svg>`;
+let orbits = 0;
+/**
+ * The running row under a transcript, as the app draws it: what the agent does now, the brain inside its status
+ * running round a slow ring, what this turn has done. Built once so the turning never restarts; text updates in place.
+ */
+function working(el) {
+  const id = `orbit${++orbits}`, t0 = Date.now();
+  el.className = "working";
+  el.innerHTML = `<span class="now"><span class="wt"><span class="cap"></span><span class="val"></span></span><span class="wk"></span></span><span class="orbit"><svg viewBox="0 0 100 100" aria-hidden="true"><path id="${id}" d="M50 50m-40 0a40 40 0 1 1 80 0a40 40 0 1 1-80 0" fill="none"/><text><textPath href="#${id}" textLength="251" lengthAdjust="spacing"></textPath></text></svg>${brain()}</span><span class="sofar"><span class="wt"><span class="cap"></span><span class="cnts"></span></span></span>`;
+  const q = (s) => el.querySelector(s);
+  const w = { kind: "think", now: ["Thinking"], counts: {}, steps: 0 };
+  const draw = () => {
+    const label = `${T("Working")} · ${T("{n}s", { n: Math.round((Date.now() - t0) / 1000) })}`;
+    q("textPath").textContent = `${label} · ${label} ·`;
+    q(".now .cap").textContent = T("Now");
+    q(".now .val").textContent = T(...w.now);
+    q(".sofar .cap").textContent = w.steps ? `${T("This turn")} · ${w.steps === 1 ? T("1 step") : T("{n} steps", { n: w.steps })}` : T("This turn");
+    const counts = Object.entries(w.counts);
+    q(".cnts").innerHTML = counts.length ? counts.map(([k, n]) => `<span class="cnt">${glyph(k)}${n}</span>`).join("") : `<span class="val">${T("Starting…")}</span>`;
+  };
+  /** The agent starts a step: it becomes "now" and counts toward the turn. */
+  w.set = (kind, ...now) => {
+    w.now = now; w.steps++; w.counts[kind] = (w.counts[kind] || 0) + 1;
+    if (kind !== w.kind) q(".wk").innerHTML = glyph((w.kind = kind));
+    draw();
+  };
+  q(".wk").innerHTML = glyph(w.kind);
+  draw();
+  // Filled after it joined the transcript: bring it into view (a pane drops its oldest rows instead).
+  const host = el.parentElement;
+  if (host.classList.contains("oc-tx")) trim(host); else host.scrollTop = host.scrollHeight;
+  const timer = setInterval(draw, 1000);
+  w.stop = () => { clearInterval(timer); el.remove(); };
+  return w;
+}
+/** Appends a transcript row, above the running row while a turn runs. */
+const row = (host, cls, html) => {
+  const el = document.createElement("div");
+  el.className = cls;
+  if (typeof html === "function") live(el, html); else el.innerHTML = html;
+  host.insertBefore(el, host.querySelector(":scope > .working"));
+  return el;
+};
+
 // ---------- a pixel-art picture, for the image demo and the browser pane ----------
 function pixelScene(canvas, w, h, seed) {
   canvas.width = w; canvas.height = h;
@@ -1250,12 +1389,8 @@ function tools(kind, n) {
   const keys = ["right", "down", ...(AGENT_KINDS.includes(kind) ? ["push"] : []), ...(n > 1 ? ["zoom", "detach"] : [])];
   return `<span class="tools">${keys.map((k) => `<span data-t="${k}" title="${T(TOOL[k][0])}">${TOOL[k][1]}</span>`).join("")}<span title="${T("Close")}" data-close>${CLOSE}</span></span>`;
 }
-/** The app's working mark: a brain in a hue-cycling gradient, a signal running round each half. */
-const BRAIN_L = "M8 2.6C6.8 1.6 4.7 2 4.3 3.5C2.7 3.7 1.8 5.3 2.5 6.7C1.5 7.7 1.7 9.6 3 10.2C2.9 12 4.6 13.4 6.3 12.8C6.8 13.8 7.6 13.9 8 13.5";
-const BRAIN_R = "M8 2.6C9.2 1.6 11.3 2 11.7 3.5C13.3 3.7 14.2 5.3 13.5 6.7C14.5 7.7 14.3 9.6 13 10.2C13.1 12 11.4 13.4 9.7 12.8C9.2 13.8 8.4 13.9 8 13.5";
-const BRAIN_FOLDS = ["M4.6 5.7C5.6 5.6 6.4 6.3 6.4 7.3", "M11.4 5.7C10.4 5.6 9.6 6.3 9.6 7.3", "M12 9.2C11 8.9 10.1 9.4 9.9 10.3", "M4 9.2C5 8.9 5.9 9.4 6.1 10.3"];
-const brain = (size, still = false) =>
-  `<svg class="brain${still ? " still" : ""}" width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="brain-base" stroke="url(#brainc)"><path d="${BRAIN_L}"/><path d="${BRAIN_R}"/><path d="M8 2.6V13.5"/></g>${BRAIN_FOLDS.map((d, i) => `<path class="brain-fold" d="${d}" stroke="url(#brainc)" style="animation-delay:${i * 0.3}s"/>`).join("")}<path class="brain-signal" d="${BRAIN_L}" pathLength="1"/><path class="brain-signal" d="${BRAIN_R}" pathLength="1"/></svg>`;
+/** The app's working mark: the chrome brain, turning (or held still at its three-quarter view). */
+const brain = (size, still = false) => `<span class="brain${still ? " still" : ""}"${size ? ` style="--brain:${size}px"` : ""} aria-hidden="true"></span>`;
 
 const SPACES = [
   { id: "shop", name: "shop", badge: "TS", color: "#5b7cf0", branch: "main*", tabs: [
@@ -1279,7 +1414,7 @@ for (const s of SPACES) for (const t of s.tabs) t.panes = t.panes.map((p) => PAN
 const AGENTS = {
   omp: { label: "omp", state: "idle", msg: "", time: "" },
   codex: { label: "Codex", state: "idle", msg: "", time: "" },
-  chat: { label: "ObliChat", state: "idle", msg: "", time: "" },
+  chat: { label: "ObliChat", state: "idle", msg: "", time: "", topics: [["Review before push", ""], ["Checkout rounding", "1d"]], older: 5 },
   claude2: { label: "Claude Code", state: "done", msg: "finished", time: "3m" },
   omp2: { label: "omp", state: "blocked", msg: "needs you", time: "1m" },
 };
@@ -1294,11 +1429,21 @@ function renderSidebar() {
   for (const sp of SPACES) {
     html.push(`<button class="srow${sp.id === ui.space ? " on" : ""}" data-space="${sp.id}"><span class="badge" style="background:${sp.color}">${sp.badge}</span><span class="nm">${sp.name}</span><span class="br">${sp.branch}</span></button>`);
     const rows = sp.tabs.flatMap((t) => t.panes.filter((p) => AGENTS[p.id]).map((p) => {
-      const a = AGENTS[p.id];
-      const st = a.state === "working" ? brain(15) : `<span class="dot s-${a.state}"></span>`;
+      const a = AGENTS[p.id], go = `data-goto="${sp.id}:${t.id}:${p.id}"`, focus = p.id === ui.focus;
+      const pip = a.state !== "idle" && !a.topics ? `<i class="pip s-${a.state}"></i>` : "";
+      const mark = `<span class="st">${ICON[p.kind]}${pip}</span>`;
+      if (a.topics) {
+        // A chat lists its topics; the open one carries the chat's state and time, older ones fold into History.
+        const topics = a.topics.map(([name, tm], i) => {
+          const cur = i === 0, dot = cur && a.state !== "idle" ? `<span class="dot s-${a.state}"></span>` : "";
+          return `<div class="trow${cur ? " cur" : ""}${cur && focus ? " on" : ""}" ${go}><span class="nm">${T(name)}</span>${dot}<span class="tm">${T(cur ? a.time : tm)}</span></div>`;
+        });
+        topics.push(`<div class="trow fold" ${go}>${CARET}<span class="nm">${T("History")}</span><span class="tm">${a.older}</span></div>`);
+        return `<div class="arow parent${focus ? " focus" : ""}" ${go}>${mark}<span class="at"><span class="nm">${a.label}</span></span></div><div class="tlist">${topics.join("")}</div>`;
+      }
       const msg = a.msg ? `<span class="msg s-${a.state}">${T(a.msg)}</span>` : "";
       const tm = a.time ? `<span class="tm">${T(a.time)}</span>` : "";
-      return `<div class="arow${p.id === ui.focus ? " focus" : ""}" data-goto="${sp.id}:${t.id}:${p.id}"><span class="st">${st}</span><span class="at"><span class="nm">${a.label}</span>${msg}</span>${tm}</div>`;
+      return `<div class="arow${focus ? " focus" : ""}" ${go}>${mark}<span class="at"><span class="nm">${a.label}</span>${msg}</span>${tm}</div>`;
     }));
     if (rows.length) html.push(`<div class="agents">${rows.join("")}</div>`);
   }
@@ -1312,7 +1457,7 @@ function renderTabs() {
 }
 function paneHead(p, n) {
   const a = AGENTS[p.id];
-  const state = a ? `<span class="state s-${a.state}">${a.state === "working" ? brain(12, true) : '<span class="dot"></span>'}${T(STATE_LABEL[a.state])}</span>` : "";
+  const state = a ? `<span class="state s-${a.state}"><span class="dot"></span>${T(STATE_LABEL[a.state])}</span>` : "";
   const push = p.push ? `<span class="push-chip">${TOOL.push[1]}${T("Push when done")}</span>` : "";
   const path = p.kind === "browser" ? "" : `<span class="path">${p.path}</span>`;
   return `<div class="ph"><span class="kind">${ICON[p.kind]}</span><b>${p.title}</b>${path}${state}<span class="grow"></span>${push}${tools(p.kind, n)}</div>`;
@@ -1348,7 +1493,7 @@ function render() { renderSidebar(); renderTabs(); renderWork(); }
 function focusPane(id) {
   ui.focus = id;
   for (const p of document.querySelectorAll("#work .pane")) p.classList.toggle("focused", p.dataset.pane === id);
-  for (const a of document.querySelectorAll(".arow")) a.classList.toggle("focus", a.dataset.goto.endsWith(":" + id));
+  renderSidebar();
 }
 const status = (id, state, msg = "", time = "") => { Object.assign(AGENTS[id], { state, msg, time }); renderSidebar(); refreshHead(id); };
 
@@ -1411,10 +1556,11 @@ function bodyOf(id) {
     b.innerHTML = `<div class="cli-box claude"><div class="l"><span class="c-cl">✻</span> Welcome to <span class="c-b">Claude Code</span>!</div><div class="l c-dim">  cwd: ${p.path}</div></div><div class="lines"></div>`;
   } else if (p.kind === "chat") {
     b.className = "pb oc";
-    b.innerHTML = `<div class="oc-topics"><span class="n">1/1</span><span class="t"><span class="tt"></span>${CARET}</span><span class="new">${svg16('<path d="M8 3.5v9M3.5 8h9"/>')}</span></div><div class="oc-tx"></div><div class="oc-box"><div class="ph2"></div><div class="oc-bar"><span>${svg16('<path d="m12.5 7.5-4.6 4.6a2.75 2.75 0 0 1-3.9-3.9l4.95-4.95a1.85 1.85 0 0 1 2.6 2.6L6.6 10.8a.9.9 0 0 1-1.3-1.3l4.25-4.25"/>')}</span><span>${ICON.claude}Opus 5.5${CARET}</span><span class="eff"></span><span class="grow"></span><span>${TOOL.push[1]}</span><span class="sendb">${svg16('<path d="M8 13V3.5M4 7.25L8 3.25l4 4"/>')}</span></div></div>`;
+    b.innerHTML = `<div class="oc-topics"><span class="t"><span class="tt"></span>${CARET}</span><span class="new">${svg16('<path d="M8 3.5v9M3.5 8h9"/>')}<span class="nt"></span></span></div><div class="oc-tx"></div><div class="oc-box"><div class="ph2"></div><div class="oc-bar"><span>${svg16('<path d="m12.5 7.5-4.6 4.6a2.75 2.75 0 0 1-3.9-3.9l4.95-4.95a1.85 1.85 0 0 1 2.6 2.6L6.6 10.8a.9.9 0 0 1-1.3-1.3l4.25-4.25"/>')}</span><span class="mchip"><span class="eng">${ICON.chat}</span><span class="sep"></span>${ICON.claude}Opus 5.5<span class="eff"></span></span><span class="grow"></span><span class="ctx">${ring(4)}</span><span class="sendb">${svg16('<path d="M8 13V3.5M4 7.25L8 3.25l4 4"/>')}</span></div></div>`;
     live(b.querySelector(".tt"), () => T(p.topic || "New topic"));
+    live(b.querySelector(".nt"), () => T("New topic"));
     live(b.querySelector(".ph2"), () => T("Ask anything · @ files · / commands · paste images"));
-    live(b.querySelector(".eff"), () => `${T("High")}${CARET}`);
+    live(b.querySelector(".eff"), () => `· ${T("High")}`);
   } else if (p.kind === "reader") {
     b.className = "pb reader";
     live(b.appendChild(document.createElement("div")), () => T("<h4>shop</h4><p>A small store front. Totals round once, in <code>total.ts</code>.</p><p>Run <code>bun test</code> before you push, or let ObliOne do it: arm <b>Push when done</b> and walk away.</p>"));
@@ -1438,10 +1584,7 @@ const line = (body, html) => {
 /** One row of an ObliChat pane's transcript. */
 const say = (id, cls, html) => {
   const host = bodyOf(id).querySelector(".oc-tx");
-  const el = document.createElement("div");
-  el.className = cls;
-  if (typeof html === "function") live(el, html); else el.innerHTML = html;
-  host.append(el);
+  const el = row(host, cls, html);
   trim(host);
   return el;
 };
@@ -1477,7 +1620,11 @@ async function bootPane(id, kind) {
   if (kind === "shell") { await typed(b, '<span class="c-dim">PS C:\\code&gt; </span>', "git status --short"); line(b, ' <span class="c-w">M</span> src/cart/total.ts'); line(b, ' <span class="c-w">M</span> src/cart/tax.ts'); return; }
   if (kind === "chat") {
     say(id, "oc-user", () => T("what changed today?"));
+    const w = working(say(id, "", ""));
+    w.set("bash", "Running {f}", { f: "git log" });
     await sleep(1200);
+    say(id, "step", stepRow("bash", "Ran", "git log --since=today", ' <span class="add">6</span>'));
+    w.stop();
     const a = say(id, "oc-a", "");
     await stream(a, () => T("Rounding fix, coupon tests, and a review. All green."), 55, null);
     say(id, "oc-meta", () => `Claude Opus 5.5 · ${T("High")} · ${T("{n}s", { n: 2 })}`);
@@ -1535,9 +1682,18 @@ async function chatScript() {
   await sleep(4200);
   say("chat", "oc-user", () => T("Review both diffs before I push?"));
   status("chat", "working", "reviewing", "<1m");
-  const thinking = say("chat", "oc-meta", () => `<span class="shimmer">${T("Thinking")}</span>`);
-  await sleep(1300);
-  thinking.remove();
+  const w = working(say("chat", "", ""));
+  await sleep(900);
+  w.set("read", "Reading {f}", { f: "total.ts" });
+  await sleep(800);
+  say("chat", "step", stepRow("read", "Read", "src/cart/total.ts"));
+  w.set("read", "Reading {f}", { f: "tax.ts" });
+  await sleep(800);
+  say("chat", "step", stepRow("read", "Read", "src/cart/tax.ts"));
+  w.set("bash", "Running {f}", { f: "bun test" });
+  await sleep(1100);
+  say("chat", "step", stepRow("bash", "Ran", "bun test cart", ' <span class="add">14 ✓</span>'));
+  w.stop();
   const a = say("chat", "oc-a", "");
   await stream(a, () => T("Both clean. One nit: tax.ts rounds per line, so a receipt can be a cent off."), 55, null);
   say("chat", "oc-meta", () => `Claude Opus 5.5 · ${T("High")} · ${T("{n}s", { n: 6 })}`);
@@ -1596,13 +1752,10 @@ heroLoop();
 // ObliChat demo
 // =====================================================================
 const MODELS = { claude: ["Claude Opus 5.5", ["Low", "Medium", "High", "Max"]], gpt: ["GPT-5.6 Luna", ["Minimal", "Low", "Medium", "High"]] };
-const chat = { p: "claude", effort: "High", busy: false, topics: 1, topic: 1, topicName: "Checkout rounding", armed: false };
+const chat = { p: "claude", effort: "High", busy: false, topics: 1, topic: 1, topicName: "Checkout rounding", armed: false, ctx: 3 };
 const tx = $("tx");
 const add = (cls, html) => {
-  const el = document.createElement("div");
-  el.className = cls;
-  if (typeof html === "function") live(el, html); else el.innerHTML = html;
-  tx.append(el);
+  const el = row(tx, cls, html);
   tx.scrollTop = tx.scrollHeight;
   return el;
 };
@@ -1616,22 +1769,22 @@ async function stream(el, text, ms = 38, box = tx) {
   live(el, text);
 }
 function renderChat() {
-  $("model").firstElementChild.textContent = MODELS[chat.p][0];
-  $("effort").firstElementChild.textContent = T(chat.effort);
+  $("model").innerHTML = `${chat.p === "claude" ? ICON.claude : ICON.codex}<span>${MODELS[chat.p][0]}</span>`;
+  $("effort").innerHTML = `<span class="eff">· ${T(chat.effort)}</span>${CARET}`;
   $("push").lastElementChild.textContent = T(chat.armed ? "Push when done" : "Push");
   $("tt-name").textContent = T(chat.topicName);
+  $("tn").hidden = chat.topics < 2;
+  $("ctx").innerHTML = `${ring(chat.ctx)}<span>${T("{n}%", { n: chat.ctx })}</span>`;
 }
 function setProvider(p, announce = true) {
   if (p === chat.p) return;
   chat.p = p;
-  for (const b of $("prov").children) b.classList.toggle("on", b.dataset.p === p);
   const levels = MODELS[p][1];
   if (!levels.includes(chat.effort)) chat.effort = levels[levels.length - 1];
   renderChat();
   const model = MODELS[p][0];
   if (announce) add("switch", () => T("switched to {model} · same topic", { model }));
 }
-$("prov").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b) setProvider(b.dataset.p); });
 $("effort").onclick = () => {
   const levels = MODELS[chat.p][1];
   chat.effort = levels[(levels.indexOf(chat.effort) + 1) % levels.length];
@@ -1648,6 +1801,8 @@ $("newtopic").onclick = () => {
   $("tn").textContent = `${chat.topic}/${chat.topics}`;
   renderChat();
   tx.innerHTML = "";
+  chat.ctx = 0;
+  renderChat();
   add("switch", () => T("clean session · the old topic stays in history"));
 };
 renderChat();
@@ -1656,40 +1811,49 @@ $("ask").addEventListener("keydown", (e) => { if (e.key === "Enter") ask($("ask"
 $("send").onclick = () => ask($("ask").value);
 $("chips").addEventListener("click", (e) => { const b = e.target.closest("[data-say]"); if (b) suggest(b.dataset.say); });
 
-const CHECK = `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="m3.5 8.5 3 3 6-7" /> </svg>`;
-const thought = (n, model, effort) => `${CHECK}<span>${T("Thought for {n}s · {model} · {effort}", { n, model, effort: T(effort) })}</span>`;
+const thought = (n) => `${glyph("think")}<span>${T("Thought for {n}s", { n })}</span>`;
+/** The turn's footer, as the app writes it under an answer: model, effort, time. */
+const footer = (model, effort, secs) => add("foot", () => `${model} · ${T(effort)} · ${T("{n}s", { n: secs })}`);
 /** Asks one of the page's own prompts (English `key`), shown in the page's language. */
 const suggest = (key) => ask(T(key), key);
 async function ask(text, key) {
   text = text.trim();
   if (!text || chat.busy) return;
   chat.busy = true;
+  const t0 = Date.now(), { effort } = chat, model = MODELS[chat.p][0];
   $("ask").value = "";
   $("send").classList.remove("ready");
   add("mu", key ? () => T(key) : text.replace(/</g, "&lt;"));
   await sleep(400);
-  const thinking = add("think", () => `<span class="shimmer">${T("Thinking")}</span>`);
-  await sleep(900 + (chat.effort === "Max" || chat.effort === "High" ? 700 : 0));
-  const { effort } = chat, model = MODELS[chat.p][0];
-  live(thinking, () => thought(effort === "Max" ? 6 : effort === "High" ? 4 : 1, model, effort));
+  const thinking = add("step", () => `${glyph("think")}<span class="shimmer">${T("Thinking")}</span>`);
+  const w = working(add("", ""));
+  await sleep(900 + (effort === "Max" || effort === "High" ? 700 : 0));
+  live(thinking, () => thought(effort === "Max" ? 6 : effort === "High" ? 4 : 1));
   const about = key ?? text;
-  if (/image|banner|picture|draw|pixel|görsel|resim|afiş|çiz|piksel/i.test(about)) await imageReply();
-  else await textReply(about);
-  if (chat.armed) { await sleep(500); add("tool", () => `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <path d="M8 13V3.5M4 7.25L8 3.25l4 4" /> </svg><b>${T("Pushed")}</b><code>main → origin · 1 commit</code>`); }
+  if (/image|banner|picture|draw|pixel|görsel|resim|afiş|çiz|piksel/i.test(about)) await imageReply(w);
+  else await textReply(about, w);
+  if (chat.armed) { await sleep(500); add("step", stepRow("push", "Pushed", "main → origin · 1 commit")); }
+  footer(model, effort, Math.max(1, Math.round((Date.now() - t0) / 1000)));
+  chat.ctx = Math.min(chat.ctx + 2, 100);
+  renderChat();
   chat.busy = false;
 }
-async function textReply(text) {
-  add("tool", `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="7" cy="7" r="4.5" /> <path d="M10.5 10.5l3 3" /> </svg><b>Read</b><code>src/cart/total.ts</code>`);
-  await sleep(500);
-  add("tool", `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="7" cy="7" r="4.5" /> <path d="M10.5 10.5l3 3" /> </svg><b>Grep</b><code>"toFixed" · 2 hits</code>`);
-  await sleep(500);
+async function textReply(text, w) {
+  w.set("read", "Reading {f}", { f: "total.ts" });
+  await sleep(600);
+  add("step", stepRow("read", "Read", "src/cart/total.ts"));
+  w.set("search", "Searching {f}", { f: '"toFixed"' });
+  await sleep(600);
+  add("step", stepRow("search", "Searched", '"toFixed" · 2 hits'));
+  w.stop();
   const a = add("ma", "");
   const model = MODELS[chat.p][0], effort = chat.effort;
   await stream(a, /round|yuvarla/i.test(text)
     ? () => T("<code>tax.ts</code> rounds each line, then <code>total.ts</code> rounds the sum again. Round once, at the end, and the receipt adds up.")
     : () => T("Sure. I'll answer as {model} at {effort} effort; switch the provider below and the same topic carries on.", { model, effort: T(effort) }));
 }
-async function imageReply() {
+async function imageReply(w) {
+  w.set("image", "Making an image");
   const card = add("gen", `<div class="field"><i></i><i></i><i></i><i></i></div><span class="pill"><span class="shimmer"></span><small></small></span><canvas></canvas>`);
   live(card.querySelector(".shimmer"), () => T("Creating image"));
   const started = Date.now();
@@ -1701,6 +1865,8 @@ async function imageReply() {
   clearInterval(timer);
   card.classList.add("done");
   await sleep(900);
+  w.stop();
+  add("step", stepRow("image", "Made", () => T("image · 16:10")));
   const a = add("ma", "");
   await stream(a, () => T("Here is a pixel-art banner: dusk over the hills, sized 16:10. Click it to open it in ObliOne's image viewer."));
 }
@@ -1708,9 +1874,10 @@ async function chatIntro() {
   const receipt = add("mu", `<canvas class="att"></canvas><span></span>`);
   live(receipt.lastElementChild, () => T("The total on this receipt is one cent off. Why?"));
   pixelReceipt(receipt.firstElementChild);
-  add("think", () => thought(4, "Claude Opus 5.5", "High"));
-  add("tool", `<svg class="i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"> <circle cx="7" cy="7" r="4.5" /> <path d="M10.5 10.5l3 3" /> </svg><b>Read</b><code>src/cart/total.ts</code>`);
+  add("step", () => thought(4));
+  add("step", stepRow("read", "Read", "src/cart/total.ts"));
   add("ma", () => T("Each line is rounded in <code>tax.ts</code> and the sum is rounded again in <code>total.ts</code>. Rounding once at the end fixes it."));
+  footer("Claude Opus 5.5", "High", 4);
 }
 function pixelReceipt(canvas) {
   canvas.width = 60; canvas.height = 36;
