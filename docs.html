@@ -449,7 +449,7 @@
   </header>
 
   <section class="dhero">
-    <p class="eyebrow pixel"><i></i><span data-i18n="hero.eyebrow">Docs · v0.7.8</span></p>
+    <p class="eyebrow pixel"><i></i><span data-i18n="hero.eyebrow">Docs · v0.8.3</span></p>
     <h1 data-i18n="hero.title">Learn ObliOne in one <span class="lit-word">sitting</span>.</h1>
     <p class="sub" data-i18n="hero.sub">Short, ordered guides for every feature. Each one says what it is, why you'd want it and how to do it in a few steps. New to coding agents? The glossary at the end explains the words.</p>
     <div class="cta">
@@ -521,14 +521,14 @@
         </ol>
         <div class="mock row2" aria-hidden="true">
           <div class="card term">
-            <div class="l c-dim" data-i18n="m.inst0">ObliOne Setup · Installing ObliOne 0.7.8</div>
+            <div class="l c-dim" data-i18n="m.inst0">ObliOne Setup · Installing ObliOne 0.8.3</div>
             <div class="l"><span class="c-ok">✓</span> ObliOne <span class="c-dim" data-i18n="m.inst1">files, shortcuts, the web view · 9 s</span></div>
             <div class="l"><span class="c-acc">●</span> omp <span class="c-dim" data-i18n="m.inst2">the coding agent</span></div>
             <div class="l"><span class="c-cy">›</span> <span class="caret"></span></div>
           </div>
           <div class="toast">
-            <strong data-i18n="m.upd.t">ObliOne 0.7.8 is ready</strong>
-            <span data-i18n="m.upd.d">You have 0.7.7. Your spaces, tabs and chats stay through an update.</span>
+            <strong data-i18n="m.upd.t">ObliOne 0.8.3 is ready</strong>
+            <span data-i18n="m.upd.d">You have 0.8.2. Your spaces, tabs and chats stay through an update.</span>
             <div class="acts"><span data-i18n="m.upd.go">Update and restart</span><span data-i18n="m.later">Later</span></div>
           </div>
         </div>
@@ -988,7 +988,7 @@
           <li data-i18n="s15b.1"><kbd>Ctrl+Shift+B</kbd> opens a browser pane; so does a click on a port in the sidebar or the server chip in a pane header. In the address bar, type an address, just a port like <code>5173</code>, a file path like <code>C:\site\index.html</code>, or words to search. <kbd>Esc</kbd> puts the current address back; pop-ups open in the same pane.</li>
           <li data-i18n="s15b.2">When a page asks for the camera, microphone, location or the like, a bar appears under the address: <b>Allow</b> or <b>Don't allow</b> (remembered for that site), or <b>Not now</b>.</li>
           <li data-i18n="s15b.3">Links in ObliChat and in the reader open in ObliOne's browser; <kbd>Ctrl</kbd>+click opens your system browser instead.</li>
-          <li data-i18n="s15b.4"><kbd>Ctrl+Shift+F</kbd> shows <b>Files</b>. Click a file to read it beside your terminal. Right-click for <b>Open with default app</b>, to copy its path, or to insert it into the terminal. Programs and scripts ask for confirmation before running. The filter searches expanded folders.</li>
+          <li data-i18n="s15b.4"><kbd>Ctrl+Shift+F</kbd> shows <b>Files</b>. Click a file to read it beside your terminal. Right-click for <b>Open with default app</b>, to copy its path, or to insert it into the terminal (quoted, so an odd file name never runs as a command). Anything that isn't a picture, PDF, text or recording asks first, and programs and scripts get a stronger warning. The filter searches expanded folders.</li>
           <li data-i18n="s15b.5">The reader shows Markdown as <b>Preview</b> or <b>Source</b> and code with colours and line numbers. Images open in the image viewer: step through the folder with <kbd>←</kbd> <kbd>→</kbd>, zoom with the wheel, <kbd>0</kbd> fits, <kbd>1</kbd> is actual size; <b>Copy image</b>, <b>Save as…</b>, <b>Show in folder</b>.</li>
         </ol>
         <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s15b.tip">Agents can use the browser too (16), so they check the page they just changed; they only drive a browser in their own tab, never one you opened elsewhere. Pages can't start programs on your PC: only web, file, mail and phone links are let through.</p></div>
@@ -1184,7 +1184,7 @@ const TR = {
   "nav.download": "İndir",
   "nav.releases": "Sürümler",
   "footer.releases": "sürümler",
-  "hero.eyebrow": "Belgeler · v0.7.8",
+  "hero.eyebrow": "Belgeler · v0.8.3",
   "hero.title": 'ObliOne\'ı <span class="lit-word">tek oturuşta</span> öğren.',
   "hero.sub": "Her özellik için kısa, sıralı rehberler. Her biri ne olduğunu, neden işine yarayacağını ve birkaç adımda nasıl yapılacağını anlatır. Kodlama ajanlarında yeni misin? Sondaki sözlük kelimeleri açıklar.",
   "hero.start": "3 dakikada başla",
@@ -1246,11 +1246,11 @@ const TR = {
   "s1.2": "Farklı bir şey mi istiyorsun? <b>Seçenekler</b>'den <b>Konum</b>'u (normalde <code>%LOCALAPPDATA%\\ObliOne</code>), <b>Masaüstüne kısayol koy</b>'u ve <b>omp'yi de kur</b>'u ayarla: tek dosya, Bun ya da Node.js gerekmez.",
   "s1.3": "Kurulum her adımı, önce ObliOne sonra omp, süresiyle gösterir. <b>ObliOne hazır</b> deyince <b>ObliOne'ı aç</b>'a bas. Kısa bir giriş oynar (herhangi bir tuş geçer), ardından nasıl çalışacağını seçersin.",
   "s1.4": "Güncellemeler sana gelir: ObliOne açıldıktan kısa süre sonra ve 6 saatte bir denetler; yeni sürüm hazır olunca bir bildirim çıkar. Sen <b>Güncelle ve Yeniden Başlat</b>'a tıklamadan hiçbir şey kurulmaz. Kendin denetlemek için: <b>Ayarlar → Genel → Güncellemeler → Güncellemeleri Denetle</b>.",
-  "m.inst0": "ObliOne Kurulumu · ObliOne 0.7.8 kuruluyor",
+  "m.inst0": "ObliOne Kurulumu · ObliOne 0.8.3 kuruluyor",
   "m.inst1": "dosyalar, kısayollar, web görünümü · 9 sn",
   "m.inst2": "kodlama ajanı",
-  "m.upd.t": "ObliOne 0.7.8 hazır",
-  "m.upd.d": "Sendeki sürüm: 0.7.7. Alanların, sekmelerin ve sohbetlerin güncellemede yerinde kalır.",
+  "m.upd.t": "ObliOne 0.8.3 hazır",
+  "m.upd.d": "Sendeki sürüm: 0.8.2. Alanların, sekmelerin ve sohbetlerin güncellemede yerinde kalır.",
   "m.upd.go": "Güncelle ve Yeniden Başlat",
   "m.later": "Sonra",
   "s1.tip": "omp isteğe bağlıdır: Claude Code, Codex ve her kabuk onsuz da çalışır. omp kurulamadıysa ObliOne açılışta yeniden önerir (ya da <b>Ayarlar → Genel → Omp'yi Kur…</b>). Bir şey ters giderse yarım iş kalmaz: <b>Tekrar dene</b>, ya da bildirmek için <b>Ayrıntıları kopyala</b>. ObliOne'ı kaldırmak için kurulumu çalıştırıp <b>Kaldır</b>'a bas: omp'nin ve verisinin (<code>~\\.omp</code>: ayarlar, oturum açmalar, oturumlar) de silinip silinmeyeceğini sorar.",
@@ -1549,7 +1549,7 @@ const TR = {
   "s15b.1": "<kbd>Ctrl+Shift+B</kbd> bir tarayıcı paneli açar; kenar çubuğundaki bir porta ya da panel başlığındaki sunucu çipine tıklamak da açar. Adres çubuğuna bir adres, <code>5173</code> gibi yalnızca bir port, <code>C:\\site\\index.html</code> gibi bir dosya yolu ya da aranacak kelimeler yaz. <kbd>Esc</kbd> geçerli adresi geri getirir; açılır pencereler aynı panelde açılır.",
   "s15b.2": "Bir sayfa kamera, mikrofon, konum ve benzeri bir şey istediğinde adresin altında bir çubuk çıkar: <b>İzin Ver</b> ya da <b>İzin Verme</b> (o site için hatırlanır), ya da <b>Şimdi Değil</b>.",
   "s15b.3": "ObliChat'teki ve okuyucudaki bağlantılar ObliOne'ın tarayıcısında açılır; <kbd>Ctrl</kbd>+tıklama sistem tarayıcını açar.",
-  "s15b.4": "<kbd>Ctrl+Shift+F</kbd> ile <b>Dosyalar</b>'ı aç. Dosyaya tıklarsan okuyucuda açılır. <b>Varsayılan Uygulamayla Aç</b> seçeneği, yolu kopyalamak veya terminale eklemek için sağ tıkla. Programlar ve betikler çalıştırılmadan önce onay ister. Süzgeç yalnızca açtığın klasörlerde arar.",
+  "s15b.4": "<kbd>Ctrl+Shift+F</kbd> ile <b>Dosyalar</b>'ı aç. Dosyaya tıklarsan okuyucuda açılır. <b>Varsayılan Uygulamayla Aç</b> seçeneği, yolu kopyalamak veya terminale eklemek için sağ tıkla (yol tırnak içinde eklenir, tuhaf bir dosya adı komut olarak çalışmaz). Resim, PDF, metin ya da kayıt olmayan her dosya önce sorar; programlar ve betikler daha güçlü bir uyarı verir. Süzgeç yalnızca açtığın klasörlerde arar.",
   "s15b.5": "Okuyucu Markdown'ı <b>Önizleme</b> ya da <b>Kaynak</b> olarak, kodu renkli ve satır numaralı gösterir. Görseller görsel görüntüleyicide açılır: <kbd>←</kbd> <kbd>→</kbd> ile klasörde gez, tekerlekle yakınlaştır, <kbd>0</kbd> sığdırır, <kbd>1</kbd> gerçek boyut; <b>Görseli Kopyala</b>, <b>Farklı Kaydet…</b>, <b>Klasörde Göster</b>.",
   "s15b.tip": "Ajanlar da tarayıcıyı kullanabilir (16); böylece az önce değiştirdikleri sayfayı kontrol ederler. Yalnızca kendi sekmelerindeki tarayıcıyı kullanırlar, senin başka yerde açtığını asla. Sayfalar bilgisayarında program başlatamaz: yalnızca web, dosya, e-posta ve telefon bağlantılarına izin verilir.",
   "k.browser": "Tarayıcı paneli",
