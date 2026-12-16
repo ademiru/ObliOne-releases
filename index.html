@@ -550,6 +550,8 @@
     *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition: none !important; }
     .brain { animation: none !important; background-position: calc(var(--cell) * -8) 50%; }
   }
+  .release-guide { margin: 16px 0 0; font-size: 13px; color: var(--muted); }
+  .release-guide a:hover { color: var(--fg-strong); text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -584,6 +586,7 @@
       </a>
       <a class="kbdhint" href="#get"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> <span data-i18n="hero.more">everything else</span></a>
     </div>
+    <p class="release-guide"><a href="docs.html#settings" data-i18n="release.theme">v0.9.0 · Preview five themes</a> · <a href="docs.html#fallback" data-i18n="release.route">Set up model fallbacks</a></p>
     <p class="try pixel"><span data-i18n="hero.try">Try it</span><b data-i18n="hero.tryHint">click spaces, tabs, panes and +</b></p>
 
     <div class="stage">
@@ -688,7 +691,7 @@
       <div class="key"><canvas class="pix" data-icon="branch"></canvas><div class="combo"><kbd>↑</kbd><kbd>Push</kbd></div><h3 data-i18n="key.git">Git that needs no git</h3><p data-i18n="key.git.d">Connect GitHub with a click. Changes read like a story, publish with one button.</p></div>
       <div class="key"><canvas class="pix" data-icon="globe"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>B</kbd></div><h3 data-i18n="key.browser">A browser beside the code</h3><p data-i18n="key.browser.d">Your dev server opens in a pane next to the agent building it, and agents can drive it.</p></div>
       <div class="key"><canvas class="pix" data-icon="gauge"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>U</kbd></div><h3 data-i18n="key.usage">Usage, before it runs out</h3><p data-i18n="key.usage.d">Claude and ChatGPT limits in the sidebar, with a warning before a window closes.</p></div>
-      <div class="key"><canvas class="pix" data-icon="star"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>,</kbd></div><h3 data-i18n="key.yours">Yours</h3><p data-i18n="key.yours.d">OLED black or Pastel, the lit pane edge, fonts, launchers. Updates arrive inside the app.</p></div>
+      <div class="key"><canvas class="pix" data-icon="star"></canvas><div class="combo"><kbd>Ctrl</kbd><kbd>,</kbd></div><h3 data-i18n="key.yours">Yours</h3><p data-i18n="key.yours.d">Preview OLED, Pastel, Atlas, Grove or Paper across your workspace. Drag the sidebar edge to make more room for your work.</p></div>
       <div class="key"><canvas class="pix" data-icon="undo"></canvas><div class="combo"><kbd>/rewind</kbd></div><h3 data-i18n="key.undo">Undo a turn</h3><p data-i18n="key.undo.d">Didn't like what a turn did? Roll it back and every file returns byte for byte. Redo is one click, and the agent is told.</p></div>
       <div class="key"><canvas class="pix" data-icon="comment"></canvas><div class="combo"><kbd data-i18n="kbd.comment">Comment</kbd></div><h3 data-i18n="key.comment">Comment on the diff</h3><p data-i18n="key.comment.d">Leave notes on lines in Changes or Compare. They reach the agent as one message.</p></div>
       <div class="key"><canvas class="pix" data-icon="compare"></canvas><div class="combo"><kbd data-i18n="kbd.compare">Compare</kbd></div><h3 data-i18n="key.compare">Compare, then merge</h3><p data-i18n="key.compare.d">Run one task in several workspaces, check each with one command, merge the smallest change that passes.</p></div>
@@ -798,7 +801,9 @@ const TR = {
   "key.usage": "Kullanım, bitmeden önce",
   "key.usage.d": "Claude ve ChatGPT limitleri kenar çubuğunda; bir pencere kapanmadan önce uyarı gelir.",
   "key.yours": "Tamamen senin",
-  "key.yours.d": "OLED siyah ya da Pastel, ışıklı panel kenarı, yazı tipleri, başlatıcılar. Güncellemeler uygulamanın içine gelir.",
+  "key.yours.d": "OLED, Pastel, Atlas, Koru veya Kâğıt temasını çalışma alanında önizle. Sol panelin kenarını sürükleyerek işine daha çok yer aç.",
+  "release.theme": "v0.9.0 · Beş temayı keşfet",
+  "release.route": "Biterse kurallarını ayarla",
   "key.undo": "Turu geri al",
   "key.undo.d": "Bir turun yaptığını beğenmedin mi? Geri al, her dosya bayt bayt eski hâline döner. Yinele tek tık, ajana da haber verilir.",
   "key.comment": "Farka yorum yaz",
