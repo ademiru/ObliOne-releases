@@ -239,7 +239,10 @@
   .srow.on { background: var(--raise-2); color: var(--fg-strong); font-weight: 500; }
   .srow .br { margin-left: auto; font: 400 10.5px var(--mono); color: var(--faint); }
   .badge { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 6px; color: #000; font: 700 8.5px var(--ui); }
-  .arow { display: flex; align-items: center; gap: 9px; height: 28px; margin-left: 18px; padding: 0 8px 0 12px; border-left: 1px solid var(--line-strong); color: var(--muted); font-size: 12.5px; }
+  .space-example { padding: 5px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--raise); margin-bottom: 8px; }
+  .sbm .srow { font-weight: 600; }
+  .sbm .badge { width: 17px; height: 13px; border-radius: 2px; clip-path: polygon(0 0,42% 0,55% 18%,100% 18%,100% 100%,0 100%); }
+  .arow { display: flex; align-items: center; gap: 9px; height: 28px; padding: 0 8px 0 12px; color: var(--muted); font-size: 12.5px; }
   .arow .act { margin-left: auto; font-size: 11px; color: var(--faint); white-space: nowrap; }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; }
   .dot.working { background: var(--working); animation: pulse 1.2s ease-in-out infinite; }
@@ -251,12 +254,10 @@
   .legend .dot { transform: translateY(-1px); }
   .legend b { color: var(--fg-strong); font-weight: 600; font-size: 13.5px; }
   .legend span { color: var(--muted); font-size: 13px; }
-  /* sidebar tree: an ObliChat's topics hang one step in; the open one wears a bar on the guide */
-  .trow { position: relative; display: flex; align-items: center; gap: 8px; height: 26px; margin-left: 46px; padding: 0 8px 0 12px; border-left: 1px solid var(--line-strong); color: var(--muted); font-size: 12px; }
+  .trow { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px 0 28px; border-radius: 6px; color: var(--muted); font-size: 12px; }
   .trow .act { margin-left: auto; font-size: 11px; color: var(--faint); white-space: nowrap; }
   .trow .dot { width: 6px; height: 6px; }
-  .trow.on { color: var(--fg-strong); font-weight: 500; }
-  .trow.on::before { content: ""; position: absolute; left: -1.5px; top: 6px; width: 2px; height: 14px; border-radius: 1px; background: var(--primary); }
+  .trow.on { color: var(--fg-strong); background: var(--raise-2); font-weight: 500; }
   .trow.fold { color: var(--faint); font-size: 11.5px; }
   .srow .sum { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; color: var(--done); font-size: 11px; }
   .bro .perm { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
@@ -452,7 +453,7 @@
   </header>
 
   <section class="dhero">
-    <p class="eyebrow pixel"><i></i><span data-i18n="hero.eyebrow">Docs · v0.9.1</span></p>
+    <p class="eyebrow pixel"><i></i><span data-i18n="hero.eyebrow">Docs · v0.10.0</span></p>
     <h1 data-i18n="hero.title">Learn ObliOne in one <span class="lit-word">sitting</span>.</h1>
     <p class="sub" data-i18n="hero.sub">Short, ordered guides for every feature. Each one says what it is, why you'd want it and how to do it in a few steps. New to coding agents? The glossary at the end explains the words.</p>
     <div class="cta">
@@ -524,14 +525,14 @@
         </ol>
         <div class="mock row2" aria-hidden="true">
           <div class="card term">
-            <div class="l c-dim" data-i18n="m.inst0">ObliOne Setup · Installing ObliOne 0.9.1</div>
+            <div class="l c-dim" data-i18n="m.inst0">ObliOne Setup · Installing ObliOne 0.10.0</div>
             <div class="l"><span class="c-ok">✓</span> ObliOne <span class="c-dim" data-i18n="m.inst1">files, shortcuts, the web view · 9 s</span></div>
             <div class="l"><span class="c-acc">●</span> omp <span class="c-dim" data-i18n="m.inst2">the coding agent</span></div>
             <div class="l"><span class="c-cy">›</span> <span class="caret"></span></div>
           </div>
           <div class="toast">
-            <strong data-i18n="m.upd.t">ObliOne 0.9.1 is ready</strong>
-            <span data-i18n="m.upd.d">You have 0.9.0. Your spaces, tabs and chats stay through an update.</span>
+            <strong data-i18n="m.upd.t">ObliOne 0.10.0 is ready</strong>
+            <span data-i18n="m.upd.d">You have 0.9.4. Your spaces, tabs and chats stay through an update.</span>
             <div class="acts"><span data-i18n="m.upd.go">Update and restart</span><span data-i18n="m.later">Later</span></div>
           </div>
         </div>
@@ -601,20 +602,22 @@
       <!-- 04 Sidebar -->
       <section class="doc" id="sidebar">
         <div class="dh"><canvas class="num" data-n="04"></canvas><div><span class="kick pixel" data-i18n="g.work">Your workspace</span><h2 data-i18n="t.sidebar">The sidebar</h2></div></div>
-        <p class="what" data-i18n="s4.what">One tree of everything that is going on: each space, the agents working in it, and the topics of each ObliChat.</p>
+        <p class="what" data-i18n="s4.what">Each folder has a card with its agents and recent topics. Group related folders or collapse the sidebar to make more room for your work.</p>
         <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s4.why">See at a glance who is busy, who finished and who needs you, and get there with one click or a few keys.</p></div>
         <div class="mock row2" aria-hidden="true">
           <div class="card sbm">
-            <div class="jump"><span data-i18n="m.jump">Jump to…</span><kbd>Ctrl Shift P</kbd></div>
+            <div class="jump"><span data-i18n="m.jump">Search everywhere</span><kbd>Ctrl Shift P</kbd></div>
             <div class="side-head" data-i18n="m.spaces">Spaces</div>
-            <div class="srow"><span class="badge" style="background:var(--pink)">SH</span><span>shop</span><span class="br">main<span style="color:var(--working)">*</span></span></div>
+            <div class="space-example">
+            <div class="srow"><span class="badge" style="background:var(--pink)"></span><span>shop</span><span class="br">main<span style="color:var(--working)">*</span></span></div>
             <div class="arow"><i class="dot blocked"></i>Claude Code<span class="act" data-i18n="m.needs">needs you</span></div>
             <div class="arow"><i class="dot working"></i>ObliChat<span class="act">2 dk</span></div>
             <div class="trow on"><span data-i18n="m.t1">Checkout rounding</span><i class="dot working"></i><span class="act">2 dk</span></div>
             <div class="trow"><span data-i18n="m.t2">Login redirect</span><span class="act">1 sa</span></div>
             <div class="trow fold"><span data-i18n="m.t3">› 2 older topics</span></div>
             <div class="trow fold"><span data-i18n="m.t4">› History</span><span class="act">5</span></div>
-            <div class="srow"><span class="badge" style="background:var(--cyan)">AS</span><span>astar</span><span class="br">perf</span><span class="sum"><i class="dot done"></i>1</span></div>
+            </div>
+            <div class="srow space-example"><span class="badge" style="background:var(--cyan)"></span><span>astar</span><span class="br">perf</span><span class="sum"><i class="dot done"></i>1</span></div>
           </div>
           <div class="legend">
             <span class="pixel c-dim" data-i18n="m.dots">Sidebar dots</span>
@@ -629,12 +632,12 @@
         <ol class="steps">
           <li data-i18n="s4.resize">Drag the right edge of the sidebar to resize it from 180 to 420 px. ObliOne remembers the width. Double-click the edge to restore 248 px.</li>
           <li data-i18n="s4.1">Click a space to show it. Its agents sit under it with what they work on and for how long; the ones waiting on you come first, with their question on a second line. Click an agent to go to it.</li>
-          <li data-i18n="s4.2">Rest the pointer on a space: the caret folds its agents away and <b>×</b> closes the space (the folder stays). A folded space sums up what it hides: a pink dot for agents waiting on you, a green one for finished agents, a count for working ones.</li>
-          <li data-i18n="s4.3">An ObliChat lists its topics under it, newest first. The open topic of the chat you are in is marked with a bar. Older topics fold behind <b>… older topics</b>; closed ones wait in <b>History</b> (<b>Open again</b> or <b>Delete for good</b>). The <b>+</b> on a chat's row starts a new topic.</li>
+          <li data-i18n="s4.2">Click the arrow to fold a card. Drag a card between two spaces to reorder it. To create a group, hold it over another space until the group hint appears, then drop it and enter a name. <b>Remove group</b> keeps its spaces.</li>
+          <li data-i18n="s4.3">Click <b>+</b> next to a chat for a new topic. Two topics stay in view by default. Expand the list to see the rest. If ObliChat suggests moving older topics to <b>History</b>, you can leave them open or move them and reopen them later.</li>
           <li data-i18n="s4.4">On a topic: double-click or <kbd>F2</kbd> renames it, <kbd>Delete</kbd> or a middle-click closes it into History. A topic that is still working can't be closed.</li>
           <li data-i18n="s4.5">Drive it from the keyboard: <kbd>↑</kbd> <kbd>↓</kbd> move between rows, <kbd>→</kbd> opens a space or a fold (or steps into it), <kbd>←</kbd> closes it (or steps out to its parent), <kbd>Home</kbd> <kbd>End</kbd> jump to the ends.</li>
         </ol>
-        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s4.tip"><b>Ports</b> lists the local servers your terminals printed; a click opens one in a browser beside them. Right-click the empty part of the list to show or hide every space's agents at once. With the sidebar collapsed (<kbd>Ctrl+Shift+S</kbd>), rest the pointer on the rail and it slides open over your panes.</p></div>
+        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s4.tip">Press <kbd>Ctrl+Shift+S</kbd> to collapse the sidebar. Hover over a letter or group to preview its contents. Pin the preview to keep it open, or press <kbd>Esc</kbd> to dismiss it. <b>Ports</b> opens local servers in a browser pane.</p></div>
         <div class="keyrow"><span class="pixel" data-i18n="l.keys">Keys</span><span><kbd>↑ ↓ ← →</kbd> <span data-i18n="k.tree">Move, open, close</span></span><span><kbd>F2</kbd> <span data-i18n="k.rename">Rename topic</span></span><span><kbd>Delete</kbd> <span data-i18n="k.closeTopic">Close topic</span></span><span><kbd>Ctrl+Shift+S</kbd> <span data-i18n="k.sidebar">Sidebar</span></span></div>
       </section>
 
@@ -699,8 +702,8 @@
         <span class="how pixel" data-i18n="l.how">How to</span>
         <ol class="steps">
           <li data-i18n="s6.1">Click the model chip under the box. If the model can think longer or shorter, the <b>Reasoning effort</b> card opens first: drag the slider, click a point, or use the arrow keys. <b>Back to …</b> returns to the middle level.</li>
-          <li data-i18n="s6.2">Click the model line on the card to see every model. <b>Search every model</b> looks in all programs at once; <kbd>Enter</kbd> picks the first match.</li>
-          <li data-i18n="s6.3">The rail on the left is <b>where it runs</b>: <b>ObliChat</b> (omp, with the accounts you connected), <b>Claude Code</b> (your Claude plan), <b>Codex</b> (its own sign-in) and any other agent you installed (see 09). Models sit under the account that pays for them, grouped by family, each with its maker's logo.</li>
+          <li data-i18n="s6.2">Click the model name to open the picker. Search across agents, or click the star next to a model and use <b>Favorites</b> to show just your saved models.</li>
+          <li data-i18n="s6.3">The cards at the top select the agent: <b>ObliChat</b> uses the accounts you connected to omp, <b>Claude Code</b> uses your Claude plan, and <b>Codex</b> uses its own sign-in. Installed ACP agents appear here too (see 09).</li>
           <li data-i18n="s6.4">Picking another model of the same program changes it in place. Picking another program mid-chat adds a divider, and the new program gets the conversation so far with your next message. Each program keeps its own session per topic, so switching back picks up where it was.</li>
         </ol>
         <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s6.tip">Levels run from <b>Off</b> and <b>Minimal</b> through <b>Low</b>, <b>Medium</b> and <b>High</b> to <b>Extra high</b> and <b>Max</b>; each program offers the ones its model supports. A model missing from the list usually means its account isn't connected yet: the omp tab has <b>Accounts…</b> and <b>If it runs out…</b> links right there.</p></div>
@@ -785,7 +788,7 @@
         </div>
         <span class="how pixel" data-i18n="l.how">How to</span>
         <ol class="steps">
-          <li data-i18n="s9.1">Install the agent the usual way, for example <code>npm i -g @google/gemini-cli</code>. <b>Settings → Agents → ACP agents</b> then says <b>In ObliChat</b>, and it appears on the model picker's rail.</li>
+          <li data-i18n="s9.1">Install the agent the usual way, for example <code>npm i -g @google/gemini-cli</code>. <b>Settings → Agents → ACP agents</b> then says <b>In ObliChat</b>, and it appears on the model picker's top row.</li>
           <li data-i18n="s9.2">Something not on the list? <b>Add an ACP agent</b>: give it a <b>Name</b> and the <b>Command</b> that starts it, then <b>Add agent</b>.</li>
           <li data-i18n="s9.3">To run it on another machine, also fill <b>SSH host</b> (<code>user@host</code> or a name from your <code>~/.ssh/config</code>) and the <b>Folder</b> it works in there, starting with <code>/</code> or <code>~</code>. ssh signs in with your key and never asks for a password, and the agent must already be signed in on that machine.</li>
           <li data-i18n="s9.4">Local models: start Ollama, LM Studio or llama.cpp. omp finds them at their usual addresses by itself; <b>Settings → Agents → Local models</b> shows what it found. Change an address only for another machine or port. Their models appear under <b>ObliChat</b> in the picker.</li>
@@ -1189,7 +1192,7 @@ const TR = {
   "nav.download": "İndir",
   "nav.releases": "Sürümler",
   "footer.releases": "sürümler",
-  "hero.eyebrow": "Belgeler · v0.9.1",
+  "hero.eyebrow": "Belgeler · v0.10.0",
   "hero.title": 'ObliOne\'ı <span class="lit-word">tek oturuşta</span> öğren.',
   "hero.sub": "Her özellik için kısa, sıralı rehberler. Her biri ne olduğunu, neden işine yarayacağını ve birkaç adımda nasıl yapılacağını anlatır. Kodlama ajanlarında yeni misin? Sondaki sözlük kelimeleri açıklar.",
   "hero.start": "3 dakikada başla",
@@ -1251,11 +1254,11 @@ const TR = {
   "s1.2": "Farklı bir şey mi istiyorsun? <b>Seçenekler</b>'den <b>Konum</b>'u (normalde <code>%LOCALAPPDATA%\\ObliOne</code>), <b>Masaüstüne kısayol koy</b>'u ve <b>omp'yi de kur</b>'u ayarla: tek dosya, Bun ya da Node.js gerekmez.",
   "s1.3": "Kurulum her adımı, önce ObliOne sonra omp, süresiyle gösterir. <b>ObliOne hazır</b> deyince <b>ObliOne'ı aç</b>'a bas. Kısa bir giriş oynar (herhangi bir tuş geçer), ardından nasıl çalışacağını seçersin.",
   "s1.4": "Güncellemeler sana gelir: ObliOne açıldıktan kısa süre sonra ve 6 saatte bir denetler; yeni sürüm hazır olunca bir bildirim çıkar. Sen <b>Güncelle ve Yeniden Başlat</b>'a tıklamadan hiçbir şey kurulmaz. Kendin denetlemek için: <b>Ayarlar → Genel → Güncellemeler → Güncellemeleri Denetle</b>.",
-  "m.inst0": "ObliOne Kurulumu · ObliOne 0.9.1 kuruluyor",
+  "m.inst0": "ObliOne Kurulumu · ObliOne 0.10.0 kuruluyor",
   "m.inst1": "dosyalar, kısayollar, web görünümü · 9 sn",
   "m.inst2": "kodlama ajanı",
-  "m.upd.t": "ObliOne 0.9.1 hazır",
-  "m.upd.d": "Sendeki sürüm: 0.9.0. Alanların, sekmelerin ve sohbetlerin güncellemede yerinde kalır.",
+  "m.upd.t": "ObliOne 0.10.0 hazır",
+  "m.upd.d": "Sendeki sürüm: 0.9.4. Alanların, sekmelerin ve sohbetlerin güncellemede yerinde kalır.",
   "m.upd.go": "Güncelle ve Yeniden Başlat",
   "m.later": "Sonra",
   "s1.tip": "omp isteğe bağlıdır: Claude Code, Codex ve her kabuk onsuz da çalışır. omp kurulamadıysa ObliOne açılışta yeniden önerir (ya da <b>Ayarlar → Genel → Omp'yi Kur…</b>). Bir şey ters giderse yarım iş kalmaz: <b>Tekrar dene</b>, ya da bildirmek için <b>Ayrıntıları kopyala</b>. ObliOne'ı kaldırmak için kurulumu çalıştırıp <b>Kaldır</b>'a bas: omp'nin ve verisinin (<code>~\\.omp</code>: ayarlar, oturum açmalar, oturumlar) de silinip silinmeyeceğini sorar.",
@@ -1308,10 +1311,10 @@ const TR = {
   "k.wait": "Bekleyen bir ajana atla",
 
   // 04
-  "s4.what": "Olup biten her şeyin tek ağacı: her alan, içinde çalışan ajanlar ve her ObliChat'in konuları.",
+  "s4.what": "Her klasörün kartında o alandaki ajanları ve son konuları görürsün. İlgili klasörleri gruplayabilir, çalışırken daha fazla yer açmak için kenar çubuğunu daraltabilirsin.",
   "s4.resize": "Sol panelin sağ kenarını sürükleyerek genişliği 180–420 px arasında ayarla. ObliOne bu genişliği hatırlar. Kenara çift tıklayarak 248 px'e dön.",
   "s4.why": "Kimin meşgul olduğunu, kimin bitirdiğini ve kimin seni beklediğini bir bakışta gör; tek tıkla ya da birkaç tuşla oraya git.",
-  "m.jump": "Her Şeye Atla…",
+  "m.jump": "Her yerde ara",
   "m.spaces": "Alanlar",
   "m.needs": "Seni Bekliyor",
   "m.t1": "Ödeme yuvarlaması",
@@ -1325,11 +1328,11 @@ const TR = {
   "m.d.e": "Başarısız", "m.d.e2": "bir sorunla durdu",
   "m.d.i": "Boşta", "m.d.i2": "çalışan bir şey yok",
   "s4.1": "Bir alanı göstermek için ona tıkla. Ajanları altında, ne üzerinde çalıştıkları ve ne zamandır çalıştıklarıyla durur; seni bekleyenler en üstte, soruları ikinci satırda. Bir ajana gitmek için tıkla.",
-  "s4.2": "İmleci bir alanın üzerinde beklet: ok ajanlarını katlar, <b>×</b> alanı kapatır (klasör kalır). Katlı bir alan gizlediğini özetler: seni bekleyen ajanlar için pembe, bitenler için yeşil nokta, çalışanlar için bir sayı.",
-  "s4.3": "Bir ObliChat konularını altında, yeniden eskiye listeler. İçinde olduğun sohbetin açık konusu bir çubukla işaretlenir. Eski konular <b>… eski konu</b> altında katlanır; kapatılanlar <b>Geçmiş</b>'te bekler (<b>Yeniden Aç</b> ya da <b>Kalıcı Olarak Sil</b>). Sohbet satırındaki <b>+</b> yeni bir konu başlatır.",
+  "s4.2": "Kartı katlamak için oka tıkla. Sıralamayı değiştirmek için kartı iki alanın arasına sürükle. Grup kurmak için kartı başka bir alanın üzerinde gruplama önerisi çıkana kadar tut, bırak ve adını yaz. <b>Grubu Kaldır</b> alanları silmez.",
+  "s4.3": "Yeni konu için sohbetin yanındaki <b>+</b> düğmesine tıkla. Varsayılan olarak iki konu görünür. Diğerleri için listeyi genişlet. ObliChat eski konuları <b>Geçmiş</b>’e taşımayı önerirse açık bırakabilir ya da taşıyıp sonra yeniden açabilirsin.",
   "s4.4": "Bir konuda: çift tıklama ya da <kbd>F2</kbd> yeniden adlandırır, <kbd>Delete</kbd> ya da orta tık onu Geçmiş'e kapatır. Hâlâ çalışan bir konu kapatılamaz.",
   "s4.5": "Klavyeyle kullan: <kbd>↑</kbd> <kbd>↓</kbd> satırlar arasında gezer, <kbd>→</kbd> bir alanı ya da katlanmış listeyi açar (ya da içine girer), <kbd>←</kbd> kapatır (ya da üst satıra çıkar), <kbd>Home</kbd> <kbd>End</kbd> uçlara atlar.",
-  "s4.tip": "<b>Portlar</b> terminallerinin yazdığı yerel sunucuları listeler; tıklayınca onları yanlarında bir tarayıcıda açar. Tüm alanların ajanlarını bir kerede göstermek ya da gizlemek için listenin boş yerine sağ tıkla. Kenar çubuğu daraltılmışken (<kbd>Ctrl+Shift+S</kbd>) imleci şeridin üzerinde beklet; panellerin üstünde açılır.",
+  "s4.tip": "<kbd>Ctrl+Shift+S</kbd> ile kenar çubuğunu daralt. Önizleme için bir harfin veya grubun üzerine gel. Açık kalması için önizlemeyi sabitle, kapatmak için <kbd>Esc</kbd> tuşuna bas. <b>Portlar</b> yerel sunucuları tarayıcı panelinde açar.",
   "k.tree": "Gez, aç, kapat",
   "k.rename": "Konuyu yeniden adlandır",
   "k.closeTopic": "Konuyu kapat",
@@ -1372,8 +1375,8 @@ const TR = {
   "m.effHint": "Titiz",
   "m.effBack": "Orta seviyesine dön",
   "s6.1": "Kutunun altındaki model çipine tıkla. Model daha uzun ya da kısa düşünebiliyorsa önce <b>Düşünme Seviyesi</b> kartı açılır: kaydırıcıyı sürükle, bir noktaya tıkla ya da ok tuşlarını kullan. <b>… seviyesine dön</b> ortadaki seviyeye döndürür.",
-  "s6.2": "Tüm modelleri görmek için karttaki model satırına tıkla. <b>Tüm modellerde ara</b> bütün programlarda birden arar; <kbd>Enter</kbd> ilk eşleşmeyi seçer.",
-  "s6.3": "Soldaki şerit <b>çalıştığı yer</b>dir: <b>ObliChat</b> (bağladığın hesaplarla omp), <b>Claude Code</b> (Claude aboneliğin), <b>Codex</b> (kendi girişiyle) ve kurduğun diğer ajanlar (bkz. 09). Modeller ücretini ödeyen hesabın altında, ailelerine göre gruplanmış, her biri yapımcısının logosuyla durur.",
+  "s6.2": "Seçiciyi açmak için model adına tıkla. Tüm ajanlarda arama yapabilir veya modelin yanındaki yıldıza tıklayarak onu kaydedebilirsin. Yalnızca kaydettiklerini görmek için <b>Favoriler</b>’i aç.",
+  "s6.3": "Üstteki kartlardan ajanı seç: <b>ObliChat</b> omp’ye bağladığın hesapları, <b>Claude Code</b> Claude aboneliğini, <b>Codex</b> kendi oturumunu kullanır. Kurduğun ACP ajanları da burada görünür (bkz. 09).",
   "s6.4": "Aynı programın başka bir modelini seçmek onu yerinde değiştirir. Sohbetin ortasında başka bir program seçmek araya bir ayraç koyar; yeni program bir sonraki mesajınla birlikte şimdiye kadarki sohbeti alır. Her program her konuda kendi oturumunu tutar; geri döndüğünde kaldığı yerden devam eder.",
   "s6.tip": "Seviyeler <b>Kapalı</b> ve <b>Minimum</b>'dan <b>Düşük</b>, <b>Orta</b> ve <b>Yüksek</b>'e, oradan <b>Çok Yüksek</b> ve <b>Maksimum</b>'a uzanır; her program kendi modelinin desteklediklerini sunar. Listede olmayan bir model genelde hesabının henüz bağlanmadığı anlamına gelir: omp sekmesinde hemen orada <b>Hesaplar…</b> ve <b>Biterse…</b> bağlantıları var.",
 
@@ -1430,7 +1433,7 @@ const TR = {
   "m.notInst2": "Kurulu değil: npm i -g opencode-ai",
   "m.missing": "Yok",
   "m.ollama": "3 model: qwen3, gemma3, llama3.3",
-  "s9.1": "Ajanı her zamanki yoldan kur, örneğin <code>npm i -g @google/gemini-cli</code>. Ardından <b>Ayarlar → Ajanlar → ACP Ajanları</b> onu <b>ObliChat'te</b> diye gösterir ve model seçicinin şeridinde belirir.",
+  "s9.1": "Ajanı her zamanki yoldan kur, örneğin <code>npm i -g @google/gemini-cli</code>. Ardından <b>Ayarlar → Ajanlar → ACP Ajanları</b> onu <b>ObliChat'te</b> diye gösterir ve model seçicinin üst sırasında belirir.",
   "s9.2": "Listede olmayan bir şey mi? <b>ACP Ajanı Ekle</b>: bir <b>Ad</b> ve onu başlatan <b>Komut</b>'u gir, sonra <b>Ajan Ekle</b>.",
   "s9.3": "Başka bir makinede çalıştırmak için <b>SSH sunucusu</b>'nu (<code>user@host</code> ya da <code>~/.ssh/config</code>'teki bir ad) ve orada çalışacağı, <code>/</code> ya da <code>~</code> ile başlayan <b>klasör</b>'ü de doldur. ssh anahtarınla girer, asla parola sormaz; ajanın o makinede zaten giriş yapmış olması gerekir.",
   "s9.4": "Yerel modeller: Ollama, LM Studio ya da llama.cpp'yi başlat. omp onları her zamanki adreslerinde kendisi bulur; <b>Ayarlar → Ajanlar → Yerel Modeller</b> bulduklarını gösterir. Adresi yalnızca başka bir makine ya da port için değiştir. Modelleri seçicide <b>ObliChat</b> altında belirir.",
