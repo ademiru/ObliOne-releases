@@ -1,5 +1,7 @@
 /* Language, theme, the station's switches, the window's views, the newest release. */
 const TR = {
+  news: "Uzun sohbetlerde kaydırma daha akıcı. Proje izinlerini gözden geçir, push öncesinde anahtar ve parola kontrolü yap.",
+  guide: "Güvenlik rehberi →",
   title: "ObliOne: her ajana bir oda",
   "nav.app": "Uygulama", "nav.what": "Neler yapar", "nav.docs": "Belgeler", "nav.rel": "Sürümler", "nav.get": "İndir", theme: "Gece ya da gündüz",
   h1: "Her ajana bir oda.",
@@ -10,7 +12,7 @@ const TR = {
   "win.h": "Aynı istasyon, pencere hâliyle.", "win.p": "Solda projelerin, ortada konuşma, sağda değişen dosyalar. Bu bir çizim değil, uygulamanın kendisi.",
   "v.work": "Konuşma ve plan", "v.work.d": "Ajan ilerledikçe her adım", "v.changes": "Değişiklikler", "v.changes.d": "Yerinde oku, commit'le, push'la", "v.processes": "Süreçler", "v.processes.d": "Portlar, bellek ve durdurma düğmesi", "v.palette": "Her yerde ara", "v.palette.d": "Proje, sekme ya da ajan",
   "six.h": "İstasyonda bir gün.", "six.p": "Ajanların tek yerde toplanınca elle yapmayı bırakacağın altı şey.",
-  s1: "Kimse istemiyorsa ışıklar söner", "s1.d": "On dakikadır dokunmadığın sohbet uykuya geçer. Açtığında konuşma kaldığı yerden sürer.",
+  s1: "Kimse istemiyorsa ışıklar söner", "s1.d": "Uyuyan sohbeti ajanı başlatmadan oku. Yazmaya başladığında ajan kaldığı yerden devam eder.",
   s2: "Haber seni bulur", "s2.d": "ObliOne açıkken pencerenin altında tek satır. Başka uygulamadayken ekranın köşesinde küçük bir kart, yazdığını hiç bölmez.",
   s3: "Projesiz de konuş", "s3.d": "Hızlı bir soru için klasör gerekmez. Sohbeti tek başına başlat, proje çıkınca seçersin.",
   s4: "İşi devret", "s4.d": "Bir planın hakkı bitince sıradaki ajan işi bütün konuşmasıyla devralır. Yedeklerini önceden sıraya koy.",

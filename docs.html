@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#000000">
 <meta property="og:title" data-i18n-attr="content:title" content="ObliOne Docs: every feature, step by step">
 <meta property="og:description" data-i18n-attr="content:desc" content="Short, ordered guides for every ObliOne feature: install, the sidebar, ObliChat, models and effort, accounts, other agents, fallbacks, usage limits, handoffs, terminals, git and parallel agents, the built-in browser, agent tools, Stay awake and settings.">
-<link rel="icon" href="icon.png">
+<link rel="icon" href="icon.png?v=13">
 <link rel="stylesheet" href="site.css">
 <script>try{const t=localStorage.getItem("oblione.site.theme");document.documentElement.dataset.theme=t==="paper"?"paper":"oled"}catch{}</script>
 <style>
@@ -452,7 +452,10 @@
 </head>
 <body>
 <header class="bar">
-  <a class="brand" href="./" aria-label="ObliOne"><svg viewBox="0 0 40 32" fill="none" aria-hidden="true"><circle cx="20" cy="16" r="11.5" stroke="var(--fg-strong)" stroke-width="1.5"/><path d="M9 17C-5 28 8 26 22 19S45 5 30 9" stroke="var(--violet)" stroke-width="1.7" stroke-linecap="round"/><circle cx="35" cy="8.5" r="2" fill="var(--cyan)"/><circle cx="10" cy="23.5" r="1.8" fill="var(--done)"/></svg><span>ObliOne</span></a>
+  <a class="brand" href="./" aria-label="ObliOne"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="20 96 472 320"><defs><clipPath id="f"><rect x="0" y="256" width="512" height="256"/></clipPath>
+<mask id="p"><rect width="512" height="512" fill="#fff"/><g clip-path="url(#f)"><path d="M19 256A237 87 0 1 0 493 256A237 87 0 1 0 19 256ZM92 256A164 20 0 1 0 420 256A164 20 0 1 0 92 256Z" fill="#000" fill-rule="evenodd"/></g><circle cx="256" cy="256" r="86" fill="#000"/></mask>
+<mask id="b"><rect width="512" height="512" fill="#fff"/><path d="M0 0H512V256H0Z" fill="none"/><g clip-path="url(#t)"><circle cx="256" cy="256" r="161" fill="#000"/></g></mask><clipPath id="t"><rect width="512" height="256"/></clipPath></defs>
+<g transform="rotate(-24 256 256)"><circle cx="256" cy="256" r="146" fill="var(--fg-strong)" mask="url(#p)"/><path d="M34 256A222 72 0 1 0 478 256A222 72 0 1 0 34 256ZM77 256A179 35 0 1 0 435 256A179 35 0 1 0 77 256Z" fill="var(--violet)" fill-rule="evenodd" mask="url(#b)"/></g></svg><span>ObliOne</span></a>
   <nav><a href="./" data-i18n="nav.home">Home</a><a href="docs.html" aria-current="page" data-i18n="nav.docs">Docs</a><a href="https://github.com/ademiru/ObliOne-releases/releases" data-i18n="nav.releases">Releases</a></nav>
   <span class="fill"></span>
   <button class="tool" id="theme" data-i18n-attr="aria-label:theme" aria-label="Day or night"><canvas width="9" height="9"></canvas></button>
@@ -497,10 +500,11 @@
         <a href="#awake"><span class="n">17</span><span data-i18n="t.awake">Stay awake</span></a>
         <a href="#performance"><span class="n">18</span><span data-i18n="t.perf">Sleep &amp; processes</span></a>
         <span class="grp pixel" data-i18n="g.ref">Reference</span>
-        <a href="#settings"><span class="n">19</span><span data-i18n="t.settings">Settings tour</span></a>
-        <a href="#keys"><span class="n">20</span><span data-i18n="t.keys">Keyboard shortcuts</span></a>
-        <a href="#faq"><span class="n">21</span><span data-i18n="t.faq">FAQ &amp; troubleshooting</span></a>
-        <a href="#glossary"><span class="n">22</span><span data-i18n="t.gloss">Plain-language glossary</span></a>
+        <a href="#security"><span class="n">19</span><span data-i18n="t.security">Security</span></a>
+        <a href="#settings"><span class="n">20</span><span data-i18n="t.settings">Settings tour</span></a>
+        <a href="#keys"><span class="n">21</span><span data-i18n="t.keys">Keyboard shortcuts</span></a>
+        <a href="#faq"><span class="n">22</span><span data-i18n="t.faq">FAQ &amp; troubleshooting</span></a>
+        <a href="#glossary"><span class="n">23</span><span data-i18n="t.gloss">Plain-language glossary</span></a>
         <a class="home" href="./"><span class="n">←</span><span data-i18n="toc.home">Back to the home page</span></a>
       </div>
     </nav>
@@ -1048,7 +1052,7 @@
         <img class="shotdoc" data-shot="processes" width="1360" height="820" alt="ObliOne" loading="lazy">
         <span class="how pixel" data-i18n="l.how">How to</span>
         <ol class="steps">
-          <li data-i18n="s22.1">Nothing to do: a chat out of view and idle for 10 minutes goes to sleep. Open it and it wakes, with the whole conversation.</li>
+          <li data-i18n="s22.1">By default, eligible background chats sleep after 10 idle minutes. Read the history without waking the agent. Typing starts it again. Screenshots are stored beside the transcript to keep long chats light.</li>
           <li data-i18n="s22.2">Change the time or turn it off under <b>Settings → General → Performance</b>: 5, 10, 20 or 30 minutes.</li>
           <li data-i18n="s22.3"><b>Adapt to available memory</b> shortens the wait when RAM runs low: 2 minutes below 15% free, 1 minute below 8%.</li>
           <li data-i18n="s22.4">Click <b>Processes</b> at the foot of the sidebar to see running programs with their ports and memory. Search by project, port or PID, tick several and stop them together.</li>
@@ -1057,9 +1061,18 @@
       </section>
 
 
-      <!-- 18 Settings -->
+      <section class="doc" id="security">
+        <div class="dh"><canvas class="num" data-n="19"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.security">Security</h2></div></div>
+        <p class="what" data-i18n="sec.what">Open <b>Settings → Security</b> to review trusted projects, site permissions and blocked actions.</p>
+        <ol class="steps">
+          <li data-i18n="sec.1">Check a new project's hooks and tool servers before you trust it. You can revoke trust later.</li>
+          <li data-i18n="sec.2">Keep site prompts on so you can approve new sites before an agent uses your signed-in browser. Local pages are exempt.</li>
+          <li data-i18n="sec.3">If ObliOne flags a key or password during a commit or push, remove it from the changes. Rotate any secret that was shared.</li>
+        </ol>
+        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="sec.tip">With YOLO on, keep risky command prompts enabled for Claude and Codex in ObliChat. This check does not cover omp. Terminal agents use their own settings.</p></div>
+      </section>
       <section class="doc" id="settings">
-        <div class="dh"><canvas class="num" data-n="19"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.settings">Settings tour</h2></div></div>
+        <div class="dh"><canvas class="num" data-n="20"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.settings">Settings tour</h2></div></div>
         <p class="what" data-i18n="s18.what">Every preference in one place, saved automatically. Open it with <kbd>Ctrl+,</kbd> or from the bottom of the sidebar.</p>
         <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s18.why">Make ObliOne look and behave the way you like, and know where each switch lives.</p></div>
         <div class="setgrid">
@@ -1095,7 +1108,7 @@
 
       <!-- 19 Keys -->
       <section class="doc" id="keys">
-        <div class="dh"><canvas class="num" data-n="20"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.keys">Keyboard shortcuts</h2></div></div>
+        <div class="dh"><canvas class="num" data-n="21"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.keys">Keyboard shortcuts</h2></div></div>
         <p class="what" data-i18n="s19.what">Most app shortcuts use <kbd>Ctrl+Shift</kbd>. Some keys do different things depending on whether the chat, sidebar or another panel has focus.</p>
         <table class="ktable">
           <thead><tr><th data-i18n="kt.key">Keys</th><th data-i18n="kt.does">What it does</th><th data-i18n="kt.more">More in</th></tr></thead>
@@ -1137,7 +1150,7 @@
 
       <!-- 20 FAQ -->
       <section class="doc" id="faq">
-        <div class="dh"><canvas class="num" data-n="21"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.faq">FAQ &amp; troubleshooting</h2></div></div>
+        <div class="dh"><canvas class="num" data-n="22"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.faq">FAQ &amp; troubleshooting</h2></div></div>
         <p class="what" data-i18n="s20.what">The quick fixes for the questions people ask most.</p>
         <details class="faq"><summary data-i18n="f1.q">It says “omp isn't installed” or omp is not found</summary><div><p data-i18n="f1.a">Open <b>Settings → General</b> and click <b>Install omp…</b>. It takes a minute or two and needs no Bun. If you just installed omp some other way, restart ObliOne so it sees it. And remember: omp is optional; Claude Code, Codex and any shell work without it.</p></div></details>
         <details class="faq"><summary data-i18n="f2.q">Signing in to an AI account fails or never finishes</summary><div><p data-i18n="f2.a">In the sign-in window, use <b>Open the page again</b>, or <b>Copy link</b> and open it in your browser yourself. If a code is shown, <b>Copy code</b> and paste it on that page. If the provider asks questions first, choose <b>Sign in in a terminal</b>. Then press <b>Try again</b>.</p></div></details>
@@ -1153,7 +1166,7 @@
 
       <!-- 21 Glossary -->
       <section class="doc" id="glossary">
-        <div class="dh"><canvas class="num" data-n="22"></canvas><div><span class="kick pixel" data-i18n="k.nontech">For non-technical users</span><h2 data-i18n="t.gloss">Plain-language glossary</h2></div></div>
+        <div class="dh"><canvas class="num" data-n="23"></canvas><div><span class="kick pixel" data-i18n="k.nontech">For non-technical users</span><h2 data-i18n="t.gloss">Plain-language glossary</h2></div></div>
         <p class="what" data-i18n="s21.what">The words you'll meet in ObliOne, without the jargon.</p>
         <dl class="gloss">
           <div class="term-c"><dt><span data-i18n="w.agent">Agent</span><small>omp · Codex</small></dt><dd data-i18n="w.agent.d">An AI helper that doesn't just answer: it reads your files, edits them and runs commands to finish a task.</dd></div>
@@ -1195,7 +1208,13 @@ const TR = {
   "nav.download": "İndir",
   "nav.releases": "Sürümler",
   "footer.releases": "sürümler",
-  "hero.eyebrow": "Belgeler · v0.12.0",
+  "t.security": "Güvenlik",
+  "sec.what": "Güvendiğin projeleri, site izinlerini ve engellenen işlemleri <b>Ayarlar → Güvenlik</b> bölümünde inceleyebilirsin.",
+  "sec.1": "Yeni bir projeye güvenmeden önce otomatik çalıştırdığı komutları ve araç sunucularını kontrol et. Güven iznini daha sonra kaldırabilirsin.",
+  "sec.2": "Ajanın tarayıcıdaki açık oturumlarını kullanabileceğini unutma. Yeni siteleri önce sen onaylamak için site izni sorusunu açık tut. Yerel sayfalar için izin gerekmez.",
+  "sec.3": "Commit veya push sırasında anahtar ya da parola uyarısı alırsan ilgili bilgiyi değişikliklerden çıkar. Daha önce paylaştığın anahtarı iptal edip yenisini oluştur.",
+  "sec.tip": "YOLO açıkken ObliChat’te Claude ve Codex için riskli komut onayını açık tut. Bu kontrol omp’yi kapsamaz. Terminal ajanları kendi ayarlarını kullanır.",
+  "hero.eyebrow": "Belgeler · v0.13.0",
   "hero.title": 'ObliOne\'ı tek oturuşta öğren.',
   "hero.sub": "Her özellik için kısa, sıralı rehberler: ne olduğu, ne işine yarayacağı ve nasıl yapılacağı. Kodlama ajanlarında yeni misin? Sondaki sözlük kelimeleri açıklar.",
   "hero.start": "3 dakikada başla",
@@ -1228,7 +1247,7 @@ const TR = {
   "t.perf": "Uyku ve süreçler",
   "s22.what": "Kullanmadığın sohbetler belleğini geri verir. Tek bir liste de bilgisayarında neyin çalıştığını gösterir.",
   "s22.why": "Her ajan ayrı bir programdır; ölçtüğümüzde bir omp ajanı yaklaşık 255 MB tuttu. Çok sohbeti açık bırakabilir, yalnızca çalışanların bedelini ödersin.",
-  "s22.1": "Bir şey yapman gerekmez: görünmeyen ve 10 dakikadır boşta duran sohbet uyur. Açtığında bütün konuşmasıyla uyanır.",
+  "s22.1": "Uygun arka plan sohbetleri varsayılan olarak 10 dakika boşta kalınca uyur. Eski mesajları okumak ajanı başlatmaz. Yazmaya başladığında ajan uyanır. Ekran görüntüleri sohbet kaydını küçültmek için ayrı dosyalarda saklanır.",
   "s22.2": "Süreyi değiştirmek ya da kapatmak için <b>Ayarlar → Genel → Performans</b>: 5, 10, 20 veya 30 dakika.",
   "s22.3": "<b>Boş belleğe göre ayarla</b>, RAM azalınca beklemeyi kısaltır: boş yer %15'in altındaysa 2, %8'in altındaysa 1 dakika.",
   "s22.4": "Çalışan programları, portlarını ve belleklerini görmek için kenar çubuğunun altındaki <b>Süreçler</b>'e tıkla. Proje, port ya da PID ile ara, birkaçını işaretleyip birlikte durdur.",
