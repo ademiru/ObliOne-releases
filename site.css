@@ -1,0 +1,50 @@
+/* ObliOne's site in the app's own terms: flat docks parted by hairlines, 13px rows, square corners;
+   the pixel face for what is said loudest. Shared by the page and the docs. */
+@font-face { font-family: "Geist"; src: url(fonts/Geist-Variable.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url(fonts/GeistMono-Variable.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Pixel"; src: url(fonts/GeistPixel-Square.woff2) format("woff2"); font-display: swap; }
+
+[data-theme="oled"] {
+  color-scheme: dark;
+  --bg: #000; --pane: #000; --panel: #131316; --chrome: #18181c; --menu: #151519; --raise: #1c1c21; --raise-2: #26262c;
+  --line: #26262c; --line-strong: #3a3a43; --fg: #d4d4d8; --fg-strong: #f4f4f5; --muted: #a0a0aa; --faint: #7d7d88;
+  --pink: #f84fcc; --violet: #a27bf0; --cyan: #00dbe4; --working: #e8a33d; --done: #5fd38a; --blocked: #f84fcc; --error: #ff6b6b;
+  --primary: #f4f4f5; --primary-hover: #fff; --on-primary: #000; --accent: #a27bf0;
+}
+[data-theme="paper"] {
+  color-scheme: light;
+  --bg: #fffcf3; --pane: #fffcf5; --panel: #f3eee3; --chrome: #ede7da; --menu: #fffdf8; --raise: #f1ebdf; --raise-2: #e6dfd2;
+  --line: #ded7ca; --line-strong: #bcb1a3; --fg: #37332f; --fg-strong: #242321; --muted: #5a534b; --faint: #756a5e;
+  --pink: #a0442e; --violet: #6d4561; --cyan: #216561; --working: #8c540d; --done: #23623e; --blocked: #953465; --error: #af322c;
+  --primary: #963e25; --primary-hover: #7f301b; --on-primary: #fffaf0; --accent: #a8432f;
+}
+:root {
+  --ui: "Geist", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; --mono: "Geist Mono", "Cascadia Mono", Consolas, monospace; --pixel: "Geist Pixel", "Geist Mono", monospace;
+  --hover: color-mix(in srgb, var(--fg-strong) 6%, transparent); --pick: color-mix(in srgb, var(--fg-strong) 11%, transparent); --pill: 4px;
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; background: var(--bg); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--ui); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+a { color: inherit; text-decoration: none; }
+button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+kbd { font: 500 12px/1 var(--mono); color: var(--fg); }
+::selection { background: var(--accent); color: var(--bg); }
+
+/* ---------- the title bar ---------- */
+.bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: stretch; height: 48px; border-bottom: 1px solid var(--line); background: var(--chrome); color: var(--muted); font-size: 14px; }
+.bar > *, .bar nav > * { display: flex; align-items: center; }
+.bar .brand { gap: 10px; padding: 0 18px; color: var(--fg-strong); font: 400 18px/1 var(--pixel); border-right: 1px solid var(--line); }
+.bar .brand svg { width: 26px; height: 26px; }
+.bar nav { display: flex; align-items: stretch; }
+.bar nav a { padding: 0 16px; }
+.bar :is(nav a, .tool):hover { background: var(--hover); color: var(--fg-strong); }
+.bar nav a[aria-current] { background: var(--bg); color: var(--fg-strong); border-inline: 1px solid var(--line); }
+.bar .fill { flex: 1; }
+.bar .tool { padding: 0 14px; border-left: 1px solid var(--line); font-size: 13px; gap: 8px; }
+.bar .tool canvas { width: 18px; height: 18px; image-rendering: pixelated; }
+.bar .get { padding: 0 20px; background: var(--primary); color: var(--on-primary); font-weight: 550; }
+.bar .get:hover { background: var(--primary-hover); }
+@media (max-width: 860px) { .bar nav a:not([data-keep]) { display: none; } .bar .brand { padding: 0 14px; } }
+@media (max-width: 560px) { .bar nav { display: none; } .bar .get { padding: 0 14px; } .bar .tool { padding: 0 12px; } }

@@ -9,33 +9,10 @@
 <meta property="og:title" data-i18n-attr="content:title" content="ObliOne Docs: every feature, step by step">
 <meta property="og:description" data-i18n-attr="content:desc" content="Short, ordered guides for every ObliOne feature: install, the sidebar, ObliChat, models and effort, accounts, other agents, fallbacks, usage limits, handoffs, terminals, git and parallel agents, the built-in browser, agent tools, Stay awake and settings.">
 <link rel="icon" href="icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script>try{const t=localStorage.getItem("oblione.site.theme");document.documentElement.dataset.theme=t==="paper"?"paper":"oled"}catch{}</script>
 <style>
-  /* The app's own two themes, as on the landing page. */
-  [data-theme="oled"] {
-    --bg: #000; --pane: #0a0a0c; --raise: #0e0e10; --raise-2: #151518;
-    --line: #1a1a1e; --line-strong: #26262b;
-    --fg: #d4d4d8; --fg-strong: #f4f4f5; --muted: #8a8a93; --faint: #55555c;
-    --pink: #f84fcc; --violet: #9362f4; --cyan: #00dbe4;
-    --working: #e8a33d; --done: #5fd38a; --blocked: #f84fcc; --error: #ff6b6b;
-    --menu: #0c0c0e; --primary: #f4f4f5; --primary-hover: #fff; --on-primary: #000; --pill: 9px;
-  }
-  [data-theme="pastel"] {
-    --bg: #18181b; --pane: #1f1f23; --raise: #27272c; --raise-2: #303036;
-    --line: #2b2b31; --line-strong: #3b3b43;
-    --fg: #e7e5e4; --fg-strong: #fafaf9; --muted: #aaa49f; --faint: #79736e;
-    --pink: #ffa07a; --violet: #c8b6ff; --cyan: #a5b4fc;
-    --working: #fbbf77; --done: #a3e4b8; --blocked: #ffa8c5; --error: #ff9494;
-    --menu: #232327; --primary: #ffb48f; --primary-hover: #ffc6aa; --on-primary: #1c1917; --pill: 999px;
-  }
-  :root {
-    --ui: "Geist", "Segoe UI", system-ui, sans-serif;
-    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
-    --edge: linear-gradient(90deg, var(--pink), var(--violet), var(--cyan), var(--violet), var(--pink));
-    color-scheme: dark;
-  }
+  :root { --edge: linear-gradient(var(--line-strong), var(--line-strong)); }
   * { box-sizing: border-box; }
   html { background: var(--bg); transition: background 0.4s; scroll-behavior: smooth; overflow-x: clip; }
   /* No overflow on body: html already clips sideways, and a scrolling body would unpin the sticky contents. */
@@ -49,7 +26,7 @@
   .pixel { font: 500 11px/1 var(--mono); letter-spacing: 0.18em; text-transform: uppercase; }
   .eyebrow {
     display: inline-flex; align-items: center; gap: 12px; height: 30px; margin: 0 0 24px; padding: 0 14px 0 11px;
-    border: 1px solid var(--line-strong); border-radius: var(--pill);
+    border: 1px solid var(--line-strong); border-radius: 4px;
     background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(6px); color: var(--muted);
   }
   .eyebrow i {
@@ -70,15 +47,15 @@
   .top { display: flex; align-items: center; justify-content: space-between; height: 72px; }
   .wordmark { height: 26px; width: auto; color: var(--fg-strong); display: block; overflow: visible; }
   .top .brand { display: inline-flex; align-items: center; gap: 12px; }
-  .top .brand .tag { padding: 3px 7px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--muted); }
+  .top .brand .tag { padding: 3px 7px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--muted); }
   .top nav { display: flex; gap: 6px; align-items: center; }
   .top nav .links { display: flex; gap: 2px; margin-right: 8px; }
-  .seg { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line-strong); border-radius: var(--pill); font: 500 12.5px var(--ui); background: color-mix(in srgb, var(--bg) 70%, transparent); }
-  .seg button { padding: 5px 12px; border-radius: var(--pill); color: var(--muted); }
+  .seg { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line-strong); border-radius: 4px; font: 500 12.5px var(--ui); background: color-mix(in srgb, var(--bg) 70%, transparent); }
+  .seg button { padding: 5px 12px; border-radius: 4px; color: var(--muted); }
   .seg button[aria-pressed="true"] { background: var(--fg-strong); color: var(--on-primary); }
   .seg.lang { font: 500 11px var(--mono); letter-spacing: 0.12em; }
   .seg.lang button { padding: 5px 9px; }
-  .ghost { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: var(--pill); color: var(--muted); font-size: 14px; }
+  .ghost { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 4px; color: var(--muted); font-size: 14px; }
   .ghost:hover { color: var(--fg-strong); background: var(--raise-2); }
   .ghost svg { width: 16px; height: 16px; fill: currentColor; }
 
@@ -94,13 +71,13 @@
   h1 { margin: 0; font: 600 clamp(40px, 6.4vw, 80px)/1 var(--ui); letter-spacing: -0.045em; color: var(--fg-strong); }
   .dhero .sub { max-width: 640px; margin: 24px 0 0; color: var(--muted); font-size: 18.5px; }
   .cta { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
-  .primary { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px; border-radius: var(--pill); background: var(--primary); color: var(--on-primary); font-weight: 600; font-size: 15.5px; transition: transform 0.15s, background 0.15s; }
+  .primary { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px; border-radius: 4px; background: var(--primary); color: var(--on-primary); font-weight: 600; font-size: 15.5px; transition: transform 0.15s, background 0.15s; }
   .primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
   .primary svg { width: 17px; height: 17px; }
-  .outline { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; color: var(--fg); font-size: 15px; border: 1px solid var(--line-strong); border-radius: var(--pill); background: color-mix(in srgb, var(--bg) 75%, transparent); }
+  .outline { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; color: var(--fg); font-size: 15px; border: 1px solid var(--line-strong); border-radius: 4px; background: color-mix(in srgb, var(--bg) 75%, transparent); }
   .outline:hover { color: var(--fg-strong); border-color: var(--faint); }
-  kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 5px; background: var(--raise); color: var(--fg); font: 500 11.5px var(--mono); white-space: nowrap; vertical-align: 1px; }
-  code { font: 400 0.86em var(--mono); padding: 1px 6px; border-radius: 5px; background: var(--raise-2); color: var(--fg-strong); }
+  kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; background: var(--raise); color: var(--fg); font: 500 11.5px var(--mono); white-space: nowrap; vertical-align: 1px; }
+  code { font: 400 0.86em var(--mono); padding: 1px 6px; border-radius: 4px; background: var(--raise-2); color: var(--fg-strong); }
 
   /* ---------- layout: contents on the left, the guide on the right ---------- */
   .layout { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 64px; align-items: start; }
@@ -108,7 +85,7 @@
   .toc-btn { display: none; }
   .toc .grp { display: block; margin: 22px 0 6px 10px; color: var(--faint); }
   .toc .grp:first-child { margin-top: 2px; }
-  .toc a { position: relative; display: flex; gap: 11px; align-items: baseline; padding: 6px 10px; border-radius: 8px; color: var(--muted); font-size: 14px; line-height: 1.35; transition: background 0.15s, color 0.15s; }
+  .toc a { position: relative; display: flex; gap: 11px; align-items: baseline; padding: 6px 10px; border-radius: 4px; color: var(--muted); font-size: 14px; line-height: 1.35; transition: background 0.15s, color 0.15s; }
   .toc a .n { flex: none; width: 16px; font: 500 10.5px var(--mono); color: var(--faint); }
   .toc a:hover { color: var(--fg-strong); background: var(--raise); }
   .toc a.on { color: var(--fg-strong); background: var(--raise-2); box-shadow: inset 0 0 0 1px var(--line-strong), inset 0 1px 0 color-mix(in srgb, var(--fg-strong) 5%, transparent); }
@@ -132,15 +109,15 @@
   ol.steps li { counter-increment: s; position: relative; min-height: 28px; padding: 1px 0 0 46px; }
   ol.steps li::before {
     content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; display: grid; place-items: center;
-    border: 1px solid var(--line-strong); border-radius: 8px; background: var(--raise); color: var(--fg-strong); font: 600 12px var(--mono);
+    border: 1px solid var(--line-strong); border-radius: 4px; background: var(--raise); color: var(--fg-strong); font: 600 12px var(--mono);
   }
   ol.steps li b, .faq b, .tip b { color: var(--fg-strong); font-weight: 600; }
   .doc a.u, .faq a, .tip a, ol.steps a { color: var(--fg-strong); border-bottom: 1px solid color-mix(in srgb, var(--violet) 70%, transparent); }
   .doc a.u:hover, ol.steps a:hover { border-color: var(--cyan); }
 
   /* Callouts: a quiet card with its glyph in a tile, no coloured strip. */
-  .tip { position: relative; margin: 26px 0 0; padding: 15px 20px 17px 60px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--raise) 72%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fg-strong) 4%, transparent); }
-  .tip::before { content: ""; position: absolute; left: 16px; top: 15px; width: 28px; height: 28px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--raise-2); }
+  .tip { position: relative; margin: 26px 0 0; padding: 15px 20px 17px 60px; border: 1px solid var(--line); border-radius: 6px; background: color-mix(in srgb, var(--raise) 72%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fg-strong) 4%, transparent); }
+  .tip::before { content: ""; position: absolute; left: 16px; top: 15px; width: 28px; height: 28px; box-sizing: border-box; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--raise-2); }
   .tip::after {
     content: ""; position: absolute; left: 23px; top: 22px; width: 14px; height: 14px;
     background: linear-gradient(135deg, var(--pink), var(--violet) 55%, var(--cyan));
@@ -162,10 +139,10 @@
   .keyrow > span:not(.pixel) { display: inline-flex; align-items: center; gap: 8px; }
 
   /* ---------- illustrations: small slices of the real UI ---------- */
-  .mock { position: relative; margin: 4px 0 30px; padding: 22px; border: 1px solid var(--line-strong); border-radius: 16px; overflow: hidden; font-size: 13px; user-select: none;
+  .mock { position: relative; margin: 4px 0 30px; padding: 22px; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; font-size: 13px; user-select: none;
     background: radial-gradient(color-mix(in srgb, var(--line-strong) 70%, transparent) 1px, transparent 1.4px) 0 0 / 14px 14px, var(--bg); }
   .term .kv { display: grid; grid-template-columns: 84px 1fr; }
-  .card { border: 1px solid var(--line-strong); border-radius: 12px; background: var(--pane); box-shadow: 0 24px 60px -28px #000; }
+  .card { border: 1px solid var(--line-strong); border-radius: 6px; background: var(--pane); }
   .lit { position: relative; }
   .lit::after {
     content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
@@ -183,18 +160,18 @@
   .ph b { color: var(--fg-strong); font-weight: 600; }
   .ph .path { font: 400 11px var(--mono); color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ph .fill { flex: 1; }
-  .armed { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: var(--pill); background: color-mix(in srgb, var(--done) 14%, transparent); color: var(--done); font-size: 11.5px; white-space: nowrap; }
+  .armed { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 4px; background: color-mix(in srgb, var(--done) 14%, transparent); color: var(--done); font-size: 11.5px; white-space: nowrap; }
 
   /* toast */
-  .toast { padding: 13px 15px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--menu); box-shadow: 0 18px 50px -12px #000; font-size: 12.5px; color: var(--muted); }
+  .toast { padding: 13px 15px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--menu); font-size: 12.5px; color: var(--muted); }
   .toast strong { display: block; color: var(--fg-strong); font-size: 13px; margin-bottom: 2px; }
   .toast .acts { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-  .toast .acts span { padding: 4px 12px; border-radius: var(--pill); border: 1px solid var(--line-strong); font-size: 11.5px; color: var(--fg); }
+  .toast .acts span { padding: 4px 12px; border-radius: 4px; border: 1px solid var(--line-strong); font-size: 11.5px; color: var(--fg); }
   .toast .acts span:first-child { background: var(--primary); color: var(--on-primary); border-color: transparent; font-weight: 600; }
 
   /* menus */
-  .menu { padding: 6px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--menu); box-shadow: 0 18px 50px -12px #000; }
-  .mi { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 5px 10px; border-radius: 8px; color: var(--fg); font-size: 13px; }
+  .menu { padding: 6px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--menu); }
+  .mi { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 5px 10px; border-radius: 4px; color: var(--fg); font-size: 13px; }
   .mi.sel { background: var(--raise-2); color: var(--fg-strong); }
   .mi small { margin-left: auto; color: var(--faint); font-size: 11.5px; white-space: nowrap; }
   .mi kbd { margin-left: auto; border: 0; background: none; height: auto; color: var(--faint); font-size: 10.5px; padding: 0; }
@@ -202,10 +179,10 @@
   .mi.off { color: var(--faint); }
   .menu .gl { padding: 10px 10px 4px; color: var(--faint); font-size: 9.5px; }
   .menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
-  .mk { width: 18px; height: 18px; border-radius: 5px; display: grid; place-items: center; flex: none; background: var(--raise-2); color: var(--fg-strong); font: 700 8.5px var(--mono); }
+  .mk { width: 18px; height: 18px; border-radius: 4px; display: grid; place-items: center; flex: none; background: var(--raise-2); color: var(--fg-strong); font: 700 8.5px var(--mono); }
 
   /* quick start */
-  .qs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--line); margin: 6px 0 22px; }
+  .qs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--line); margin: 6px 0 22px; }
   .qs > div { position: relative; padding: 24px 22px 22px; background: var(--bg); }
   .qs canvas { width: 30px; height: 30px; display: block; margin-bottom: 18px; }
   .qs .t { position: absolute; top: 24px; right: 20px; color: var(--faint); font: 500 11px var(--mono); }
@@ -216,11 +193,11 @@
 
   /* mode cards */
   .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .mode { padding: 16px; border-radius: 14px; }
-  .mode .art { height: 98px; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); overflow: hidden; }
+  .mode { padding: 16px; border-radius: 6px; }
+  .mode .art { height: 98px; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); overflow: hidden; }
   .mode .art.term { padding: 10px 12px; font-size: 11.5px; line-height: 1.7; }
   .mode .art.chat { display: flex; flex-direction: column; gap: 7px; padding: 12px; }
-  .bub { align-self: flex-end; max-width: 80%; padding: 4px 10px; border-radius: 10px 10px 3px 10px; background: var(--raise-2); color: var(--fg-strong); font-size: 11.5px; }
+  .bub { align-self: flex-end; max-width: 80%; padding: 4px 10px; border-radius: 6px 10px 3px 10px; background: var(--raise-2); color: var(--fg-strong); font-size: 11.5px; }
   .ans { width: 78%; height: 7px; border-radius: 4px; background: var(--line-strong); }
   .ans.s { width: 52%; }
   .mode b { display: block; color: var(--fg-strong); font-size: 15px; }
@@ -232,14 +209,14 @@
 
   /* sidebar */
   .sbm { padding: 10px 8px 12px; }
-  .sbm .jump { display: flex; align-items: center; gap: 8px; height: 32px; margin: 0 2px 12px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 9px; color: var(--faint); font-size: 12.5px; }
+  .sbm .jump { display: flex; align-items: center; gap: 8px; height: 32px; margin: 0 2px 12px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--faint); font-size: 12.5px; }
   .sbm .jump kbd { margin-left: auto; height: auto; min-width: 0; padding: 0; border: 0; background: none; font-size: 10px; color: var(--faint); }
   .side-head { padding: 0 8px 6px 10px; color: var(--faint); font: 500 10.5px var(--ui); letter-spacing: 0.12em; text-transform: uppercase; }
-  .srow { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: 8px; color: var(--fg); font-size: 13px; }
+  .srow { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 8px; border-radius: 4px; color: var(--fg); font-size: 13px; }
   .srow.on { background: var(--raise-2); color: var(--fg-strong); font-weight: 500; }
   .srow .br { margin-left: auto; font: 400 10.5px var(--mono); color: var(--faint); }
-  .badge { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 6px; color: #000; font: 700 8.5px var(--ui); }
-  .space-example { padding: 5px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--raise); margin-bottom: 8px; }
+  .badge { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 4px; color: #000; font: 700 8.5px var(--ui); }
+  .space-example { padding: 5px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--raise); margin-bottom: 8px; }
   .sbm .srow { font-weight: 600; }
   .sbm .badge { width: 17px; height: 13px; border-radius: 2px; clip-path: polygon(0 0,42% 0,55% 18%,100% 18%,100% 100%,0 100%); }
   .arow { display: flex; align-items: center; gap: 9px; height: 28px; padding: 0 8px 0 12px; color: var(--muted); font-size: 12.5px; }
@@ -254,7 +231,7 @@
   .legend .dot { transform: translateY(-1px); }
   .legend b { color: var(--fg-strong); font-weight: 600; font-size: 13.5px; }
   .legend span { color: var(--muted); font-size: 13px; }
-  .trow { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px 0 28px; border-radius: 6px; color: var(--muted); font-size: 12px; }
+  .trow { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px 0 28px; border-radius: 4px; color: var(--muted); font-size: 12px; }
   .trow .act { margin-left: auto; font-size: 11px; color: var(--faint); white-space: nowrap; }
   .trow .dot { width: 6px; height: 6px; }
   .trow.on { color: var(--fg-strong); background: var(--raise-2); font-weight: 500; }
@@ -262,7 +239,7 @@
   .srow .sum { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; color: var(--done); font-size: 11px; }
   .bro .perm { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
   .bro .perm b { color: var(--fg-strong); font-weight: 500; }
-  .bro .perm .pb { margin-left: auto; padding: 3px 10px; border-radius: var(--pill); background: var(--primary); color: var(--on-primary); font-weight: 600; font-size: 11.5px; white-space: nowrap; }
+  .bro .perm .pb { margin-left: auto; padding: 3px 10px; border-radius: 4px; background: var(--primary); color: var(--on-primary); font-weight: 600; font-size: 11.5px; white-space: nowrap; }
 
   /* chat */
   .chatm { overflow: hidden; }
@@ -271,41 +248,41 @@
   .topics .t { color: var(--fg-strong); font-weight: 500; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .topics .fill { flex: 1; }
   .topics .h { color: var(--muted); white-space: nowrap; }
-  .pillb { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: var(--pill); font-size: 12px; color: var(--fg); white-space: nowrap; }
+  .pillb { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: 4px; font-size: 12px; color: var(--fg); white-space: nowrap; }
   .txm { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 6px; }
-  .mu { align-self: flex-end; max-width: 78%; padding: 8px 12px; border-radius: 14px 14px 4px 14px; background: var(--raise-2); color: var(--fg-strong); font-size: 13.5px; }
+  .mu { align-self: flex-end; max-width: 78%; padding: 8px 12px; border-radius: 6px 14px 4px 14px; background: var(--raise-2); color: var(--fg-strong); font-size: 13.5px; }
   .ma { color: var(--fg); font-size: 13.5px; line-height: 1.55; max-width: 92%; }
   .switch { display: flex; align-items: center; gap: 10px; color: var(--faint); font: 400 11px var(--mono); }
   .switch::before, .switch::after { content: ""; flex: 1; border-top: 1px dashed var(--line-strong); }
-  .composer { margin: 8px 12px 12px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--raise); }
+  .composer { margin: 8px 12px 12px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--raise); }
   .composer .in { height: 42px; padding: 11px 14px 0; color: var(--faint); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cbar { display: flex; align-items: center; gap: 4px; padding: 0 8px 8px; flex-wrap: wrap; }
   .prov { display: inline-flex; gap: 2px; }
-  .prov span { display: grid; place-items: center; height: 26px; padding: 0 8px; border-radius: 7px; font: 600 10.5px var(--mono); color: var(--muted); opacity: 0.6; }
+  .prov span { display: grid; place-items: center; height: 26px; padding: 0 8px; border-radius: 4px; font: 600 10.5px var(--mono); color: var(--muted); opacity: 0.6; }
   .prov span.on { opacity: 1; background: var(--raise-2); color: var(--fg-strong); }
-  .pick { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px; border-radius: 8px; color: var(--fg); font-size: 12.5px; white-space: nowrap; }
+  .pick { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px; border-radius: 4px; color: var(--fg); font-size: 12.5px; white-space: nowrap; }
   .pick .v { color: var(--faint); font-size: 10px; }
-  .fbchip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--pill); font-size: 12px; color: var(--fg-strong); white-space: nowrap; background: var(--pane); }
+  .fbchip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 4px; font-size: 12px; color: var(--fg-strong); white-space: nowrap; background: var(--pane); }
   .fbchip .then { color: var(--faint); font: 500 10px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
   .fbchip .ar { color: var(--cyan); }
   .fbchip.big { height: 34px; padding: 0 14px; font-size: 13.5px; }
   .cbar .fill { flex: 1; }
-  .send { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--primary); color: var(--on-primary); font-weight: 700; }
+  .send { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; background: var(--primary); color: var(--on-primary); font-weight: 700; }
 
   /* fallback rules */
   .fbm { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; }
   .fbm .menu { margin-top: 10px; }
-  .segm { display: flex; gap: 2px; padding: 3px; margin: 2px 4px 6px; border: 1px solid var(--line-strong); border-radius: 9px; }
-  .segm span { flex: 1; padding: 4px 6px; border-radius: 6px; text-align: center; color: var(--muted); font-size: 11.5px; line-height: 1.3; }
+  .segm { display: flex; gap: 2px; padding: 3px; margin: 2px 4px 6px; border: 1px solid var(--line-strong); border-radius: 6px; }
+  .segm span { flex: 1; padding: 4px 6px; border-radius: 4px; text-align: center; color: var(--muted); font-size: 11.5px; line-height: 1.3; }
   .segm span.on { background: var(--fg-strong); color: var(--on-primary); font-weight: 500; }
-  .mi .ord { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 5px; background: var(--raise-2); font: 600 10px var(--mono); color: var(--fg-strong); }
+  .mi .ord { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 4px; background: var(--raise-2); font: 600 10px var(--mono); color: var(--fg-strong); }
   .rules { padding: 6px 16px; }
   .rule { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
   .rule:last-of-type { border-bottom: 0; }
   .rule b { color: var(--fg-strong); font-weight: 500; font-size: 13px; }
   .rule small { display: block; color: var(--faint); font-size: 11.5px; line-height: 1.4; }
   .rule .segm { margin: 0; }
-  .tg { position: relative; width: 30px; height: 18px; border-radius: 9px; background: var(--line-strong); flex: none; }
+  .tg { position: relative; width: 30px; height: 18px; border-radius: 6px; background: var(--line-strong); flex: none; }
   .tg::after { content: ""; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); }
   .tg.on { background: var(--done); }
   .tg.on::after { left: 15px; background: #000; }
@@ -327,13 +304,13 @@
 
   /* files + browser */
   .files { padding: 8px 6px; font: 400 12.5px var(--mono); }
-  .files div { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 8px; border-radius: 6px; color: var(--fg); }
+  .files div { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 8px; border-radius: 4px; color: var(--fg); }
   .files div.d { color: var(--muted); }
   .files div.in { padding-left: 24px; }
   .files div.sel { background: var(--raise-2); color: var(--fg-strong); }
   .files .ic { width: 8px; height: 8px; border-radius: 2px; flex: none; }
   .bro .url { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border-bottom: 1px solid var(--line); font: 400 12px var(--mono); color: var(--muted); }
-  .bro .url span { flex: 1; padding: 4px 10px; border-radius: 7px; background: var(--raise); }
+  .bro .url span { flex: 1; padding: 4px 10px; border-radius: 4px; background: var(--raise); }
   .bro .site { display: grid; place-items: center; height: 150px; background: #f6f3ee; color: #1c1917; border-radius: 0 0 12px 12px; text-align: center; }
   .bro .site b { display: block; font: 700 22px var(--ui); letter-spacing: -0.03em; }
   .bro .site small { color: #78716c; font-size: 12px; }
@@ -349,9 +326,9 @@
   .sw.atlas .pv { background: #091323; --g: linear-gradient(90deg,#c5a7ff,#89baff,#72dce9); }
   .sw.grove .pv { background: #0d1b15; --g: linear-gradient(90deg,#efb391,#a4e5b6,#79d5c1); }
   .sw.paper .pv { background: #fffcf5; --g: linear-gradient(90deg,#a04025,#914624,#146766); }
-  .sw { padding: 12px; border-radius: 12px; border: 1px solid var(--line-strong); }
-  .sw .pv { position: relative; height: 70px; margin-bottom: 10px; border-radius: 8px; overflow: hidden; }
-  .sw .pv::after { content: ""; position: absolute; inset: 10px 30% 10px 10px; border-radius: 6px; padding: 1px; background: var(--g) 0 0 / 200% 100%;
+  .sw { padding: 12px; border-radius: 6px; border: 1px solid var(--line-strong); }
+  .sw .pv { position: relative; height: 70px; margin-bottom: 10px; border-radius: 4px; overflow: hidden; }
+  .sw .pv::after { content: ""; position: absolute; inset: 10px 30% 10px 10px; border-radius: 4px; padding: 1px; background: var(--g) 0 0 / 200% 100%;
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: drift 6s linear infinite; }
   .sw.oled .pv { background: #000; --g: linear-gradient(90deg, #f84fcc, #9362f4, #00dbe4, #9362f4, #f84fcc); }
   .sw.pastel .pv { background: #18181b; --g: linear-gradient(90deg, #ffa07a, #c8b6ff, #a5b4fc, #c8b6ff, #ffa07a); }
@@ -360,7 +337,7 @@
   .setrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 2px 0; margin-top: 12px; border-top: 1px solid var(--line); color: var(--fg); font-size: 13px; }
   .setrow .segm { margin: 0; }
   .setgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 0 0 28px; }
-  .setgrid div { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--raise) 60%, transparent); }
+  .setgrid div { padding: 14px 16px; border: 1px solid var(--line); border-radius: 6px; background: color-mix(in srgb, var(--raise) 60%, transparent); }
   .setgrid b { display: block; color: var(--fg-strong); font-weight: 600; font-size: 14.5px; }
   .setgrid span { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
 
@@ -378,7 +355,7 @@
   details.faq:last-of-type { border-bottom: 1px solid var(--line); }
   details.faq summary { display: flex; justify-content: space-between; gap: 16px; padding: 17px 2px; color: var(--fg-strong); font-weight: 500; font-size: 16px; cursor: pointer; list-style: none; }
   details.faq summary::-webkit-details-marker { display: none; }
-  details.faq summary::after { content: "+"; flex: none; width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 7px; color: var(--muted); font: 500 14px var(--mono); }
+  details.faq summary::after { content: "+"; flex: none; width: 24px; height: 24px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--muted); font: 500 14px var(--mono); }
   details.faq[open] summary::after { content: "−"; color: var(--fg-strong); }
   details.faq summary:hover { color: #fff; }
   details.faq div { padding: 0 40px 20px 2px; color: var(--fg); }
@@ -386,7 +363,7 @@
 
   /* glossary */
   .gloss { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0 0; }
-  .term-c { padding: 18px 18px 16px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--raise) 60%, transparent); }
+  .term-c { padding: 18px 18px 16px; border: 1px solid var(--line); border-radius: 6px; background: color-mix(in srgb, var(--raise) 60%, transparent); }
   .term-c dt { display: flex; align-items: baseline; gap: 10px; margin: 0 0 6px; color: var(--fg-strong); font: 600 16px var(--ui); }
   .term-c dt small { color: var(--faint); font: 500 10.5px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
   .term-c dd { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
@@ -405,12 +382,12 @@
       position: sticky; top: 0; z-index: 30; max-height: none; overflow: visible; margin: 0 -20px 28px; padding: 10px 20px;
       background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
     }
-    .toc-btn { display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--raise); color: var(--fg-strong); font-size: 14px; text-align: left; }
+    .toc-btn { display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--raise); color: var(--fg-strong); font-size: 14px; text-align: left; }
     .toc-btn .pixel { color: var(--faint); }
     .toc-btn .cur { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .toc-btn .chev { color: var(--muted); transition: transform 0.2s; }
     .toc.open .toc-btn .chev { transform: rotate(180deg); }
-    .toc .list { display: none; position: absolute; left: 20px; right: 20px; top: 56px; max-height: min(70vh, 560px); overflow: auto; padding: 8px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--menu); box-shadow: 0 24px 60px -16px #000; }
+    .toc .list { display: none; position: absolute; left: 20px; right: 20px; top: 56px; max-height: min(70vh, 560px); overflow: auto; padding: 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--menu); box-shadow: 0 24px 60px -16px #000; }
     .toc.open .list { display: block; }
     .doc { scroll-margin-top: 72px; padding: 52px 0; }
     .why { grid-template-columns: 1fr; gap: 6px; }
@@ -431,36 +408,65 @@
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition: none !important; }
   }
+
+  /* The page's frame: the same docks and hairlines as the landing page. */
+  body { overflow-x: visible; }
+  html { overflow-x: visible; transition: none; }
+  .page { max-width: 1240px; margin: 0 auto; border-inline: 1px solid var(--line); }
+  .pixel { font: 400 13px/1.2 var(--pixel); letter-spacing: 0; text-transform: none; }
+  h1, .dh h2 { font-family: var(--pixel); font-weight: 400; color: var(--fg-strong); }
+  .dhero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: 20px 64px; align-items: end; max-width: 1240px; margin: 0 auto; padding: clamp(40px, 6vw, 72px) 32px 36px; border-inline: 1px solid var(--line); }
+  .dhero h1 { margin: 0; font-size: clamp(42px, 5.6vw, 76px); line-height: 1; letter-spacing: -0.03em; }
+  .dhero .sub { margin: 0; font-size: 17px; color: var(--muted); }
+  .dhero .cta { margin-top: 20px; }
+  .primary, .outline { box-shadow: none; }
+  .primary { background: var(--primary); color: var(--on-primary); }
+  .shelfline { display: block; width: 100%; height: 216px; border-block: 1px solid var(--line); image-rendering: pixelated; }
+  .layout { max-width: 1240px; margin: 0 auto; padding: 0; gap: 0; border-inline: 1px solid var(--line); }
+  .layout main { min-width: 0; max-width: none; }
+  .doc > * { max-width: 800px; }
+  .doc { padding: 56px 40px 64px; margin: 0; border-top: 1px solid var(--line); }
+  .doc:first-child { border-top: 0; padding-top: 48px; }
+  .dh { align-items: center; }
+  .dh h2 { font-size: clamp(28px, 3.2vw, 40px); line-height: 1.1; letter-spacing: -0.02em; }
+  .dh .kick { color: var(--faint); }
+  .shotdoc { display: block; width: 100%; height: auto; margin: 22px 0; border: 1px solid var(--line-strong); border-radius: 6px; }
+  .legend.wide { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0; margin: 22px 0; border: 1px solid var(--line); border-radius: 6px; }
+  .legend.wide > div { padding: 12px 14px; }
+  @media (min-width: 901px) {
+    .toc { top: 48px; max-height: calc(100vh - 48px); padding: 0 !important; border-right: 1px solid var(--line); background: var(--panel); }
+    .toc .list { padding: 14px 0 24px; }
+    .toc .grp { padding: 14px 16px 6px; margin: 0; }
+    .toc a { margin: 0; padding: 6px 16px; border: 0; border-radius: 0; font-size: 14px; }
+    .toc a:hover { background: var(--hover); }
+    .toc a.on { background: var(--pick); color: var(--fg-strong); box-shadow: none; }
+  }
+  @media (max-width: 900px) {
+    .dhero { grid-template-columns: 1fr; padding-inline: 20px; }
+    .toc { top: 48px; margin: 0; }
+    .doc { padding: 44px 20px 48px; scroll-margin-top: 108px; }
+    .doc:first-child { padding-top: 32px; }
+  }
+  footer { display: flex; justify-content: space-between; gap: 16px; margin: 0; padding: 14px 18px; border-top: 1px solid var(--line); background: var(--chrome); color: var(--faint); font-size: 13px; }
 </style>
 </head>
 <body>
-<canvas class="pix" id="field" aria-hidden="true"></canvas>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="./" aria-label="ObliOne" data-i18n-attr="title:nav.home" title="Home"><svg class="wordmark" viewBox="0 0 164 40" role="img" aria-label="ObliOne" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="wmfade" gradientUnits="userSpaceOnUse" x1="70" y1="0" x2="160" y2="0"><stop offset=".72" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".1"/></linearGradient></defs><circle cx="15" cy="20" r="12"/><g><path d="M33.5 6V32"/><circle cx="40" cy="25.5" r="6.5"/></g><path d="M53 6V32"/><g><path d="M60.5 19V32"/><circle cx="60.5" cy="11.5" r="2" fill="currentColor" stroke="none"/></g><path transform="translate(-7 0)" stroke="url(#wmfade)" d="M90 9C80 8 74 20 77 27C80 34 94 32 98 21C101 12 95 7 89 10C85 12 88 17 96 17C101 17 103 20 103 24L103 32L103 24C103 19 107 17 110.5 17C114 17 116 19 116 23L116 28C116 31 118 32 121 31C127 29 132 24 131 20C130 16 124 17 122 22C120 28 125 33 132 31C140 29 148 23 160 21"/></svg><span class="tag pixel" data-i18n="nav.docs">Docs</span></a>
-    <nav>
-      <span class="links"><a class="ghost" href="./" data-i18n="nav.home">Home</a><a class="ghost" href="./#get" data-i18n="nav.download">Download</a></span>
-      <div class="seg" role="group" aria-label="Theme" data-i18n-attr="aria-label:theme">
-        <button data-set="oled" aria-pressed="true">OLED</button>
-        <button data-set="pastel" aria-pressed="false">Pastel</button>
-      </div>
-      <div class="seg lang" role="group" aria-label="Language" data-i18n-attr="aria-label:lang">
-        <button data-lang="en" lang="en" title="English" aria-pressed="true">EN</button>
-        <button data-lang="tr" lang="tr" title="Türkçe" aria-pressed="false">TR</button>
-      </div>
-      <a class="ghost" href="https://github.com/ademiru/ObliOne-releases/releases"><svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span data-i18n="nav.releases">Releases</span></a>
-    </nav>
-  </header>
+<header class="bar">
+  <a class="brand" href="./" aria-label="ObliOne"><svg viewBox="0 0 40 32" fill="none" aria-hidden="true"><circle cx="20" cy="16" r="11.5" stroke="var(--fg-strong)" stroke-width="1.5"/><path d="M9 17C-5 28 8 26 22 19S45 5 30 9" stroke="var(--violet)" stroke-width="1.7" stroke-linecap="round"/><circle cx="35" cy="8.5" r="2" fill="var(--cyan)"/><circle cx="10" cy="23.5" r="1.8" fill="var(--done)"/></svg><span>ObliOne</span></a>
+  <nav><a href="./" data-i18n="nav.home">Home</a><a href="docs.html" aria-current="page" data-i18n="nav.docs">Docs</a><a href="https://github.com/ademiru/ObliOne-releases/releases" data-i18n="nav.releases">Releases</a></nav>
+  <span class="fill"></span>
+  <button class="tool" id="theme" data-i18n-attr="aria-label:theme" aria-label="Day or night"><canvas width="9" height="9"></canvas></button>
+  <button class="tool" id="lang" lang="tr">Türkçe</button>
+  <a class="get" href="https://github.com/ademiru/ObliOne-releases/releases/latest/download/ObliOne-setup.exe" data-i18n="nav.download">Download</a>
+</header>
+
 
   <section class="dhero">
-    <p class="eyebrow pixel"><i></i><span data-i18n="hero.eyebrow">Docs · v0.10.0</span></p>
-    <h1 data-i18n="hero.title">Learn ObliOne in one <span class="lit-word">sitting</span>.</h1>
-    <p class="sub" data-i18n="hero.sub">Short, ordered guides for every feature. Each one says what it is, why you'd want it and how to do it in a few steps. New to coding agents? The glossary at the end explains the words.</p>
-    <div class="cta">
-      <a class="primary" href="#quick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span data-i18n="hero.start">Start in 3 minutes</span></a>
-      <a class="outline" href="https://github.com/ademiru/ObliOne-releases/releases/latest/download/ObliOne-setup.exe"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg><span data-i18n="hero.download">Download for Windows</span></a>
-    </div>
+    <h1 data-i18n="hero.title">Learn ObliOne in one sitting.</h1>
+    <div><p class="sub" data-i18n="hero.sub">Short, ordered guides for every feature: what it is, why you'd want it, how to do it. New to coding agents? The glossary at the end explains the words.</p>
+    <div class="cta"><a class="primary" href="#quick" data-i18n="hero.start">Start in 3 minutes</a></div></div>
   </section>
+  <canvas class="shelfline" data-scene="library" aria-hidden="true"></canvas>
 
   <div class="layout">
     <nav class="toc" id="toc" aria-label="Contents" data-i18n-attr="aria-label:toc.title">
@@ -489,11 +495,12 @@
         <a href="#browser"><span class="n">15</span><span data-i18n="t.browser">Browser, files &amp; viewers</span></a>
         <a href="#tools"><span class="n">16</span><span data-i18n="t.tools">What agents can do in ObliOne</span></a>
         <a href="#awake"><span class="n">17</span><span data-i18n="t.awake">Stay awake</span></a>
+        <a href="#performance"><span class="n">18</span><span data-i18n="t.perf">Sleep &amp; processes</span></a>
         <span class="grp pixel" data-i18n="g.ref">Reference</span>
-        <a href="#settings"><span class="n">18</span><span data-i18n="t.settings">Settings tour</span></a>
-        <a href="#keys"><span class="n">19</span><span data-i18n="t.keys">Keyboard shortcuts</span></a>
-        <a href="#faq"><span class="n">20</span><span data-i18n="t.faq">FAQ &amp; troubleshooting</span></a>
-        <a href="#glossary"><span class="n">21</span><span data-i18n="t.gloss">Plain-language glossary</span></a>
+        <a href="#settings"><span class="n">19</span><span data-i18n="t.settings">Settings tour</span></a>
+        <a href="#keys"><span class="n">20</span><span data-i18n="t.keys">Keyboard shortcuts</span></a>
+        <a href="#faq"><span class="n">21</span><span data-i18n="t.faq">FAQ &amp; troubleshooting</span></a>
+        <a href="#glossary"><span class="n">22</span><span data-i18n="t.gloss">Plain-language glossary</span></a>
         <a class="home" href="./"><span class="n">←</span><span data-i18n="toc.home">Back to the home page</span></a>
       </div>
     </nav>
@@ -602,42 +609,27 @@
       <!-- 04 Sidebar -->
       <section class="doc" id="sidebar">
         <div class="dh"><canvas class="num" data-n="04"></canvas><div><span class="kick pixel" data-i18n="g.work">Your workspace</span><h2 data-i18n="t.sidebar">The sidebar</h2></div></div>
-        <p class="what" data-i18n="s4.what">Each folder has a card with its agents and recent topics. Group related folders or collapse the sidebar to make more room for your work.</p>
+        <p class="what" data-i18n="s4.what">Your projects, and under each the chats, agents and terminals in it. Fold it to a slim rail when your work needs the room.</p>
         <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s4.why">See at a glance who is busy, who finished and who needs you, and get there with one click or a few keys.</p></div>
-        <div class="mock row2" aria-hidden="true">
-          <div class="card sbm">
-            <div class="jump"><span data-i18n="m.jump">Search everywhere</span><kbd>Ctrl Shift P</kbd></div>
-            <div class="side-head" data-i18n="m.spaces">Spaces</div>
-            <div class="space-example">
-            <div class="srow"><span class="badge" style="background:var(--pink)"></span><span>shop</span><span class="br">main<span style="color:var(--working)">*</span></span></div>
-            <div class="arow"><i class="dot blocked"></i>Claude Code<span class="act" data-i18n="m.needs">needs you</span></div>
-            <div class="arow"><i class="dot working"></i>ObliChat<span class="act">2 dk</span></div>
-            <div class="trow on"><span data-i18n="m.t1">Checkout rounding</span><i class="dot working"></i><span class="act">2 dk</span></div>
-            <div class="trow"><span data-i18n="m.t2">Login redirect</span><span class="act">1 sa</span></div>
-            <div class="trow fold"><span data-i18n="m.t3">› 2 older topics</span></div>
-            <div class="trow fold"><span data-i18n="m.t4">› History</span><span class="act">5</span></div>
-            </div>
-            <div class="srow space-example"><span class="badge" style="background:var(--cyan)"></span><span>astar</span><span class="br">perf</span><span class="sum"><i class="dot done"></i>1</span></div>
-          </div>
-          <div class="legend">
-            <span class="pixel c-dim" data-i18n="m.dots">Sidebar dots</span>
+        <img class="shotdoc" data-shot="work" width="1360" height="820" alt="ObliOne" loading="lazy">
+        <div class="legend wide">
+            
             <div><i class="dot working"></i><p style="margin:0"><b data-i18n="m.d.w">Working</b> <span data-i18n="m.d.w2">the agent is on it</span></p></div>
             <div><i class="dot blocked"></i><p style="margin:0"><b data-i18n="m.d.b">Needs you</b> <span data-i18n="m.d.b2">a question or a permission is waiting</span></p></div>
             <div><i class="dot done"></i><p style="margin:0"><b data-i18n="m.d.d">Finished</b> <span data-i18n="m.d.d2">done; open it to see what changed</span></p></div>
             <div><i class="dot error"></i><p style="margin:0"><b data-i18n="m.d.e">Failed</b> <span data-i18n="m.d.e2">it stopped with a problem</span></p></div>
             <div><i class="dot"></i><p style="margin:0"><b data-i18n="m.d.i">Idle</b> <span data-i18n="m.d.i2">nothing running</span></p></div>
           </div>
-        </div>
         <span class="how pixel" data-i18n="l.how">How to</span>
         <ol class="steps">
           <li data-i18n="s4.resize">Drag the right edge of the sidebar to resize it from 180 to 420 px. ObliOne remembers the width. Double-click the edge to restore 248 px.</li>
           <li data-i18n="s4.1">Click a space to show it. Its agents sit under it with what they work on and for how long; the ones waiting on you come first, with their question on a second line. Click an agent to go to it.</li>
-          <li data-i18n="s4.2">Click the arrow to fold a card. Drag a card between two spaces to reorder it. To create a group, hold it over another space until the group hint appears, then drop it and enter a name. <b>Remove group</b> keeps its spaces.</li>
+          <li data-i18n="s4.2">Click the arrow at the end of a project to fold it. Drag a project between two others to reorder it. To create a group, hold it over another project until the group hint appears, then drop it and enter a name. <b>Remove group</b> keeps its projects.</li>
           <li data-i18n="s4.3">Click <b>+</b> next to a chat for a new topic. Two topics stay in view by default. Expand the list to see the rest. If ObliChat suggests moving older topics to <b>History</b>, you can leave them open or move them and reopen them later.</li>
           <li data-i18n="s4.4">On a topic: double-click or <kbd>F2</kbd> renames it, <kbd>Delete</kbd> or a middle-click closes it into History. A topic that is still working can't be closed.</li>
           <li data-i18n="s4.5">Drive it from the keyboard: <kbd>↑</kbd> <kbd>↓</kbd> move between rows, <kbd>→</kbd> opens a space or a fold (or steps into it), <kbd>←</kbd> closes it (or steps out to its parent), <kbd>Home</kbd> <kbd>End</kbd> jump to the ends.</li>
         </ol>
-        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s4.tip">Press <kbd>Ctrl+Shift+S</kbd> to collapse the sidebar. Hover over a letter or group to preview its contents. Pin the preview to keep it open, or press <kbd>Esc</kbd> to dismiss it. <b>Ports</b> opens local servers in a browser pane.</p></div>
+        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s4.tip">Press <kbd>Ctrl+Shift+S</kbd> to fold the sidebar. On the rail each project keeps its letter and its open chats; hover over one to see what is inside. <b>Processes</b> at the foot lists running programs and their ports.</p></div>
         <div class="keyrow"><span class="pixel" data-i18n="l.keys">Keys</span><span><kbd>↑ ↓ ← →</kbd> <span data-i18n="k.tree">Move, open, close</span></span><span><kbd>F2</kbd> <span data-i18n="k.rename">Rename topic</span></span><span><kbd>Delete</kbd> <span data-i18n="k.closeTopic">Close topic</span></span><span><kbd>Ctrl+Shift+S</kbd> <span data-i18n="k.sidebar">Sidebar</span></span></div>
       </section>
 
@@ -656,16 +648,16 @@
             </div>
             <div class="composer">
               <div class="in" data-i18n="m.place">Ask anything · @ files · / commands · paste images</div>
-              <div class="cbar"><span class="pick" data-i18n="m.skills">Skills</span><span class="pick">Claude Code · Claude Opus · <span data-i18n="m.high">High</span> <span class="v">▾</span></span><span class="fbchip"><span class="then" data-i18n="m.ifout">If out</span><span class="ar">→</span>GLM-5.2</span><span class="pick">↑ Push</span><span class="fill"></span><span class="pick c-dim" data-i18n="m.ctx">62% · 140k left</span><span class="send">↑</span></div>
+              <div class="cbar"><span class="pick">Claude Code · Claude Opus · <span data-i18n="m.high">High</span> <span class="v">▾</span></span><span class="fbchip"><span class="then" data-i18n="m.ifout">If out</span><span class="ar">→</span>GLM-5.2</span><span class="pick">↑ Push</span><span class="fill"></span><span class="pick c-dim" data-i18n="m.ctx">62% · 140k left</span><span class="send">↑</span></div>
             </div>
           </div>
         </div>
         <span class="how pixel" data-i18n="l.how">How to</span>
         <ol class="steps">
-          <li data-i18n="s5.1">Open ObliChat from <b>+</b>. In Modernist mode it's what a new space opens.</li>
+          <li data-i18n="s5.1">Open ObliChat from <b>+</b>. In Modernist mode it's what a new space opens. No project yet? Press <kbd>Ctrl+Shift+P</kbd> and choose <b>Chat without a folder</b>.</li>
           <li data-i18n="s5.2">Type what you want. <kbd>Enter</kbd> sends, <kbd>Shift+Enter</kbd> adds a line, <kbd>↑</kbd> in an empty box brings back what you sent before.</li>
           <li data-i18n="s5.3">While it works, type and press <kbd>Enter</kbd> to steer it: the message reaches the agent at its next step without stopping it. <kbd>Esc</kbd> stops the turn.</li>
-          <li data-i18n="s5.4">Type <b>@</b> to mention files and <b>/</b> for commands. The <b>Skills</b> chip lists the agent's skills with a search box; what you already typed follows the skill you pick.</li>
+          <li data-i18n="s5.4">Type <b>@</b> to mention files and <b>/</b> for commands. A message you send while the agent is still starting waits and goes out by itself.</li>
           <li data-i18n="s5.5">Attach images with the paperclip, paste a screenshot with <kbd>Ctrl+V</kbd> or drop a file in. A long paste (1,200 characters or 20 lines and up) becomes a Markdown card beside your message; click it to read it in the reader.</li>
           <li data-i18n="s5.6">Under the box, the ring shows how full the agent's memory (context) is and how many tokens are left; the agent tidies it up by itself when it fills. A limit badge appears once your plan's window is 80% used. <b>Push</b> commits everything with the topic as the message and pushes.</li>
         </ol>
@@ -732,7 +724,7 @@
           <li data-i18n="s7.1"><b>New topic</b> (or <kbd>Ctrl+Shift+N</kbd>, or <code>/new</code>) starts a clean memory with the same program and model. The title button above the chat shows which topic you're in and opens the list: switch, <b>History</b>, <b>Rename topic…</b>, <b>Close topic</b>. Other topics keep working in the background; a counter and a notice tell you when one finishes or needs you.</li>
           <li data-i18n="s7.2">The agent's work shows as steps between messages: reads, edits, commands, searches. Click a step to see its diff or output. When the turn ends, four steps or more fold into one card, such as <b>Worked 1m 42s · 9 steps · edited 3 files</b>; click it to unfold.</li>
           <li data-i18n="s7.3">Questions and permissions come as cards. Answer a question with a click or its number key; for a permission choose <b>Allow</b> (<kbd>Enter</kbd>), <b>Allow for this session</b> or <b>Decline</b> (<kbd>Esc</kbd>).</li>
-          <li data-i18n="s7.4">When the agent makes a plan, a wide chat shows it as a column on the left with its progress (fold it to a slim rail); a narrower chat shows it as a bar above the box. It goes away once every step is done.</li>
+          <li data-i18n="s7.4">When the agent makes a plan, the right panel shows it with its progress. With the panel closed, a wide chat shows it as a column on the left and a narrow one as a strip above the box. It goes away once every step is done.</li>
           <li data-i18n="s7.5">When omp starts helpers, <b>Subagents</b> opens on the right: each one with its progress, tokens and cost. Open one to read its live transcript, send it a message or stop it.</li>
           <li data-i18n="s7.6">If the chat's tab also shows your app in a browser pane, ObliOne captures the page when a turn starts and again after a turn that changed interface files. <b>Before / after</b> then shows both: <b>Slide</b> between them or put them <b>Side by side</b>, then <b>Review the code</b>.</li>
         </ol>
@@ -1018,7 +1010,7 @@
         <ol class="steps">
           <li data-i18n="s16.1">Nothing to set up. omp gets the tools built in; Claude Code, Codex and other agents started in ObliChat get them as an MCP server; any terminal in ObliOne has the <code>oblione</code> command.</li>
           <li data-i18n="s16.2">Browser: open a page, a local server or a file beside the agent, read its text and links, take a screenshot, click, type, run a script, go back or reload. An agent only uses the browser in its own tab.</li>
-          <li data-i18n="s16.3">Reader and notices: the agent opens a file in the reader for you, or sends a notice (a system notification too when you're elsewhere).</li>
+          <li data-i18n="s16.3">Reader and notices: the agent opens a file in the reader for you, or sends a notice (a card at the corner of the screen when you're in another app).</li>
           <li data-i18n="s16.4">Project search: a ranked search of the project's code and a map of where functions, types and components are defined. ObliOne keeps a small index per project on your PC and brings it up to date before each search.</li>
           <li data-i18n="s16.5">ObliOne adds the <code>oblione</code>, <code>oblione-browser</code> and <code>video-studio</code> skills to the supported agents. Ask for a video to use <b>Video Studio</b>: approve the plan and a four-second preview before the full render, then review the checked MP4. It asks before downloading its tools.</li>
         </ol>
@@ -1041,7 +1033,7 @@
         </div>
         <span class="how pixel" data-i18n="l.how">How to</span>
         <ol class="steps">
-          <li data-i18n="s17.1">Click the coffee cup at the bottom of the sidebar, beside Settings.</li>
+          <li data-i18n="s17.1">Click the coffee cup in the status bar, at the bottom right of the window.</li>
           <li data-i18n="s17.2">Pick a mode: <b>Off</b> (Windows' own sleep settings), <b>Agents</b> (awake while any agent works), <b>Timed</b> (30 min to 4 h, <b>+30</b> adds more) or <b>Always</b> (until you turn it off, even after a restart).</li>
           <li data-i18n="s17.3">In Agents mode, <b>When done</b> sets how long to stay up after the last agent finishes: <b>Sleep</b> right away, or 5, 15 or 30 more minutes.</li>
           <li data-i18n="s17.4"><b>Keep the screen on</b> keeps the display lit too; <b>Only when plugged in</b> pauses on battery.</li>
@@ -1049,9 +1041,25 @@
         <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s17.tip">Steam rises from the cup while it holds the PC awake. Closing the lid or pressing the power button still puts it to sleep. <b>Jump to</b> has the quick versions: while agents work, for 1 hour, or off.</p></div>
       </section>
 
+      <section class="doc" id="performance">
+        <div class="dh"><canvas class="num" data-n="18"></canvas><div><span class="kick pixel" data-i18n="g.tools">Tools</span><h2 data-i18n="t.perf">Sleep &amp; processes</h2></div></div>
+        <p class="what" data-i18n="s22.what">Chats you aren't using give their memory back, and one list shows what is running on your PC.</p>
+        <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s22.why">Every agent is a program of its own; one omp agent took about 255 MB when we measured it. You can keep many chats open and pay only for the ones at work.</p></div>
+        <img class="shotdoc" data-shot="processes" width="1360" height="820" alt="ObliOne" loading="lazy">
+        <span class="how pixel" data-i18n="l.how">How to</span>
+        <ol class="steps">
+          <li data-i18n="s22.1">Nothing to do: a chat out of view and idle for 10 minutes goes to sleep. Open it and it wakes, with the whole conversation.</li>
+          <li data-i18n="s22.2">Change the time or turn it off under <b>Settings → General → Performance</b>: 5, 10, 20 or 30 minutes.</li>
+          <li data-i18n="s22.3"><b>Adapt to available memory</b> shortens the wait when RAM runs low: 2 minutes below 15% free, 1 minute below 8%.</li>
+          <li data-i18n="s22.4">Click <b>Processes</b> at the foot of the sidebar to see running programs with their ports and memory. Search by project, port or PID, tick several and stop them together.</li>
+        </ol>
+        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s22.tip">Terminals, chats at work and chats waiting for your answer never go to sleep.</p></div>
+      </section>
+
+
       <!-- 18 Settings -->
       <section class="doc" id="settings">
-        <div class="dh"><canvas class="num" data-n="18"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.settings">Settings tour</h2></div></div>
+        <div class="dh"><canvas class="num" data-n="19"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.settings">Settings tour</h2></div></div>
         <p class="what" data-i18n="s18.what">Every preference in one place, saved automatically. Open it with <kbd>Ctrl+,</kbd> or from the bottom of the sidebar.</p>
         <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s18.why">Make ObliOne look and behave the way you like, and know where each switch lives.</p></div>
         <div class="setgrid">
@@ -1060,7 +1068,7 @@
           <div><b data-i18n="st.launch">Launchers</b><span data-i18n="st.launch.d">Your own commands in the + menu.</span></div>
           <div><b data-i18n="st.agents">Agents</b><span data-i18n="st.agents.d">Accounts and fallbacks, notices, the limit guard, images in omp, local models, ACP agents, several agents at once.</span></div>
           <div><b>GitHub</b><span data-i18n="st.gh.d">Your account, push when done, auto push, worktree cleanup.</span></div>
-          <div><b data-i18n="st.gen">General</b><span data-i18n="st.gen.d">How you work, language, omp, updates, startup and resets.</span></div>
+          <div><b data-i18n="st.gen">General</b><span data-i18n="st.gen.d">How you work, performance, language, omp, updates, startup and resets.</span></div>
           <div><b data-i18n="st.keys">Keyboard</b><span data-i18n="st.keys.d">Every app shortcut in one table.</span></div>
         </div>
         <div class="mock" aria-hidden="true">
@@ -1072,13 +1080,13 @@
             <div class="sw paper card"><div class="pv"></div><b data-i18n="m.paper.name">Paper</b><small data-i18n="m.paper">Warm ivory, dark ink and terracotta.</small></div>
           </div>
           <div class="setrow"><span data-i18n="m.ilang">Interface language</span><div class="segm"><span class="on" data-i18n="m.system">System</span><span>English</span><span>Türkçe</span></div></div>
-          <div class="setrow"><span data-i18n="m.notify">Notify me · only while I'm elsewhere</span><span class="tg on"></span></div>
+          <div class="setrow"><span data-i18n="m.notify">Tell me while I'm in another app</span><span class="tg on"></span></div>
         </div>
         <span class="how pixel" data-i18n="l.how">How to</span>
         <ol class="steps">
           <li data-i18n="s18.1"><b>Appearance</b>: hover over a palette to preview the workspace. Click to apply it to panels, chat, code and terminals. Customize the pane edge separately.</li>
           <li data-i18n="s18.2"><b>Terminal</b>: font (built-in or any installed one), size, line height, cursor shape and blink. Changes apply to open terminals right away.</li>
-          <li data-i18n="s18.3"><b>Agents → Notices</b>: a system notification when an agent finishes, fails or waits on you, and <b>Offer a review when an agent finishes</b>. <b>Images in omp</b> lets omp make pictures when you ask for one.</li>
+          <li data-i18n="s18.3"><b>Agents → Notices</b>: news stays on one line in the status bar. <b>Tell me while I'm in another app</b> also shows a small card at the bottom right of the screen when an agent finishes, fails or waits on you. <b>Images in omp</b> lets omp make pictures when you ask for one.</li>
           <li data-i18n="s18.4"><b>General → Language</b>: <b>System</b> follows Windows, or choose English or Türkçe. The window reloads to switch; your spaces, tabs and chats stay. <b>General → Updates</b> checks by itself or on <b>Check for updates</b>.</li>
           <li data-i18n="s18.5">Appearance and Terminal each have <b>Reset</b>. <b>General → Reset → Reset all</b> brings every setting back; launchers and spaces stay.</li>
         </ol>
@@ -1087,7 +1095,7 @@
 
       <!-- 19 Keys -->
       <section class="doc" id="keys">
-        <div class="dh"><canvas class="num" data-n="19"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.keys">Keyboard shortcuts</h2></div></div>
+        <div class="dh"><canvas class="num" data-n="20"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.keys">Keyboard shortcuts</h2></div></div>
         <p class="what" data-i18n="s19.what">Most app shortcuts use <kbd>Ctrl+Shift</kbd>. Some keys do different things depending on whether the chat, sidebar or another panel has focus.</p>
         <table class="ktable">
           <thead><tr><th data-i18n="kt.key">Keys</th><th data-i18n="kt.does">What it does</th><th data-i18n="kt.more">More in</th></tr></thead>
@@ -1104,7 +1112,7 @@
             <tr><td><kbd>Ctrl+Shift+F</kbd></td><td data-i18n="k.files">Files</td><td>15</td></tr>
             <tr><td><kbd>Ctrl+Shift+U</kbd></td><td data-i18n="k.usage">Token usage</td><td>11</td></tr>
             <tr><td><kbd>Ctrl+Shift+K</kbd></td><td data-i18n="k.push">Push when the focused agent finishes</td><td>14</td></tr>
-            <tr><td><kbd>Ctrl+,</kbd></td><td data-i18n="k.settings">Settings</td><td>18</td></tr>
+            <tr><td><kbd>Ctrl+,</kbd></td><td data-i18n="k.settings">Settings</td><td>19</td></tr>
             <tr class="sec"><td colspan="3" class="pixel" data-i18n="kt.chat">In ObliChat</td></tr>
             <tr><td><kbd>Enter</kbd> / <kbd>Shift+Enter</kbd></td><td data-i18n="k.sendLine">Send / new line</td><td>05</td></tr>
             <tr><td><kbd>Enter</kbd> <span data-i18n="kt.while">while it works</span></td><td data-i18n="k.steer">Steer the agent with what you typed</td><td>05</td></tr>
@@ -1129,7 +1137,7 @@
 
       <!-- 20 FAQ -->
       <section class="doc" id="faq">
-        <div class="dh"><canvas class="num" data-n="20"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.faq">FAQ &amp; troubleshooting</h2></div></div>
+        <div class="dh"><canvas class="num" data-n="21"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.faq">FAQ &amp; troubleshooting</h2></div></div>
         <p class="what" data-i18n="s20.what">The quick fixes for the questions people ask most.</p>
         <details class="faq"><summary data-i18n="f1.q">It says “omp isn't installed” or omp is not found</summary><div><p data-i18n="f1.a">Open <b>Settings → General</b> and click <b>Install omp…</b>. It takes a minute or two and needs no Bun. If you just installed omp some other way, restart ObliOne so it sees it. And remember: omp is optional; Claude Code, Codex and any shell work without it.</p></div></details>
         <details class="faq"><summary data-i18n="f2.q">Signing in to an AI account fails or never finishes</summary><div><p data-i18n="f2.a">In the sign-in window, use <b>Open the page again</b>, or <b>Copy link</b> and open it in your browser yourself. If a code is shown, <b>Copy code</b> and paste it on that page. If the provider asks questions first, choose <b>Sign in in a terminal</b>. Then press <b>Try again</b>.</p></div></details>
@@ -1145,7 +1153,7 @@
 
       <!-- 21 Glossary -->
       <section class="doc" id="glossary">
-        <div class="dh"><canvas class="num" data-n="21"></canvas><div><span class="kick pixel" data-i18n="k.nontech">For non-technical users</span><h2 data-i18n="t.gloss">Plain-language glossary</h2></div></div>
+        <div class="dh"><canvas class="num" data-n="22"></canvas><div><span class="kick pixel" data-i18n="k.nontech">For non-technical users</span><h2 data-i18n="t.gloss">Plain-language glossary</h2></div></div>
         <p class="what" data-i18n="s21.what">The words you'll meet in ObliOne, without the jargon.</p>
         <dl class="gloss">
           <div class="term-c"><dt><span data-i18n="w.agent">Agent</span><small>omp · Codex</small></dt><dd data-i18n="w.agent.d">An AI helper that doesn't just answer: it reads your files, edits them and runs commands to finish a task.</dd></div>
@@ -1170,15 +1178,10 @@
     </main>
   </div>
 
-  <footer>
-    <span>ObliOne · © <span id="year">2026</span></span>
-    <span><a href="./" data-i18n="nav.home">Home</a> · <a href="https://github.com/ademiru/ObliOne-releases/releases/latest/download/ObliOne-setup.exe" data-i18n="nav.download">Download</a> · <a href="https://github.com/ademiru/ObliOne-releases/releases" data-i18n="footer.releases">releases</a></span>
-  </footer>
-</div>
+  <footer><span>ObliOne</span><span><a href="./" data-i18n="nav.home">Home</a></span></footer>
 
 <script>
 const $ = (id) => document.getElementById(id);
-$("year").textContent = new Date().getFullYear();
 
 // ---------- language: English lives in the HTML, Turkish in this dictionary ----------
 // Same mechanism as the landing page: data-i18n="key" (its HTML) or data-i18n-attr="attr:key …".
@@ -1192,9 +1195,9 @@ const TR = {
   "nav.download": "İndir",
   "nav.releases": "Sürümler",
   "footer.releases": "sürümler",
-  "hero.eyebrow": "Belgeler · v0.10.0",
-  "hero.title": 'ObliOne\'ı <span class="lit-word">tek oturuşta</span> öğren.',
-  "hero.sub": "Her özellik için kısa, sıralı rehberler. Her biri ne olduğunu, neden işine yarayacağını ve birkaç adımda nasıl yapılacağını anlatır. Kodlama ajanlarında yeni misin? Sondaki sözlük kelimeleri açıklar.",
+  "hero.eyebrow": "Belgeler · v0.12.0",
+  "hero.title": 'ObliOne\'ı tek oturuşta öğren.',
+  "hero.sub": "Her özellik için kısa, sıralı rehberler: ne olduğu, ne işine yarayacağı ve nasıl yapılacağı. Kodlama ajanlarında yeni misin? Sondaki sözlük kelimeleri açıklar.",
   "hero.start": "3 dakikada başla",
   "hero.download": "Windows için indir",
 
@@ -1222,6 +1225,14 @@ const TR = {
   "t.git": "Git, GitHub ve paralel ajanlar",
   "t.browser": "Tarayıcı, dosyalar ve görüntüleyiciler",
   "t.tools": "Ajanlar ObliOne'da neler yapabilir",
+  "t.perf": "Uyku ve süreçler",
+  "s22.what": "Kullanmadığın sohbetler belleğini geri verir. Tek bir liste de bilgisayarında neyin çalıştığını gösterir.",
+  "s22.why": "Her ajan ayrı bir programdır; ölçtüğümüzde bir omp ajanı yaklaşık 255 MB tuttu. Çok sohbeti açık bırakabilir, yalnızca çalışanların bedelini ödersin.",
+  "s22.1": "Bir şey yapman gerekmez: görünmeyen ve 10 dakikadır boşta duran sohbet uyur. Açtığında bütün konuşmasıyla uyanır.",
+  "s22.2": "Süreyi değiştirmek ya da kapatmak için <b>Ayarlar → Genel → Performans</b>: 5, 10, 20 veya 30 dakika.",
+  "s22.3": "<b>Boş belleğe göre ayarla</b>, RAM azalınca beklemeyi kısaltır: boş yer %15'in altındaysa 2, %8'in altındaysa 1 dakika.",
+  "s22.4": "Çalışan programları, portlarını ve belleklerini görmek için kenar çubuğunun altındaki <b>Süreçler</b>'e tıkla. Proje, port ya da PID ile ara, birkaçını işaretleyip birlikte durdur.",
+  "s22.tip": "Terminaller, çalışan sohbetler ve cevabını bekleyen sohbetler hiç uyumaz.",
   "t.awake": "Ayık kal",
   "t.settings": "Ayarlar turu",
   "t.keys": "Klavye kısayolları",
@@ -1311,7 +1322,7 @@ const TR = {
   "k.wait": "Bekleyen bir ajana atla",
 
   // 04
-  "s4.what": "Her klasörün kartında o alandaki ajanları ve son konuları görürsün. İlgili klasörleri gruplayabilir, çalışırken daha fazla yer açmak için kenar çubuğunu daraltabilirsin.",
+  "s4.what": "Projelerin ve her birinin altında sohbetleri, ajanları, terminalleri. İşine yer gerekince ince bir şeride daraltabilirsin.",
   "s4.resize": "Sol panelin sağ kenarını sürükleyerek genişliği 180–420 px arasında ayarla. ObliOne bu genişliği hatırlar. Kenara çift tıklayarak 248 px'e dön.",
   "s4.why": "Kimin meşgul olduğunu, kimin bitirdiğini ve kimin seni beklediğini bir bakışta gör; tek tıkla ya da birkaç tuşla oraya git.",
   "m.jump": "Her yerde ara",
@@ -1328,11 +1339,11 @@ const TR = {
   "m.d.e": "Başarısız", "m.d.e2": "bir sorunla durdu",
   "m.d.i": "Boşta", "m.d.i2": "çalışan bir şey yok",
   "s4.1": "Bir alanı göstermek için ona tıkla. Ajanları altında, ne üzerinde çalıştıkları ve ne zamandır çalıştıklarıyla durur; seni bekleyenler en üstte, soruları ikinci satırda. Bir ajana gitmek için tıkla.",
-  "s4.2": "Kartı katlamak için oka tıkla. Sıralamayı değiştirmek için kartı iki alanın arasına sürükle. Grup kurmak için kartı başka bir alanın üzerinde gruplama önerisi çıkana kadar tut, bırak ve adını yaz. <b>Grubu Kaldır</b> alanları silmez.",
+  "s4.2": "Projeyi katlamak için satırının sonundaki oka tıkla. Sırasını değiştirmek için iki projenin arasına sürükle. Grup kurmak için onu başka bir projenin üzerinde gruplama önerisi çıkana kadar tut, bırak ve adını yaz. <b>Grubu Kaldır</b> projeleri silmez.",
   "s4.3": "Yeni konu için sohbetin yanındaki <b>+</b> düğmesine tıkla. Varsayılan olarak iki konu görünür. Diğerleri için listeyi genişlet. ObliChat eski konuları <b>Geçmiş</b>’e taşımayı önerirse açık bırakabilir ya da taşıyıp sonra yeniden açabilirsin.",
   "s4.4": "Bir konuda: çift tıklama ya da <kbd>F2</kbd> yeniden adlandırır, <kbd>Delete</kbd> ya da orta tık onu Geçmiş'e kapatır. Hâlâ çalışan bir konu kapatılamaz.",
   "s4.5": "Klavyeyle kullan: <kbd>↑</kbd> <kbd>↓</kbd> satırlar arasında gezer, <kbd>→</kbd> bir alanı ya da katlanmış listeyi açar (ya da içine girer), <kbd>←</kbd> kapatır (ya da üst satıra çıkar), <kbd>Home</kbd> <kbd>End</kbd> uçlara atlar.",
-  "s4.tip": "<kbd>Ctrl+Shift+S</kbd> ile kenar çubuğunu daralt. Önizleme için bir harfin veya grubun üzerine gel. Açık kalması için önizlemeyi sabitle, kapatmak için <kbd>Esc</kbd> tuşuna bas. <b>Portlar</b> yerel sunucuları tarayıcı panelinde açar.",
+  "s4.tip": "<kbd>Ctrl+Shift+S</kbd> ile kenar çubuğunu daralt. Şeritte her projenin harfi ve açık sohbetleri kalır; içini görmek için üzerine gel. Alttaki <b>Süreçler</b>, çalışan programları ve portlarını listeler.",
   "k.tree": "Gez, aç, kapat",
   "k.rename": "Konuyu yeniden adlandır",
   "k.closeTopic": "Konuyu kapat",
@@ -1351,10 +1362,10 @@ const TR = {
   "m.high": "Yüksek",
   "m.ifout": "Biterse",
   "m.ctx": "%62 · 140k kaldı",
-  "s5.1": "ObliChat'i <b>+</b> menüsünden aç. Modernist modda yeni bir alan zaten onunla açılır.",
+  "s5.1": "ObliChat'i <b>+</b> menüsünden aç. Modernist modda yeni bir alan zaten onunla açılır. Henüz projen yoksa <kbd>Ctrl+Shift+P</kbd>'ye bas ve <b>Klasörsüz sohbet</b>'i seç.",
   "s5.2": "Ne istediğini yaz. <kbd>Enter</kbd> gönderir, <kbd>Shift+Enter</kbd> yeni satır ekler, boş kutuda <kbd>↑</kbd> daha önce gönderdiklerini geri getirir.",
   "s5.3": "Ajan çalışırken yazıp <kbd>Enter</kbd>'a basarak onu yönlendir: mesaj ajanı durdurmadan bir sonraki adımında ona ulaşır. <kbd>Esc</kbd> turu durdurur.",
-  "s5.4": "Dosyalardan bahsetmek için <b>@</b>, komutlar için <b>/</b> yaz. <b>Beceriler</b> çipi ajanın becerilerini bir arama kutusuyla listeler; daha önce yazdığın metin seçtiğin becerinin arkasına eklenir.",
+  "s5.4": "Dosyalardan bahsetmek için <b>@</b>, komutlar için <b>/</b> yaz. Ajan henüz başlarken gönderdiğin mesaj bekler, hazır olunca kendiliğinden gider.",
   "s5.5": "Ataş düğmesiyle görsel ekle, <kbd>Ctrl+V</kbd> ile ekran görüntüsü yapıştır ya da dosyayı sürükleyip bırak. Uzun bir yapıştırma (1.200 karakter ya da 20 satır ve üstü) mesajının yanında bir Markdown kartı olur; okuyucuda okumak için tıkla.",
   "s5.6": "Kutunun altındaki halka, ajanın hafızasının (bağlam) ne kadar dolduğunu ve kaç token kaldığını gösterir; dolunca ajan onu kendiliğinden toparlar. Planının penceresi %80 kullanılınca bir limit rozeti çıkar. <b>Push</b> konuyu mesaj yaparak her şeyi commit'ler ve push'lar.",
   "s5.tip": "Her yanıtın altında <b>Yanıtı Kopyala</b> vardır; yanında model, düşünme seviyesi, süre, token ve hız yazar. Kendi mesajının üzerine gelince onu kopyalayabilir ya da <b>Yazma Alanında Düzenle</b>'yi seçebilirsin; sağ tıklayınca <b>Bu Mesajdan Yeni Konu</b> çıkar.",
@@ -1393,7 +1404,7 @@ const TR = {
   "s7.1": "<b>Yeni Konu</b> (ya da <kbd>Ctrl+Shift+N</kbd>, ya da <code>/new</code>) aynı program ve modelle temiz bir hafıza başlatır. Sohbetin üstündeki başlık düğmesi hangi konuda olduğunu gösterir ve listeyi açar: konu değiştir, <b>Geçmiş</b>, <b>Konuyu Yeniden Adlandır…</b>, <b>Konuyu Kapat</b>. Diğer konular arka planda çalışmaya devam eder; biri bitince ya da seni bekleyince bir sayaç ve bildirim haber verir.",
   "s7.2": "Ajanın işi mesajların arasında adımlar olarak görünür: okumalar, düzenlemeler, komutlar, aramalar. Farkını ya da çıktısını görmek için bir adıma tıkla. Tur bitince dört ve daha fazla adım <b>1 dk 42 sn çalıştı · 9 adım · 3 dosya düzenlendi</b> gibi tek bir karta katlanır; açmak için tıkla.",
   "s7.3": "Sorular ve izinler kart olarak gelir. Bir soruyu tıklayarak ya da numara tuşuyla yanıtla; izin için <b>İzin Ver</b> (<kbd>Enter</kbd>), <b>Bu Oturum İçin İzin Ver</b> ya da <b>Reddet</b> (<kbd>Esc</kbd>).",
-  "s7.4": "Ajan bir plan yaptığında geniş bir sohbet onu solda, ilerlemesiyle birlikte bir sütun olarak gösterir (ince bir şeride katlayabilirsin); dar bir sohbet kutunun üstünde bir çubuk olarak gösterir. Her adım bitince kaybolur.",
+  "s7.4": "Ajan bir plan yaptığında sağ panel onu ilerlemesiyle gösterir. Panel kapalıysa plan geniş sohbette solda bir sütun, dar sohbette kutunun üstünde bir şerit olur. Her adım bitince kaybolur.",
   "s7.5": "omp yardımcı ajanlar başlattığında sağda <b>Alt Ajanlar</b> açılır: her biri ilerlemesi, token'ı ve maliyetiyle. Canlı dökümünü okumak, ona mesaj göndermek ya da durdurmak için birini aç.",
   "s7.6": "Sohbetin sekmesinde uygulaman bir tarayıcı panelinde de açıksa, ObliOne bir tur başlarken sayfayı yakalar, arayüz dosyalarını değiştiren bir turdan sonra yine yakalar. Ardından <b>Öncesi / sonrası</b> ikisini gösterir: aralarında <b>Kaydır</b> ya da onları <b>Yan yana</b> koy, sonra <b>Kodu incele</b>.",
   "s7.tip": "Konuyu değiştirdiğinde ObliChat “Bu yeni bir konuya benziyor. Temiz bir hafızayla başlatalım mı?” diye sorabilir. Kalmak için <b>Burada Kalsın</b>'ı seç. Ajanın ürettiği görseller <b>Görseli Kopyala</b>, <b>Farklı Kaydet…</b>, <b>Klasörde Göster</b> ve <b>Sonraki mesaja ekle</b> düğmeli kartlar olarak gelir.",
@@ -1559,7 +1570,7 @@ const TR = {
   "m.tools.ok": "✓ Sayfa bu panelin yanında açık",
   "s16.1": "Kurulacak bir şey yok. omp araçları yerleşik olarak alır; ObliChat'te başlayan Claude Code, Codex ve diğer ajanlar onları bir MCP sunucusu olarak alır; ObliOne'daki her terminalde <code>oblione</code> komutu vardır.",
   "s16.2": "Tarayıcı: ajanın yanında bir sayfa, yerel bir sunucu ya da dosya aç, metnini ve bağlantılarını oku, ekran görüntüsü al, tıkla, yaz, bir betik çalıştır, geri git ya da yenile. Bir ajan yalnızca kendi sekmesindeki tarayıcıyı kullanır.",
-  "s16.3": "Okuyucu ve bildirimler: ajan bir dosyayı senin için okuyucuda açar ya da bir bildirim gönderir (başka yerdeysen sistem bildirimi de).",
+  "s16.3": "Okuyucu ve bildirimler: ajan bir dosyayı senin için okuyucuda açar ya da bildirim gönderir (başka uygulamadaysan ekranın köşesinde kart olarak).",
   "s16.4": "Proje araması: projenin kodunda sıralı bir arama ve fonksiyonların, tiplerin, bileşenlerin nerede tanımlandığının haritası. ObliOne her proje için bilgisayarında küçük bir dizin tutar ve her aramadan önce onu günceller.",
   "s16.5": "ObliOne desteklenen ajanlara <code>oblione</code>, <code>oblione-browser</code> ve <code>video-studio</code> becerilerini ekler. <b>Video Studio</b>'yu kullanmak için bir video iste. Tamamı işlenmeden önce planı ve dört saniyelik önizlemeyi onayla, ardından kontrol edilmiş MP4'ü incele. Araçlarını indirmeden önce izin ister.",
   "s16.tip": "Araçlar yalnızca ObliOne'ın bu bilgisayarda başlattığı ajanlara, her çalıştırmada değişen bir gizli anahtarla yanıt verir. ssh ile çalışan ajanlar onları almaz. Proje dizini yok sayılan dosyaları, 512 KB'tan büyük dosyaları ve 30.000 dosyadan sonrasını atlar.",
@@ -1578,7 +1589,7 @@ const TR = {
   "m.aw.sleep": "Uyu",
   "m.aw.screen": "Ekranı da açık tut",
   "m.aw.plug": "Yalnızca prizdeyken",
-  "s17.1": "Kenar çubuğunun altında, Ayarlar'ın yanındaki kahve fincanına tıkla.",
+  "s17.1": "Pencerenin sağ altında, durum çubuğundaki kahve fincanına tıkla.",
   "s17.2": "Bir mod seç: <b>Kapalı</b> (Windows'un kendi uyku ayarları), <b>Ajanlar</b> (herhangi bir ajan çalışırken ayık), <b>Süreli</b> (30 dk ile 4 sa arası, <b>+30</b> süre ekler) ya da <b>Sürekli</b> (sen kapatana kadar, yeniden başlatmadan sonra bile).",
   "s17.3": "Ajanlar modunda <b>Bitince</b>, son ajan bittikten sonra ne kadar ayık kalınacağını ayarlar: hemen <b>Uyu</b>, ya da 5, 15 veya 30 dakika daha.",
   "s17.4": "<b>Ekranı da açık tut</b> ekranı da açık tutar; <b>Yalnızca prizdeyken</b> pilde duraklar.",
@@ -1592,13 +1603,13 @@ const TR = {
   "st.launch": "Başlatıcılar", "st.launch.d": "+ menüsünde kendi komutların.",
   "st.agents": "Ajanlar", "st.agents.d": "Hesaplar ve yedekler, bildirimler, limit koruması, omp'de görseller, yerel modeller, ACP ajanları, aynı anda birkaç ajan.",
   "st.gh.d": "Hesabın, bitince push, otomatik push, worktree temizliği.",
-  "st.gen": "Genel", "st.gen.d": "Çalışma şeklin, dil, omp, güncellemeler, açılış ve sıfırlama.",
+  "st.gen": "Genel", "st.gen.d": "Çalışma şeklin, performans, dil, omp, güncellemeler, açılış ve sıfırlama.",
   "st.keys": "Klavye", "st.keys.d": "Uygulamanın tüm kısayolları tek tabloda.",
   "m.oled": "Saf siyah, ince çizgiler ve ışık. Neon pembe, mor ve camgöbeği.",
   "m.pastel": "Şeftali, lavanta ve çivit mavisiyle sıcak grafit. Daha yumuşak kontrast.",
   "m.ilang": "Arayüz Dili",
   "m.system": "Sistem",
-  "m.notify": "Bana Bildir · Yalnızca Başka Yerdeyken",
+  "m.notify": "Başka Uygulamadayken Haber Ver",
   "m.atlas": "Gece laciverti, buz mavisi vurgular ve keskin köşeler.",
   "m.grove.name": "Koru",
   "m.grove": "Orman yeşili, nane tonları ve yuvarlak paneller.",
@@ -1606,7 +1617,7 @@ const TR = {
   "m.paper": "Krem zemin, koyu mürekkep ve kiremit tonları.",
   "s18.1": "<b>Görünüm</b>: Önizleme için imleci temanın üzerine getir. Panellere, sohbete, koda ve terminallere uygulamak için tıkla. Panel kenarını ayrıca özelleştirebilirsin.",
   "s18.2": "<b>Terminal</b>: yazı tipi (yerleşik ya da kurulu herhangi biri), boyut, satır yüksekliği, imleç şekli ve yanıp sönme. Değişiklikler açık terminallere hemen uygulanır.",
-  "s18.3": "<b>Ajanlar → Bildirimler</b>: bir ajan bitirdiğinde, hata verdiğinde ya da seni beklediğinde sistem bildirimi ve <b>Ajan Bitince İnceleme Öner</b>. <b>Omp'de Görseller</b>, istediğinde omp'nin görsel üretmesine izin verir.",
+  "s18.3": "<b>Ajanlar → Bildirimler</b>: haberler durum çubuğunda tek satırda kalır. <b>Başka Uygulamadayken Haber Ver</b> açıksa bir ajan bitirdiğinde, hata verdiğinde ya da seni beklediğinde ekranın sağ altında küçük bir kart da çıkar. <b>Omp'de Görseller</b>, istediğinde omp'nin görsel üretmesine izin verir.",
   "s18.4": "<b>Genel → Dil</b>: <b>Sistem</b> Windows'u izler, ya da English veya Türkçe'yi seç. Dil değişince pencere yeniden yüklenir; alanların, sekmelerin ve sohbetlerin kalır. <b>Genel → Güncellemeler</b> kendiliğinden ya da <b>Güncellemeleri Denetle</b> ile denetler.",
   "s18.5": "Görünüm ve Terminal sayfalarının her birinde <b>Sıfırla</b> var. <b>Genel → Sıfırla → Tümünü Sıfırla</b> tüm ayarları geri getirir; başlatıcılar ve alanlar kalır.",
   "s18.tip": "Ayarlar en son kullandığın sayfada açılır. Giriş animasyonunu <b>Genel → Açılış</b>'tan yeniden oynatabilirsin.",
@@ -1723,11 +1734,12 @@ const ATTRS = [...document.querySelectorAll("[data-i18n-attr]")].flatMap((el) =>
   const [attr, key] = pair.split(":");
   return { el, attr, key, en: el.getAttribute(attr) };
 }));
+const shots = () => { for (const i of document.querySelectorAll("[data-shot]")) i.src = `img/${i.dataset.shot}-${lang}-${document.documentElement.dataset.theme}.webp`; };
 function applyLang() {
   document.documentElement.lang = lang;
   for (const s of STATIC) s.el.innerHTML = lang === "tr" ? TR[s.key] : s.en;
   for (const a of ATTRS) a.el.setAttribute(a.attr, lang === "tr" ? TR[a.key] : a.en);
-  for (const b of document.querySelectorAll(".seg [data-lang]")) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+  const b = $("lang"); b.textContent = lang === "tr" ? "English" : "Türkçe"; b.lang = lang === "tr" ? "en" : "tr"; shots();
 }
 applyLang();
 
@@ -1773,34 +1785,20 @@ function drawPixels() {
   }
 }
 
-// ---------- a quiet pixel sky: fixed stars, seeded so a resize keeps them in place ----------
-const field = $("field");
-function drawField() {
-  const w = Math.ceil(innerWidth / 3), h = Math.ceil(innerHeight / 3);
-  field.width = w; field.height = h;
-  const g = field.getContext("2d");
-  let seed = 7;
-  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let i = 0, n = (w * h) / 700; i < n; i++) {
-    const x = rand() * w | 0, y = rand() * h | 0, bright = rand();
-    g.fillStyle = bright > 0.86 ? rgb(mixPalette(rand()), 0.75) : `rgba(255,255,255,${0.08 + bright * 0.22})`;
-    g.fillRect(x, y, 1, 1);
-  }
-}
-let resizing = 0;
-addEventListener("resize", () => { cancelAnimationFrame(resizing); resizing = requestAnimationFrame(drawField); });
-
+const MOON = ["...aaa...", "..aaa....", ".aaa.....", ".aaa.....", ".aaa.....", ".aaaa...a", "..aaaaaa.", "...aaaa..", "........."], SUN = ["....a....", ".a.....a.", "...aaa...", "..aaaaa..", "a.aaaaa.a", "..aaaaa..", "...aaa...", ".a.....a.", "....a...."];
 const setTheme = (t) => {
   document.documentElement.dataset.theme = t;
-  document.querySelector('meta[name="theme-color"]').content = t === "pastel" ? "#18181b" : "#000000";
-  for (const b of document.querySelectorAll(".seg [data-set]")) b.setAttribute("aria-pressed", String(b.dataset.set === t));
+  document.querySelector('meta[name="theme-color"]').content = t === "paper" ? "#ede7da" : "#18181c";
   localStorage.setItem("oblione.site.theme", t);
   palette = [css("--pink"), css("--violet"), css("--cyan")];
   drawPixels();
-  drawField();
+  const g = document.querySelector("#theme canvas").getContext("2d"); g.clearRect(0, 0, 9, 9); g.fillStyle = t === "paper" ? "#37332f" : "#d4d4d8";
+  (t === "paper" ? MOON : SUN).forEach((r, y) => [...r].forEach((c, x) => c === "a" && g.fillRect(x, y, 1, 1)));
+  shots();
+  dispatchEvent(new Event("oblione:theme"));
 };
-for (const b of document.querySelectorAll(".seg [data-set]")) b.onclick = () => setTheme(b.dataset.set);
-setTheme(localStorage.getItem("oblione.site.theme") || "oled");
+$("theme").onclick = () => setTheme(document.documentElement.dataset.theme === "paper" ? "oled" : "paper");
+setTheme(document.documentElement.dataset.theme);
 
 // ---------- contents: follows the scroll; a menu on narrow screens ----------
 const toc = $("toc"), tocBtn = $("tocBtn"), tocCur = $("tocCur");
@@ -1831,9 +1829,8 @@ addEventListener("click", (e) => { if (!toc.contains(e.target)) setOpen(false); 
 addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
 
 // ---------- language switch: everything re-renders in place, no reload ----------
-for (const b of document.querySelectorAll(".seg [data-lang]")) b.onclick = () => {
-  if (b.dataset.lang === lang) return;
-  lang = b.dataset.lang;
+$("lang").onclick = () => {
+  lang = lang === "tr" ? "en" : "tr";
   localStorage.setItem(LANG_KEY, lang);
   // A ?lang= link would win on the next load, so keep it in step (file:// pages cannot rewrite their URL).
   const url = new URL(location.href);
@@ -1842,5 +1839,7 @@ for (const b of document.querySelectorAll(".seg [data-lang]")) b.onclick = () =>
   showCurrent();
 };
 </script>
+<script src="pixel.js"></script>
+<script src="scenes.js"></script>
 </body>
 </html>
