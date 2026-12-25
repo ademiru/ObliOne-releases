@@ -1,7 +1,7 @@
 /* Language, theme, the station's switches, the window's views, the newest release. */
 const TR = {
-  news: "Uzun sohbetlerde kaydırma daha akıcı. Proje izinlerini gözden geçir, push öncesinde anahtar ve parola kontrolü yap.",
-  guide: "Güvenlik rehberi →",
+  news: "Ajanlarını telefonundan yanıtla, işi GitHub issue’sundan ya da belirlediğin saatte başlat, ajanlar birbirine iş versin, yazmak yerine konuş.",
+  guide: "Rehberi oku →",
   title: "ObliOne: her ajana bir oda",
   "nav.app": "Uygulama", "nav.what": "Neler yapar", "nav.docs": "Belgeler", "nav.rel": "Sürümler", "nav.get": "İndir", theme: "Gece ya da gündüz",
   h1: "Her ajana bir oda.",

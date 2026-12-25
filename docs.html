@@ -498,13 +498,14 @@
         <a href="#browser"><span class="n">15</span><span data-i18n="t.browser">Browser, files &amp; viewers</span></a>
         <a href="#tools"><span class="n">16</span><span data-i18n="t.tools">What agents can do in ObliOne</span></a>
         <a href="#awake"><span class="n">17</span><span data-i18n="t.awake">Stay awake</span></a>
-        <a href="#performance"><span class="n">18</span><span data-i18n="t.perf">Sleep &amp; processes</span></a>
+        <a href="#away"><span class="n">18</span><span data-i18n="t.away">Phone &amp; scheduled work</span></a>
+        <a href="#performance"><span class="n">19</span><span data-i18n="t.perf">Sleep &amp; processes</span></a>
         <span class="grp pixel" data-i18n="g.ref">Reference</span>
-        <a href="#security"><span class="n">19</span><span data-i18n="t.security">Security</span></a>
-        <a href="#settings"><span class="n">20</span><span data-i18n="t.settings">Settings tour</span></a>
-        <a href="#keys"><span class="n">21</span><span data-i18n="t.keys">Keyboard shortcuts</span></a>
-        <a href="#faq"><span class="n">22</span><span data-i18n="t.faq">FAQ &amp; troubleshooting</span></a>
-        <a href="#glossary"><span class="n">23</span><span data-i18n="t.gloss">Plain-language glossary</span></a>
+        <a href="#security"><span class="n">20</span><span data-i18n="t.security">Security</span></a>
+        <a href="#settings"><span class="n">21</span><span data-i18n="t.settings">Settings tour</span></a>
+        <a href="#keys"><span class="n">22</span><span data-i18n="t.keys">Keyboard shortcuts</span></a>
+        <a href="#faq"><span class="n">23</span><span data-i18n="t.faq">FAQ &amp; troubleshooting</span></a>
+        <a href="#glossary"><span class="n">24</span><span data-i18n="t.gloss">Plain-language glossary</span></a>
         <a class="home" href="./"><span class="n">←</span><span data-i18n="toc.home">Back to the home page</span></a>
       </div>
     </nav>
@@ -664,6 +665,7 @@
           <li data-i18n="s5.4">Type <b>@</b> to mention files and <b>/</b> for commands. A message you send while the agent is still starting waits and goes out by itself.</li>
           <li data-i18n="s5.5">Attach images with the paperclip, paste a screenshot with <kbd>Ctrl+V</kbd> or drop a file in. A long paste (1,200 characters or 20 lines and up) becomes a Markdown card beside your message; click it to read it in the reader.</li>
           <li data-i18n="s5.6">Under the box, the ring shows how full the agent's memory (context) is and how many tokens are left; the agent tidies it up by itself when it fills. A limit badge appears once your plan's window is 80% used. <b>Push</b> commits everything with the topic as the message and pushes.</li>
+          <li data-i18n="s5.7">Speak instead of typing: press the microphone beside the paperclip or <kbd>Ctrl+Shift+Space</kbd>, talk, and press it again. The words land where your cursor is, for you to check and send. The first time, ObliOne downloads the speech model (281 MB); after that it works offline and nothing you say leaves your PC. Pick the language or a more accurate model under <b>Settings → General → Dictation</b>.</li>
         </ol>
         <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s5.tip">Each answer has <b>Copy reply</b>, with the model, effort, time, tokens and speed beside it. Rest the pointer on your own message to copy it or <b>Edit into the composer</b>; right-click it for <b>New topic from this message</b>.</p></div>
         <div class="keyrow"><span class="pixel" data-i18n="l.keys">Keys</span><span><kbd>Enter</kbd> <span data-i18n="k.send">Send</span></span><span><kbd>Shift+Enter</kbd> <span data-i18n="k.line">New line</span></span><span><kbd>Esc</kbd> <span data-i18n="k.stop">Stop</span></span><span><kbd>↑</kbd> <span data-i18n="k.recall">Earlier messages</span></span><span><kbd>Ctrl+V</kbd> <span data-i18n="k.paste">Paste an image</span></span></div>
@@ -959,6 +961,8 @@
           <li data-i18n="s14g.4">Make a <b>workspace</b> (a git worktree on a new branch) from the space menu: agents in it never touch your main checkout. When it's good, open a pull request or <b>Merge into …</b>.</li>
           <li data-i18n="s14g.5">Want options? Turn on <b>Settings → Agents → Several agents at once</b>, then right-click a space → <b>Ask several agents…</b>: one prompt, two to four agents in terminals or chat panels, each in its own workspace if you tick it. <kbd>Ctrl+Enter</kbd> starts them side by side.</li>
           <li data-i18n="s14g.6"><b>Compare workspaces…</b> shows one lane per branch with its files and lines; <b>≠</b> marks a file changed in more than one. Click a file for its diff, then <b>Merge into …</b> the lane you like. If it clashes with your code, nothing is merged.</li>
+          <li data-i18n="s14g.7">A new workspace holds only what git tracks, so ObliOne asks once per project what it needs: the command that installs its packages and which <code>.env</code> files to copy over. Agents start after that has run. Change it with <b>Workspace setup…</b> in the space menu.</li>
+          <li data-i18n="s14g.8"><b>Start from an issue…</b> in the space menu lists the repository's open GitHub issues. Pick one, choose the agent, add a note if you like: it gets a workspace and a chat of its own, and the pull request you open from there closes the issue.</li>
         </ol>
         <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s14g.tip">If GitHub moved on, the push rebases first; a conflict stops it and leaves your branch untouched. Folder isn't a git repository yet? ObliOne offers <code>git init</code> with a first commit. With <b>Clean up merged worktrees</b> on, ObliOne offers to remove a workspace once its pull request is merged.</p></div>
         <div class="keyrow"><span class="pixel" data-i18n="l.keys">Keys</span><span><kbd>Ctrl+Shift+K</kbd> <span data-i18n="k.push">Push when the focused agent finishes</span></span><span><kbd>Ctrl+Enter</kbd> <span data-i18n="k.several">Start “Ask several agents”</span></span></div>
@@ -1017,6 +1021,7 @@
           <li data-i18n="s16.3">Reader and notices: the agent opens a file in the reader for you, or sends a notice (a card at the corner of the screen when you're in another app).</li>
           <li data-i18n="s16.4">Project search: a ranked search of the project's code and a map of where functions, types and components are defined. ObliOne keeps a small index per project on your PC and brings it up to date before each search.</li>
           <li data-i18n="s16.5">ObliOne adds the <code>oblione</code>, <code>oblione-browser</code> and <code>video-studio</code> skills to the supported agents. Ask for a video to use <b>Video Studio</b>: approve the plan and a four-second preview before the full render, then review the checked MP4. It asks before downloading its tools.</li>
+          <li data-i18n="s16.6">Handing over a task: ask your agent to give part of the work to another one ("have Codex review this"). The other agent opens in a tab of its own, optionally in its own workspace, and its report goes back to the first. You can read, answer or stop it like any chat. In a terminal it's <code>oblione delegate --agent codex "…"</code>, and ObliOne asks you first. Turn it off under <b>Settings → Agents → Several agents at once</b>.</li>
         </ol>
         <div class="tip note"><span class="pixel"><i></i><span data-i18n="l.note">Good to know</span></span><p data-i18n="s16.tip">The tools only answer agents ObliOne started on this PC, with a secret that changes every run. Agents over ssh don't get them. The project index skips ignored files, files over 512 KB and anything past 30,000 files.</p></div>
       </section>
@@ -1045,8 +1050,24 @@
         <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s17.tip">Steam rises from the cup while it holds the PC awake. Closing the lid or pressing the power button still puts it to sleep. <b>Jump to</b> has the quick versions: while agents work, for 1 hour, or off.</p></div>
       </section>
 
+      <!-- 18 Phone and scheduled work -->
+      <section class="doc" id="away">
+        <div class="dh"><canvas class="num" data-n="18"></canvas><div><span class="kick pixel" data-i18n="g.tools">Tools</span><h2 data-i18n="t.away">Phone &amp; scheduled work</h2></div></div>
+        <p class="what" data-i18n="s23.what">Follow and answer your agents from your phone, and let agents start by themselves at set times.</p>
+        <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s23.why">An agent that needs a yes doesn't wait until you are back at the desk, and the morning's tests have already run when you sit down.</p></div>
+        <span class="how pixel" data-i18n="l.how">How to</span>
+        <ol class="steps">
+          <li data-i18n="s23.1"><b>Settings → Phone → Use from your phone.</b> If Windows Firewall asks, allow private networks. Scan the code with the phone's camera and tap <b>Connect</b>. There is no app to install; the phone and the PC only need to be on the same network.</li>
+          <li data-i18n="s23.2">Chats waiting for you come first. On the phone you can read a chat, allow or deny what an agent asks, answer its questions, write to it and stop it. A risky request needs a second tap.</li>
+          <li data-i18n="s23.3">Each phone is listed in the same place, with <b>Remove</b>. Each code works once, for five minutes.</li>
+          <li data-i18n="s23.4"><b>Settings → Scheduled work → Add</b>: write what the agent should do, pick the project, the agent and the time (every day, weekdays, chosen days or every few hours). It opens in a tab behind what you are doing and tells you how it went.</li>
+          <li data-i18n="s23.5">Turn on <b>Work in its own workspace</b> for jobs that change files: each run then gets a branch of its own. The menu on each line has <b>Run now</b>, <b>Edit…</b> and the last runs open from the line itself.</li>
+        </ol>
+        <div class="tip note"><span class="pixel"><i></i><span data-i18n="l.note">Good to know</span></span><p data-i18n="s23.tip">Schedules run only while ObliOne is open and the PC is awake; a run missed by up to three hours is made up once. The phone page isn't encrypted, so use it on a network you trust; the Tailscale address, if you have it, is encrypted. A sleeping chat has to be continued at the PC.</p></div>
+      </section>
+
       <section class="doc" id="performance">
-        <div class="dh"><canvas class="num" data-n="18"></canvas><div><span class="kick pixel" data-i18n="g.tools">Tools</span><h2 data-i18n="t.perf">Sleep &amp; processes</h2></div></div>
+        <div class="dh"><canvas class="num" data-n="19"></canvas><div><span class="kick pixel" data-i18n="g.tools">Tools</span><h2 data-i18n="t.perf">Sleep &amp; processes</h2></div></div>
         <p class="what" data-i18n="s22.what">Chats you aren't using give their memory back, and one list shows what is running on your PC.</p>
         <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s22.why">Every agent is a program of its own; one omp agent took about 255 MB when we measured it. You can keep many chats open and pay only for the ones at work.</p></div>
         <img class="shotdoc" data-shot="processes" width="1360" height="820" alt="ObliOne" loading="lazy">
@@ -1055,14 +1076,14 @@
           <li data-i18n="s22.1">By default, eligible background chats sleep after 10 idle minutes. Read the history without waking the agent. Typing starts it again. Screenshots are stored beside the transcript to keep long chats light.</li>
           <li data-i18n="s22.2">Change the time or turn it off under <b>Settings → General → Performance</b>: 5, 10, 20 or 30 minutes.</li>
           <li data-i18n="s22.3"><b>Adapt to available memory</b> shortens the wait when RAM runs low: 2 minutes below 15% free, 1 minute below 8%.</li>
-          <li data-i18n="s22.4">Click <b>Processes</b> at the foot of the sidebar to see running programs with their ports and memory. Search by project, port or PID, tick several and stop them together.</li>
+          <li data-i18n="s22.4">Click <b>Processes</b> at the foot of the sidebar to see who is using your PC: each agent and terminal with its chat, project, memory and running time, and under it the programs it started, with their ports. Click an agent to go to it. Search by agent, project, port or PID, tick several programs and stop them together.</li>
         </ol>
         <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s22.tip">Terminals, chats at work and chats waiting for your answer never go to sleep.</p></div>
       </section>
 
 
       <section class="doc" id="security">
-        <div class="dh"><canvas class="num" data-n="19"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.security">Security</h2></div></div>
+        <div class="dh"><canvas class="num" data-n="20"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.security">Security</h2></div></div>
         <p class="what" data-i18n="sec.what">Open <b>Settings → Security</b> to review trusted projects, site permissions and blocked actions.</p>
         <ol class="steps">
           <li data-i18n="sec.1">Check a new project's hooks and tool servers before you trust it. You can revoke trust later.</li>
@@ -1072,7 +1093,7 @@
         <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="sec.tip">With YOLO on, keep risky command prompts enabled for Claude and Codex in ObliChat. This check does not cover omp. Terminal agents use their own settings.</p></div>
       </section>
       <section class="doc" id="settings">
-        <div class="dh"><canvas class="num" data-n="20"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.settings">Settings tour</h2></div></div>
+        <div class="dh"><canvas class="num" data-n="21"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.settings">Settings tour</h2></div></div>
         <p class="what" data-i18n="s18.what">Every preference in one place, saved automatically. Open it with <kbd>Ctrl+,</kbd> or from the bottom of the sidebar.</p>
         <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s18.why">Make ObliOne look and behave the way you like, and know where each switch lives.</p></div>
         <div class="setgrid">
@@ -1080,8 +1101,10 @@
           <div><b>Terminal</b><span data-i18n="st.term.d">Text size, line height, cursor and font for every terminal.</span></div>
           <div><b data-i18n="st.launch">Launchers</b><span data-i18n="st.launch.d">Your own commands in the + menu.</span></div>
           <div><b data-i18n="st.agents">Agents</b><span data-i18n="st.agents.d">Accounts and fallbacks, notices, the limit guard, images in omp, local models, ACP agents, several agents at once.</span></div>
+          <div><b data-i18n="st.sched">Scheduled work</b><span data-i18n="st.sched.d">Jobs agents start by themselves.</span></div>
+          <div><b data-i18n="st.phone">Phone</b><span data-i18n="st.phone.d">The phone page and the phones that may use it.</span></div>
           <div><b>GitHub</b><span data-i18n="st.gh.d">Your account, push when done, auto push, worktree cleanup.</span></div>
-          <div><b data-i18n="st.gen">General</b><span data-i18n="st.gen.d">How you work, performance, language, omp, updates, startup and resets.</span></div>
+          <div><b data-i18n="st.gen">General</b><span data-i18n="st.gen.d">How you work, dictation, performance, language, omp, updates, startup and resets.</span></div>
           <div><b data-i18n="st.keys">Keyboard</b><span data-i18n="st.keys.d">Every app shortcut in one table.</span></div>
         </div>
         <div class="mock" aria-hidden="true">
@@ -1108,7 +1131,7 @@
 
       <!-- 19 Keys -->
       <section class="doc" id="keys">
-        <div class="dh"><canvas class="num" data-n="21"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.keys">Keyboard shortcuts</h2></div></div>
+        <div class="dh"><canvas class="num" data-n="22"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.keys">Keyboard shortcuts</h2></div></div>
         <p class="what" data-i18n="s19.what">Most app shortcuts use <kbd>Ctrl+Shift</kbd>. Some keys do different things depending on whether the chat, sidebar or another panel has focus.</p>
         <table class="ktable">
           <thead><tr><th data-i18n="kt.key">Keys</th><th data-i18n="kt.does">What it does</th><th data-i18n="kt.more">More in</th></tr></thead>
@@ -1125,7 +1148,8 @@
             <tr><td><kbd>Ctrl+Shift+F</kbd></td><td data-i18n="k.files">Files</td><td>15</td></tr>
             <tr><td><kbd>Ctrl+Shift+U</kbd></td><td data-i18n="k.usage">Token usage</td><td>11</td></tr>
             <tr><td><kbd>Ctrl+Shift+K</kbd></td><td data-i18n="k.push">Push when the focused agent finishes</td><td>14</td></tr>
-            <tr><td><kbd>Ctrl+,</kbd></td><td data-i18n="k.settings">Settings</td><td>19</td></tr>
+            <tr><td><kbd>Ctrl+Shift+Space</kbd></td><td data-i18n="k.dictate">Dictate, and again to finish</td><td>05</td></tr>
+            <tr><td><kbd>Ctrl+,</kbd></td><td data-i18n="k.settings">Settings</td><td>21</td></tr>
             <tr class="sec"><td colspan="3" class="pixel" data-i18n="kt.chat">In ObliChat</td></tr>
             <tr><td><kbd>Enter</kbd> / <kbd>Shift+Enter</kbd></td><td data-i18n="k.sendLine">Send / new line</td><td>05</td></tr>
             <tr><td><kbd>Enter</kbd> <span data-i18n="kt.while">while it works</span></td><td data-i18n="k.steer">Steer the agent with what you typed</td><td>05</td></tr>
@@ -1150,7 +1174,7 @@
 
       <!-- 20 FAQ -->
       <section class="doc" id="faq">
-        <div class="dh"><canvas class="num" data-n="22"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.faq">FAQ &amp; troubleshooting</h2></div></div>
+        <div class="dh"><canvas class="num" data-n="23"></canvas><div><span class="kick pixel" data-i18n="g.ref">Reference</span><h2 data-i18n="t.faq">FAQ &amp; troubleshooting</h2></div></div>
         <p class="what" data-i18n="s20.what">The quick fixes for the questions people ask most.</p>
         <details class="faq"><summary data-i18n="f1.q">It says “omp isn't installed” or omp is not found</summary><div><p data-i18n="f1.a">Open <b>Settings → General</b> and click <b>Install omp…</b>. It takes a minute or two and needs no Bun. If you just installed omp some other way, restart ObliOne so it sees it. And remember: omp is optional; Claude Code, Codex and any shell work without it.</p></div></details>
         <details class="faq"><summary data-i18n="f2.q">Signing in to an AI account fails or never finishes</summary><div><p data-i18n="f2.a">In the sign-in window, use <b>Open the page again</b>, or <b>Copy link</b> and open it in your browser yourself. If a code is shown, <b>Copy code</b> and paste it on that page. If the provider asks questions first, choose <b>Sign in in a terminal</b>. Then press <b>Try again</b>.</p></div></details>
@@ -1166,7 +1190,7 @@
 
       <!-- 21 Glossary -->
       <section class="doc" id="glossary">
-        <div class="dh"><canvas class="num" data-n="23"></canvas><div><span class="kick pixel" data-i18n="k.nontech">For non-technical users</span><h2 data-i18n="t.gloss">Plain-language glossary</h2></div></div>
+        <div class="dh"><canvas class="num" data-n="24"></canvas><div><span class="kick pixel" data-i18n="k.nontech">For non-technical users</span><h2 data-i18n="t.gloss">Plain-language glossary</h2></div></div>
         <p class="what" data-i18n="s21.what">The words you'll meet in ObliOne, without the jargon.</p>
         <dl class="gloss">
           <div class="term-c"><dt><span data-i18n="w.agent">Agent</span><small>omp · Codex</small></dt><dd data-i18n="w.agent.d">An AI helper that doesn't just answer: it reads your files, edits them and runs commands to finish a task.</dd></div>
@@ -1214,7 +1238,7 @@ const TR = {
   "sec.2": "Ajanın tarayıcıdaki açık oturumlarını kullanabileceğini unutma. Yeni siteleri önce sen onaylamak için site izni sorusunu açık tut. Yerel sayfalar için izin gerekmez.",
   "sec.3": "Commit veya push sırasında anahtar ya da parola uyarısı alırsan ilgili bilgiyi değişikliklerden çıkar. Daha önce paylaştığın anahtarı iptal edip yenisini oluştur.",
   "sec.tip": "YOLO açıkken ObliChat’te Claude ve Codex için riskli komut onayını açık tut. Bu kontrol omp’yi kapsamaz. Terminal ajanları kendi ayarlarını kullanır.",
-  "hero.eyebrow": "Belgeler · v0.13.0",
+  "hero.eyebrow": "Belgeler · v0.14.0",
   "hero.title": 'ObliOne\'ı tek oturuşta öğren.',
   "hero.sub": "Her özellik için kısa, sıralı rehberler: ne olduğu, ne işine yarayacağı ve nasıl yapılacağı. Kodlama ajanlarında yeni misin? Sondaki sözlük kelimeleri açıklar.",
   "hero.start": "3 dakikada başla",
@@ -1250,7 +1274,7 @@ const TR = {
   "s22.1": "Uygun arka plan sohbetleri varsayılan olarak 10 dakika boşta kalınca uyur. Eski mesajları okumak ajanı başlatmaz. Yazmaya başladığında ajan uyanır. Ekran görüntüleri sohbet kaydını küçültmek için ayrı dosyalarda saklanır.",
   "s22.2": "Süreyi değiştirmek ya da kapatmak için <b>Ayarlar → Genel → Performans</b>: 5, 10, 20 veya 30 dakika.",
   "s22.3": "<b>Boş belleğe göre ayarla</b>, RAM azalınca beklemeyi kısaltır: boş yer %15'in altındaysa 2, %8'in altındaysa 1 dakika.",
-  "s22.4": "Çalışan programları, portlarını ve belleklerini görmek için kenar çubuğunun altındaki <b>Süreçler</b>'e tıkla. Proje, port ya da PID ile ara, birkaçını işaretleyip birlikte durdur.",
+  "s22.4": "Çalışan her şeyi ve kimin çalıştırdığını görmek için kenar çubuğunun altındaki <b>Süreçler</b>'e tıkla: her ajan ve terminal sohbeti, projesi, belleği ve çalışma süresiyle, altında da başlattığı programlar ve portları. Ajana tıklayınca ona gidersin. Ajan, proje, port veya PID ile ara; birkaç programı işaretleyip birlikte durdur.",
   "s22.tip": "Terminaller, çalışan sohbetler ve cevabını bekleyen sohbetler hiç uyumaz.",
   "t.awake": "Ayık kal",
   "t.settings": "Ayarlar turu",
@@ -1387,6 +1411,7 @@ const TR = {
   "s5.4": "Dosyalardan bahsetmek için <b>@</b>, komutlar için <b>/</b> yaz. Ajan henüz başlarken gönderdiğin mesaj bekler, hazır olunca kendiliğinden gider.",
   "s5.5": "Ataş düğmesiyle görsel ekle, <kbd>Ctrl+V</kbd> ile ekran görüntüsü yapıştır ya da dosyayı sürükleyip bırak. Uzun bir yapıştırma (1.200 karakter ya da 20 satır ve üstü) mesajının yanında bir Markdown kartı olur; okuyucuda okumak için tıkla.",
   "s5.6": "Kutunun altındaki halka, ajanın hafızasının (bağlam) ne kadar dolduğunu ve kaç token kaldığını gösterir; dolunca ajan onu kendiliğinden toparlar. Planının penceresi %80 kullanılınca bir limit rozeti çıkar. <b>Push</b> konuyu mesaj yaparak her şeyi commit'ler ve push'lar.",
+  "s5.7": "Yazmak yerine konuş: ataşın yanındaki mikrofona ya da <kbd>Ctrl+Shift+Space</kbd>'e bas, konuş, sonra yeniden bas. Sözlerin imlecin olduğu yere yazılır; bakıp kendin gönderirsin. İlk seferde ObliOne konuşma modelini indirir (281 MB); sonrası internetsiz çalışır ve söylediklerin bilgisayarından çıkmaz. Dili ya da daha hassas modeli <b>Ayarlar → Genel → Dikte</b>'den seç.",
   "s5.tip": "Her yanıtın altında <b>Yanıtı Kopyala</b> vardır; yanında model, düşünme seviyesi, süre, token ve hız yazar. Kendi mesajının üzerine gelince onu kopyalayabilir ya da <b>Yazma Alanında Düzenle</b>'yi seçebilirsin; sağ tıklayınca <b>Bu Mesajdan Yeni Konu</b> çıkar.",
   "k.send": "Gönder",
   "k.line": "Yeni satır",
@@ -1563,8 +1588,11 @@ const TR = {
   "s14g.4": "Alan menüsünden bir <b>çalışma alanı</b> (yeni bir dalda git worktree) oluştur: içindeki ajanlar ana checkout'una asla dokunmaz. İş iyi olunca pull request aç ya da <b>… Deposuna Birleştir</b>.",
   "s14g.5": "Seçenek mi istiyorsun? <b>Ayarlar → Ajanlar → Aynı Anda Birkaç Ajan</b>'ı aç, sonra bir alana sağ tıkla → <b>Birkaç Ajana Sor…</b>: tek istem, terminalde ya da sohbet panelinde iki ila dört ajan, işaretlersen her biri kendi çalışma alanında. <kbd>Ctrl+Enter</kbd> onları yan yana başlatır.",
   "s14g.6": "<b>Çalışma Alanlarını Karşılaştır…</b> her dal için dosyaları ve satırlarıyla bir şerit gösterir; <b>≠</b> birden fazla çalışma alanında değişen dosyayı işaretler. Farkını görmek için bir dosyaya tıkla, sonra beğendiğin şeridi <b>… Deposuna Birleştir</b>. Senin kodunla çakışırsa hiçbir şey birleştirilmez.",
+  "s14g.7": "Yeni bir çalışma alanında yalnızca git'in takip ettiği dosyalar olur. Bu yüzden ObliOne her proje için bir kez ne gerektiğini sorar: paketleri kuran komut ve kopyalanacak <code>.env</code> dosyaları. Ajanlar bu iş bitince başlar. Sonradan alan menüsündeki <b>Çalışma Alanı Hazırlığı…</b> ile değiştir.",
+  "s14g.8": "Alan menüsündeki <b>Issue ile Başla…</b> deponun açık GitHub issue'larını listeler. Birini seç, ajanı belirle, istersen not ekle: kendi çalışma alanı ve sohbeti açılır. Oradan açtığın pull request issue'yu kapatır.",
   "s14g.tip": "GitHub'daki dal ilerlediyse push önce rebase eder; çakışma olursa durur ve dalına dokunmaz. Klasör henüz bir git deposu değil mi? ObliOne ilk commit'iyle <code>git init</code> önerir. <b>Birleştirilen Worktree'leri Temizle</b> açıkken, pull request'i birleştirilen bir çalışma alanını kaldırmayı ObliOne önerir.",
   "k.push": "Odaktaki ajan bitince push et",
+  "k.dictate": "Dikteyi başlat, yeniden basınca bitir",
   "k.several": "“Birkaç Ajana Sor”u başlat",
 
   // 15
@@ -1592,6 +1620,7 @@ const TR = {
   "s16.3": "Okuyucu ve bildirimler: ajan bir dosyayı senin için okuyucuda açar ya da bildirim gönderir (başka uygulamadaysan ekranın köşesinde kart olarak).",
   "s16.4": "Proje araması: projenin kodunda sıralı bir arama ve fonksiyonların, tiplerin, bileşenlerin nerede tanımlandığının haritası. ObliOne her proje için bilgisayarında küçük bir dizin tutar ve her aramadan önce onu günceller.",
   "s16.5": "ObliOne desteklenen ajanlara <code>oblione</code>, <code>oblione-browser</code> ve <code>video-studio</code> becerilerini ekler. <b>Video Studio</b>'yu kullanmak için bir video iste. Tamamı işlenmeden önce planı ve dört saniyelik önizlemeyi onayla, ardından kontrol edilmiş MP4'ü incele. Araçlarını indirmeden önce izin ister.",
+  "s16.6": "İş vermek: ajanından işin bir parçasını başka bir ajana vermesini iste (“bunu Codex incelesin”). Diğer ajan kendi sekmesinde, istenirse kendi çalışma alanında açılır ve raporu ilkine döner. Onu her sohbet gibi okuyabilir, yanıtlayabilir ya da durdurabilirsin. Terminalde komutu <code>oblione delegate --agent codex \"…\"</code>; o zaman ObliOne önce sana sorar. <b>Ayarlar → Ajanlar → Aynı Anda Birkaç Ajan</b> altından kapatabilirsin.",
   "s16.tip": "Araçlar yalnızca ObliOne'ın bu bilgisayarda başlattığı ajanlara, her çalıştırmada değişen bir gizli anahtarla yanıt verir. ssh ile çalışan ajanlar onları almaz. Proje dizini yok sayılan dosyaları, 512 KB'tan büyük dosyaları ve 30.000 dosyadan sonrasını atlar.",
 
   // 17
@@ -1613,6 +1642,15 @@ const TR = {
   "s17.3": "Ajanlar modunda <b>Bitince</b>, son ajan bittikten sonra ne kadar ayık kalınacağını ayarlar: hemen <b>Uyu</b>, ya da 5, 15 veya 30 dakika daha.",
   "s17.4": "<b>Ekranı da açık tut</b> ekranı da açık tutar; <b>Yalnızca prizdeyken</b> pilde duraklar.",
   "s17.tip": "Bilgisayarı ayık tuttuğu sürece fincandan buhar yükselir. Kapağı kapatmak ya da güç düğmesine basmak yine de uyutur. <b>Her Şeye Atla</b>'da hızlı sürümleri var: ajanlar çalışırken, 1 saat ya da kapalı.",
+  "t.away": "Telefon ve zamanlanmış işler",
+  "s23.what": "Ajanlarını telefonundan izle ve yanıtla, belirlediğin saatlerde ajanlar kendiliğinden işe başlasın.",
+  "s23.why": "Onay bekleyen ajan sen masaya dönene kadar durmaz; sabah testleri de sen oturmadan çalışmış olur.",
+  "s23.1": "<b>Ayarlar → Telefon → Telefondan Kullan.</b> Windows Güvenlik Duvarı sorarsa özel ağlara izin ver. Kodu telefonun kamerasıyla okut ve <b>Bağlan</b>'a dokun. Kurulacak uygulama yok; telefonla bilgisayarın aynı ağda olması yeter.",
+  "s23.2": "Seni bekleyen sohbetler en üsttedir. Telefondan sohbeti okuyabilir, ajanın istediğine izin verebilir ya da reddedebilir, sorularını yanıtlayabilir, ona yazabilir ve durdurabilirsin. Riskli istekler ikinci bir dokunuş ister.",
+  "s23.3": "Bağlanan her telefon aynı yerde <b>Kaldır</b> düğmesiyle listelenir. Her kod bir kez ve beş dakika geçerlidir.",
+  "s23.4": "<b>Ayarlar → Zamanlanmış İşler → Ekle</b>: ajanın ne yapacağını yaz; projeyi, ajanı ve zamanı seç (her gün, hafta içi, seçili günler ya da birkaç saatte bir). Senin baktığın ekranın arkasında bir sekmede açılır ve sonucu haber verir.",
+  "s23.5": "Dosya değiştiren işlerde <b>Kendi çalışma alanında çalışsın</b>'ı aç: her çalışma kendi dalını alır. Satırın menüsünde <b>Şimdi Çalıştır</b> ve <b>Düzenle…</b> vardır; son çalışmalar satırın kendisinden açılır.",
+  "s23.tip": "Zamanlamalar yalnızca ObliOne açıkken ve bilgisayar uyanıkken çalışır; en çok üç saat gecikmiş bir çalışma bir kez telafi edilir. Telefon sayfası şifrelenmez, bu yüzden güvendiğin bir ağda kullan; varsa Tailscale adresi şifrelidir. Uyuyan bir sohbete bilgisayardan devam edilir.",
 
   // 18
   "s18.what": "Tüm tercihler tek yerde, otomatik kaydedilir. <kbd>Ctrl+,</kbd> ile ya da kenar çubuğunun altından aç.",
@@ -1621,8 +1659,10 @@ const TR = {
   "st.term.d": "Tüm terminaller için metin boyutu, satır yüksekliği, imleç ve yazı tipi.",
   "st.launch": "Başlatıcılar", "st.launch.d": "+ menüsünde kendi komutların.",
   "st.agents": "Ajanlar", "st.agents.d": "Hesaplar ve yedekler, bildirimler, limit koruması, omp'de görseller, yerel modeller, ACP ajanları, aynı anda birkaç ajan.",
+  "st.sched": "Zamanlanmış İşler", "st.sched.d": "Ajanların kendiliğinden başladığı işler.",
+  "st.phone": "Telefon", "st.phone.d": "Telefon sayfası ve onu kullanabilen telefonlar.",
   "st.gh.d": "Hesabın, bitince push, otomatik push, worktree temizliği.",
-  "st.gen": "Genel", "st.gen.d": "Çalışma şeklin, performans, dil, omp, güncellemeler, açılış ve sıfırlama.",
+  "st.gen": "Genel", "st.gen.d": "Çalışma şeklin, dikte, performans, dil, omp, güncellemeler, açılış ve sıfırlama.",
   "st.keys": "Klavye", "st.keys.d": "Uygulamanın tüm kısayolları tek tabloda.",
   "m.oled": "Saf siyah, ince çizgiler ve ışık. Neon pembe, mor ve camgöbeği.",
   "m.pastel": "Şeftali, lavanta ve çivit mavisiyle sıcak grafit. Daha yumuşak kontrast.",
