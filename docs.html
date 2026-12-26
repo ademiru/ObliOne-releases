@@ -323,6 +323,7 @@
 
   /* settings */
   .themes { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 12px; }
+  .sw.orbit .pv { background: #0e1314; --g: linear-gradient(90deg,#f08fc4,#b29cfb,#6fd3d6,#b29cfb,#f08fc4); }
   .sw.atlas .pv { background: #091323; --g: linear-gradient(90deg,#c5a7ff,#89baff,#72dce9); }
   .sw.grove .pv { background: #0d1b15; --g: linear-gradient(90deg,#efb391,#a4e5b6,#79d5c1); }
   .sw.paper .pv { background: #fffcf5; --g: linear-gradient(90deg,#a04025,#914624,#146766); }
@@ -586,13 +587,16 @@
       <!-- 03 Spaces -->
       <section class="doc" id="spaces">
         <div class="dh"><canvas class="num" data-n="03"></canvas><div><span class="kick pixel" data-i18n="g.work">Your workspace</span><h2 data-i18n="t.spaces">Spaces, tabs &amp; panes</h2></div></div>
-        <p class="what" data-i18n="s3.what">A space is a project folder. Inside it, tabs hold panes, and each pane is a terminal, an agent, a chat, a browser or a file.</p>
+        <p class="what" data-i18n="s3.what">A space is a project folder. Inside it, each tab is a page of one or more panes, and each pane is a terminal, an agent, a chat, a browser or a file. You pick pages in the sidebar; the title bar shows the one you are on.</p>
         <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s3.why">Several agents can work side by side on one project, and you can pull any of them next to what you are looking at.</p></div>
         <span class="how pixel" data-i18n="l.how">How to</span>
         <ol class="steps">
-          <li data-i18n="s3.1">Click <b>+</b> next to <b>Spaces</b> to open a folder. It becomes a space with its own chats, terminals and agents.</li>
+          <li data-i18n="s3.1">Press <b>Open a folder as a space</b> at the foot of the sidebar. The folder becomes a space with its own chats, terminals and agents.</li>
           <li data-i18n="s3.2">Split the focused pane right with <kbd>Ctrl+Shift+D</kbd> or down with <kbd>Ctrl+Shift+E</kbd>. Drag a pane by its header to swap it with another or move it beside one. Double-click a header to zoom the pane; double-click again to restore the split.</li>
-          <li data-i18n="s3.3">Want an agent from another tab or space next to this one? Right-click it in the sidebar → <b>Bring beside this screen</b>, or right-click a pane header → <b>Bring a pane beside it</b>. A pane from another space wears that space's colour and name; right-click its header → <b>Send back to …</b> when you're done.</li>
+          <li data-i18n="s3.3">Drag a session from the sidebar onto the screen: drop it on a pane's edge to split that side, or in the middle to open it. <kbd>Esc</kbd> cancels. From the keyboard, <kbd>Ctrl+Enter</kbd> on its row opens it on the right and <kbd>Ctrl+Shift+Enter</kbd> below; or right-click it → <b>Open beside</b>.</li>
+          <li data-i18n="s3.5">Right-click a pane header → <b>Bring a pane beside it</b> to pull one in from another page or space. A pane from another space wears that space's colour and name; right-click its header → <b>Send back to …</b> when you're done.</li>
+          <li data-i18n="s3.6">To give a split pane its own page again, drag its header, its sidebar row or its side button onto the sidebar. Or press <b>Put back</b> in the pane header, right-click → <b>Put back</b>, or press <kbd>Ctrl+Backspace</kbd> on its sidebar row.</li>
+          <li data-i18n="s3.7">The line between two panes works from the keyboard too: focus it with <kbd>Tab</kbd>, resize with the arrow keys, go to a limit with <kbd>Home</kbd> or <kbd>End</kbd>, and press <kbd>Enter</kbd> for two equal halves.</li>
           <li data-i18n="s3.4">Press <kbd>Ctrl+Shift+P</kbd> to <b>Jump to anything</b>: spaces, tabs, agents, new tabs, the focused chat's skills and actions. Type three letters or more and it also searches every ObliChat conversation, closed topics included, under <b>History</b>.</li>
         </ol>
         <div class="mock" aria-hidden="true">
@@ -607,14 +611,14 @@
             <div class="mi"><span class="mk">#</span><span data-i18n="m.h.hit">You: why does the total <b>round</b> twice?</span><small data-i18n="m.topicName">Checkout rounding</small></div>
           </div>
         </div>
-        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s3.tip"><kbd>Ctrl+Shift+J</kbd> jumps straight to the next agent waiting on you. Middle-click a tab to close it; right-click it to rename it, move it to another space or close the others. Renaming a space only changes its name in ObliOne; the folder on disk stays as it is.</p></div>
+        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s3.tip"><kbd>Ctrl+Shift+J</kbd> jumps straight to the next agent waiting on you. The sidebar is where you switch between what is open: middle-click a row to close it; right-click the name in the title bar to rename it, move it to another space or close the others. Renaming a space only changes its name in ObliOne; the folder on disk stays as it is.</p></div>
         <div class="keyrow"><span class="pixel" data-i18n="l.keys">Keys</span><span><kbd>Ctrl+Shift+P</kbd> <span data-i18n="k.jump">Jump to anything</span></span><span><kbd>Ctrl+Shift+D / E</kbd> <span data-i18n="k.split">Split right / down</span></span><span><kbd>Ctrl+Shift+W</kbd> <span data-i18n="k.close">Close pane</span></span><span><kbd>Ctrl+Tab</kbd> <span data-i18n="k.next">Next tab</span></span><span><kbd>Ctrl+Shift+J</kbd> <span data-i18n="k.wait">Jump to a waiting agent</span></span></div>
       </section>
 
       <!-- 04 Sidebar -->
       <section class="doc" id="sidebar">
         <div class="dh"><canvas class="num" data-n="04"></canvas><div><span class="kick pixel" data-i18n="g.work">Your workspace</span><h2 data-i18n="t.sidebar">The sidebar</h2></div></div>
-        <p class="what" data-i18n="s4.what">Your projects, and under each the chats, agents and terminals in it. Fold it to a slim rail when your work needs the room.</p>
+        <p class="what" data-i18n="s4.what">Your projects, and under each the chats, agents and terminals in it. Hide it when your work needs the room.</p>
         <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s4.why">See at a glance who is busy, who finished and who needs you, and get there with one click or a few keys.</p></div>
         <img class="shotdoc" data-shot="work" width="1360" height="820" alt="ObliOne" loading="lazy">
         <div class="legend wide">
@@ -628,13 +632,13 @@
         <span class="how pixel" data-i18n="l.how">How to</span>
         <ol class="steps">
           <li data-i18n="s4.resize">Drag the right edge of the sidebar to resize it from 180 to 420 px. ObliOne remembers the width. Double-click the edge to restore 248 px.</li>
-          <li data-i18n="s4.1">Click a space to show it. Its agents sit under it with what they work on and for how long; the ones waiting on you come first, with their question on a second line. Click an agent to go to it.</li>
+          <li data-i18n="s4.1">Click a space to show it. Everything open in it sits under it, one line each: what it is about, then how it stands or since when. Rest the pointer on a line for the full message or question, and click it to go there.</li>
           <li data-i18n="s4.2">Click the arrow at the end of a project to fold it. Drag a project between two others to reorder it. To create a group, hold it over another project until the group hint appears, then drop it and enter a name. <b>Remove group</b> keeps its projects.</li>
-          <li data-i18n="s4.3">Click <b>+</b> next to a chat for a new topic. Two topics stay in view by default. Expand the list to see the rest. If ObliChat suggests moving older topics to <b>History</b>, you can leave them open or move them and reopen them later.</li>
+          <li data-i18n="s4.3"><b>New chat</b> at the top starts a new topic in the chat you are in, or opens a new chat. A chat's other open topics sit right under its line; closed ones are in <b>History</b>, the clock at the foot of the sidebar.</li>
           <li data-i18n="s4.4">On a topic: double-click or <kbd>F2</kbd> renames it, <kbd>Delete</kbd> or a middle-click closes it into History. A topic that is still working can't be closed.</li>
           <li data-i18n="s4.5">Drive it from the keyboard: <kbd>↑</kbd> <kbd>↓</kbd> move between rows, <kbd>→</kbd> opens a space or a fold (or steps into it), <kbd>←</kbd> closes it (or steps out to its parent), <kbd>Home</kbd> <kbd>End</kbd> jump to the ends.</li>
         </ol>
-        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s4.tip">Press <kbd>Ctrl+Shift+S</kbd> to fold the sidebar. On the rail each project keeps its letter and its open chats; hover over one to see what is inside. <b>Processes</b> at the foot lists running programs and their ports.</p></div>
+        <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s4.tip">Press <kbd>Ctrl+Shift+S</kbd>, or the button at the top of the sidebar, to hide it; the button at the top left brings it back. <b>Processes</b> at the foot lists running programs and their ports.</p></div>
         <div class="keyrow"><span class="pixel" data-i18n="l.keys">Keys</span><span><kbd>↑ ↓ ← →</kbd> <span data-i18n="k.tree">Move, open, close</span></span><span><kbd>F2</kbd> <span data-i18n="k.rename">Rename topic</span></span><span><kbd>Delete</kbd> <span data-i18n="k.closeTopic">Close topic</span></span><span><kbd>Ctrl+Shift+S</kbd> <span data-i18n="k.sidebar">Sidebar</span></span></div>
       </section>
 
@@ -653,7 +657,7 @@
             </div>
             <div class="composer">
               <div class="in" data-i18n="m.place">Ask anything · @ files · / commands · paste images</div>
-              <div class="cbar"><span class="pick">Claude Code · Claude Opus · <span data-i18n="m.high">High</span> <span class="v">▾</span></span><span class="fbchip"><span class="then" data-i18n="m.ifout">If out</span><span class="ar">→</span>GLM-5.2</span><span class="pick">↑ Push</span><span class="fill"></span><span class="pick c-dim" data-i18n="m.ctx">62% · 140k left</span><span class="send">↑</span></div>
+              <div class="cbar"><span class="pick">Claude Code · Claude Opus <span class="v">▾</span></span><span class="pick">▂▄▆ <span data-i18n="m.high">High</span></span><span class="fbchip"><span class="then" data-i18n="m.ifout">If out</span><span class="ar">→</span>GLM-5.2</span><span class="fill"></span><span class="pick c-dim" data-i18n="m.ctx">62% · 140k left</span><span class="send">↑</span></div>
             </div>
           </div>
         </div>
@@ -664,8 +668,9 @@
           <li data-i18n="s5.3">While it works, type and press <kbd>Enter</kbd> to steer it: the message reaches the agent at its next step without stopping it. <kbd>Esc</kbd> stops the turn.</li>
           <li data-i18n="s5.4">Type <b>@</b> to mention files and <b>/</b> for commands. A message you send while the agent is still starting waits and goes out by itself.</li>
           <li data-i18n="s5.5">Attach images with the paperclip, paste a screenshot with <kbd>Ctrl+V</kbd> or drop a file in. A long paste (1,200 characters or 20 lines and up) becomes a Markdown card beside your message; click it to read it in the reader.</li>
-          <li data-i18n="s5.6">Under the box, the ring shows how full the agent's memory (context) is and how many tokens are left; the agent tidies it up by itself when it fills. A limit badge appears once your plan's window is 80% used. <b>Push</b> commits everything with the topic as the message and pushes.</li>
+          <li data-i18n="s5.6">Under the box, the ring shows how full the agent's memory (context) is and how many tokens are left; the agent tidies it up by itself when it fills, and a click on the ring opens the <b>Context</b> view. A limit badge appears once your plan's window is 80% used. To send the work to GitHub, arm <b>push when done</b> (the arrow button in the page bar, or <kbd>Ctrl+Shift+K</kbd>) or use <b>Commit &amp; push</b> in the <b>Changes</b> panel (14).</li>
           <li data-i18n="s5.7">Speak instead of typing: press the microphone beside the paperclip or <kbd>Ctrl+Shift+Space</kbd>, talk, and press it again. The words land where your cursor is, for you to check and send. The first time, ObliOne downloads the speech model (281 MB); after that it works offline and nothing you say leaves your PC. Pick the language or a more accurate model under <b>Settings → General → Dictation</b>.</li>
+          <li data-i18n="s5.8">When an agent finishes or needs you, the station bot brings a card above the message box. Reply to a chat right there, allow or decline what it asks to run, or review and push what it changed. A <b>+1</b> on the card means more notices are waiting; click it for the next one.</li>
         </ol>
         <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s5.tip">Each answer has <b>Copy reply</b>, with the model, effort, time, tokens and speed beside it. Rest the pointer on your own message to copy it or <b>Edit into the composer</b>; right-click it for <b>New topic from this message</b>.</p></div>
         <div class="keyrow"><span class="pixel" data-i18n="l.keys">Keys</span><span><kbd>Enter</kbd> <span data-i18n="k.send">Send</span></span><span><kbd>Shift+Enter</kbd> <span data-i18n="k.line">New line</span></span><span><kbd>Esc</kbd> <span data-i18n="k.stop">Stop</span></span><span><kbd>↑</kbd> <span data-i18n="k.recall">Earlier messages</span></span><span><kbd>Ctrl+V</kbd> <span data-i18n="k.paste">Paste an image</span></span></div>
@@ -674,7 +679,7 @@
       <!-- 06 Picker -->
       <section class="doc" id="picker">
         <div class="dh"><canvas class="num" data-n="06"></canvas><div><span class="kick pixel">ObliChat</span><h2 data-i18n="t.picker">Programs, models &amp; effort</h2></div></div>
-        <p class="what" data-i18n="s6.what">One chip picks which program runs the chat, which model it uses and how long it thinks.</p>
+        <p class="what" data-i18n="s6.what">One chip picks which program runs the chat and which model it uses; the chip beside it sets how long the model thinks.</p>
         <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s6.why">Use the plan you pay for, a quick model for small fixes and a deep one for hard bugs, and switch mid-chat without starting over.</p></div>
         <div class="mock row2" aria-hidden="true">
           <div class="menu">
@@ -690,16 +695,18 @@
             <div class="gl pixel">Z.ai · GLM</div>
             <div class="mi">GLM-5.2</div>
           </div>
-          <div class="card usage">
-            <div class="h"><span data-i18n="m.high">High</span><small>Claude Opus</small></div>
-            <div class="meter"><i style="width:66%"></i></div>
-            <div class="r2"><span>Off</span><span>Low</span><span>Medium</span><span class="c-ok">High</span><span>Max</span></div>
-            <div class="r" style="margin-top:4px"><span data-i18n="m.effHint">Thorough</span><b data-i18n="m.effBack">Back to Medium</b></div>
+          <div class="menu">
+            <div class="gl pixel" data-i18n="w.effort">Effort</div>
+            <div class="mi">Max</div>
+            <div class="mi sel"><span data-i18n="m.high">High</span><small>▂▄▆</small></div>
+            <div class="mi">Medium</div>
+            <div class="mi">Low</div>
+            <div class="mi">Off</div>
           </div>
         </div>
         <span class="how pixel" data-i18n="l.how">How to</span>
         <ol class="steps">
-          <li data-i18n="s6.1">Click the model chip under the box. If the model can think longer or shorter, the <b>Reasoning effort</b> card opens first: drag the slider, click a point, or use the arrow keys. <b>Back to …</b> returns to the middle level.</li>
+          <li data-i18n="s6.1">Click the model chip under the box to pick a model. If it can think longer or shorter, the effort chip stands beside it: press it and drag up or down, and let go on the level you want. Scrolling over the chip steps through the levels. A click leaves them open: drag, click a level, or use <kbd>↑</kbd> <kbd>↓</kbd>, a number key and <kbd>Enter</kbd>.</li>
           <li data-i18n="s6.2">Click the model name to open the picker. Search across agents, or click the star next to a model and use <b>Favorites</b> to show just your saved models.</li>
           <li data-i18n="s6.3">The cards at the top select the agent: <b>ObliChat</b> uses the accounts you connected to omp, <b>Claude Code</b> uses your Claude plan, and <b>Codex</b> uses its own sign-in. Installed ACP agents appear here too (see 09).</li>
           <li data-i18n="s6.4">Picking another model of the same program changes it in place. Picking another program mid-chat adds a divider, and the new program gets the conversation so far with your next message. Each program keeps its own session per topic, so switching back picks up where it was.</li>
@@ -730,9 +737,12 @@
           <li data-i18n="s7.1"><b>New topic</b> (or <kbd>Ctrl+Shift+N</kbd>, or <code>/new</code>) starts a clean memory with the same program and model. The title button above the chat shows which topic you're in and opens the list: switch, <b>History</b>, <b>Rename topic…</b>, <b>Close topic</b>. Other topics keep working in the background; a counter and a notice tell you when one finishes or needs you.</li>
           <li data-i18n="s7.2">The agent's work shows as steps between messages: reads, edits, commands, searches. Click a step to see its diff or output. When the turn ends, four steps or more fold into one card, such as <b>Worked 1m 42s · 9 steps · edited 3 files</b>; click it to unfold.</li>
           <li data-i18n="s7.3">Questions and permissions come as cards. Answer a question with a click or its number key; for a permission choose <b>Allow</b> (<kbd>Enter</kbd>), <b>Allow for this session</b> or <b>Decline</b> (<kbd>Esc</kbd>).</li>
-          <li data-i18n="s7.4">When the agent makes a plan, the right panel shows it with its progress. With the panel closed, a wide chat shows it as a column on the left and a narrow one as a strip above the box. It goes away once every step is done.</li>
+          <li data-i18n="s7.4">When the agent makes a plan, the right panel's <b>Summary</b> shows it with its progress. With the panel closed, a wide chat shows it as a column on the left and a narrow one as a strip above the box. It goes away once every step is done.</li>
           <li data-i18n="s7.5">When omp starts helpers, <b>Subagents</b> opens on the right: each one with its progress, tokens and cost. Open one to read its live transcript, send it a message or stop it.</li>
           <li data-i18n="s7.6">If the chat's tab also shows your app in a browser pane, ObliOne captures the page when a turn starts and again after a turn that changed interface files. <b>Before / after</b> then shows both: <b>Slide</b> between them or put them <b>Side by side</b>, then <b>Review the code</b>.</li>
+          <li data-i18n="s7.9">The right panel (<kbd>Ctrl+Shift+L</kbd>, or the button at the right end of the title bar) holds <b>Summary</b>, <b>Changes</b>, <b>Files</b>, <b>Context</b> and <b>Usage</b>, plus <b>Before / after</b> when there is one. <b>Summary</b> shows the agent in view, the folder's numbers, the next step (such as committing or pushing), the plan, the other agents and running servers. Drag its edge to resize it, or take the whole stage with <b>Full page</b> (<kbd>Ctrl+Shift+M</kbd>).</li>
+          <li data-i18n="s7.7">The ring in the title bar is how full the chat's context window is. Press it for the <b>Context</b> tab: what fills the window (an estimate from the conversation), its heaviest parts, <b>Compact now</b> where the agent offers it, and the raw conversation to open (<b>Raw</b>) or <b>Download</b>.</li>
+          <li data-i18n="s7.8">The plug button in the title bar, <b>Extensions</b>, lists the MCP servers, plugins and skills your agents have on this computer, with a search box. A skill the chat offers goes into it as its command; anything else opens the file that names it. <b>Add a server with an agent</b> starts a chat that helps you set one up.</li>
         </ol>
         <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s7.tip">When you change the subject, ObliChat may ask “This looks like a new topic. Start it with a clean memory?” Pick <b>Keep it here</b> to stay. Pictures an agent makes appear as cards with <b>Copy image</b>, <b>Save as…</b>, <b>Show in folder</b> and <b>Attach to the next message</b>.</p></div>
         <div class="keyrow"><span class="pixel" data-i18n="l.keys">Keys</span><span><kbd>Ctrl+Shift+N</kbd> <span data-i18n="k.newTopic">New topic</span></span><span><kbd>1–9</kbd> <span data-i18n="k.answer">Answer a question</span></span><span><kbd>Enter</kbd> / <kbd>Esc</kbd> <span data-i18n="k.allow">Allow / decline</span></span></div>
@@ -858,8 +868,8 @@
         </div>
         <span class="how pixel" data-i18n="l.how">How to</span>
         <ol class="steps">
-          <li data-i18n="s11u.1">Glance at the card at the bottom of the sidebar: today's tokens with the last seven days, then, for the focused agent, its <b>Context</b> and each window of its plan (<b>Session</b>, <b>Weekly</b>…) with what's left, a tick where an even pace would be, and when it resets.</li>
-          <li data-i18n="s11u.2">Click the card or press <kbd>Ctrl+Shift+U</kbd> for the full panel: <b>Overview</b>, <b>Models</b> and <b>Agents</b>, over today, 7 or 30 days. <b>Full page</b> shows all three side by side.</li>
+          <li data-i18n="s11u.1">Glance at the card at the foot of the sidebar: the tightest limit of the plan in use, with what's left and when it resets. With the sidebar hidden, it moves to the title bar. Click it for today's tokens and every window: the focused agent's <b>Context</b> and its plan (<b>Session</b>, <b>Weekly</b>…).</li>
+          <li data-i18n="s11u.2">Press <b>Details</b> there, or <kbd>Ctrl+Shift+U</kbd>, for the full panel: <b>Overview</b>, <b>Models</b> and <b>Agents</b>, over today, 7 or 30 days. <b>Full page</b> shows all three side by side.</li>
           <li data-i18n="s11u.3">In <b>Settings → Agents → Limit guard</b>, keep <b>Warn before a plan runs out</b> on, set <b>Warn at</b> (10–40% left) and choose the <b>Agent to hand off to</b>.</li>
           <li data-i18n="s11u.4">When the warning appears, click <b>Hand off to …</b> and the work moves on with its context.</li>
         </ol>
@@ -922,7 +932,7 @@
         </div>
         <span class="how pixel" data-i18n="l.how">How to</span>
         <ol class="steps">
-          <li data-i18n="s13t.1">Rest the pointer on <b>+</b> in the tab bar to open its menu, then pick from <b>Chat</b>, <b>Agents in a terminal</b>, <b>Shells</b> or <b>Tools</b>. A plain click on + starts the default. <kbd>Ctrl+Shift+T</kbd> opens a terminal and <kbd>Ctrl+Shift+O</kbd> opens omp (or offers to install it).</li>
+          <li data-i18n="s13t.1">Rest the pointer on <b>+</b> in the title bar to open its menu, then pick from <b>Chat</b>, <b>Agents in a terminal</b>, <b>Shells</b> or <b>Tools</b>. A plain click on + starts the default. <kbd>Ctrl+Shift+T</kbd> opens a terminal and <kbd>Ctrl+Shift+O</kbd> opens omp (or offers to install it).</li>
           <li data-i18n="s13t.2">Agents you haven't installed are marked “not installed”; install them and they become available.</li>
           <li data-i18n="s13t.3">Add your own command in <b>Settings → Launchers</b>: a name and a command. It shows up under <b>Yours</b> in the + menu.</li>
           <li data-i18n="s13t.4">Make anything the default: drag it onto <b>Default</b> in the + menu, or right-click → <b>Make default for +</b>. A single click on + then starts it.</li>
@@ -956,8 +966,8 @@
         <span class="how pixel" data-i18n="l.how">How to</span>
         <ol class="steps">
           <li data-i18n="s14g.1"><b>Settings → GitHub → Connect GitHub…</b> GitHub shows a one-time code; enter it on github.com. ObliOne never sees your password, and installs git or the GitHub CLI if they're missing.</li>
-          <li data-i18n="s14g.2">Arm <b>Push when done</b> on an agent: the ↑ button in its pane header, its right-click menu, or <kbd>Ctrl+Shift+K</kbd>. Choose <b>Once</b> or <b>Every time it finishes</b>. ObliOne then commits with the agent's task as the subject and pushes. Nothing is pushed unless you arm it (or turn on <b>Push automatically</b>).</li>
-          <li data-i18n="s14g.3"><b>Review changes</b> from the space menu, or accept the review offered when an agent finishes, to see files and lines. Then <b>Commit</b>, <b>Commit &amp; push</b>, or discard a file. The space menu's <b>Git</b> submenu also has Push, Pull and <b>Publish to GitHub…</b>.</li>
+          <li data-i18n="s14g.2">Arm <b>Push when done</b> on an agent: the ↑ button in the page bar (in a split, in its pane header), its right-click menu, or <kbd>Ctrl+Shift+K</kbd>. Choose <b>Once</b> or <b>Every time it finishes</b>. ObliOne then commits with the agent's task as the subject and pushes. Nothing is pushed unless you arm it (or turn on <b>Push automatically</b>).</li>
+          <li data-i18n="s14g.3">Open <b>Changes</b> (<kbd>Ctrl+Shift+G</kbd>), pick <b>Review changes</b> from the space menu, or accept the review offered when an agent finishes, to see files and lines. Then <b>Commit</b>, <b>Commit &amp; push</b>, or discard a file. The space menu's <b>Git</b> submenu also has Push, Pull and <b>Publish to GitHub…</b>.</li>
           <li data-i18n="s14g.4">Make a <b>workspace</b> (a git worktree on a new branch) from the space menu: agents in it never touch your main checkout. When it's good, open a pull request or <b>Merge into …</b>.</li>
           <li data-i18n="s14g.5">Want options? Turn on <b>Settings → Agents → Several agents at once</b>, then right-click a space → <b>Ask several agents…</b>: one prompt, two to four agents in terminals or chat panels, each in its own workspace if you tick it. <kbd>Ctrl+Enter</kbd> starts them side by side.</li>
           <li data-i18n="s14g.6"><b>Compare workspaces…</b> shows one lane per branch with its files and lines; <b>≠</b> marks a file changed in more than one. Click a file for its diff, then <b>Merge into …</b> the lane you like. If it clashes with your code, nothing is merged.</li>
@@ -990,7 +1000,7 @@
         </div>
         <span class="how pixel" data-i18n="l.how">How to</span>
         <ol class="steps">
-          <li data-i18n="s15b.1"><kbd>Ctrl+Shift+B</kbd> opens a browser pane; so does a click on a port in the sidebar or the server chip in a pane header. In the address bar, type an address, just a port like <code>5173</code>, a file path like <code>C:\site\index.html</code>, or words to search. <kbd>Esc</kbd> puts the current address back; pop-ups open in the same pane.</li>
+          <li data-i18n="s15b.1"><kbd>Ctrl+Shift+B</kbd> or the globe in the title bar opens a browser pane; so does a click on a port in the sidebar or the server chip in a pane header. In the address bar, type an address, just a port like <code>5173</code>, a file path like <code>C:\site\index.html</code>, or words to search. <kbd>Esc</kbd> puts the current address back; pop-ups open in the same pane.</li>
           <li data-i18n="s15b.2">When a page asks for the camera, microphone, location or the like, a bar appears under the address: <b>Allow</b> or <b>Don't allow</b> (remembered for that site), or <b>Not now</b>.</li>
           <li data-i18n="s15b.3">Links in ObliChat and in the reader open in ObliOne's browser; <kbd>Ctrl</kbd>+click opens your system browser instead.</li>
           <li data-i18n="s15b.4"><kbd>Ctrl+Shift+F</kbd> shows <b>Files</b>. Click a file to read it beside your terminal. Right-click for <b>Open with default app</b>, to copy its path, or to insert it into the terminal (quoted, so an odd file name never runs as a command). Anything that isn't a picture, PDF, text or recording asks first, and programs and scripts get a stronger warning. The filter searches expanded folders.</li>
@@ -1008,7 +1018,9 @@
         <div class="mock" aria-hidden="true">
           <div class="card term">
             <div class="l"><span class="c-dim">$</span> oblione browser open localhost:5173</div>
-            <div class="l"><span class="c-dim">$</span> oblione browser click "#checkout"</div>
+            <div class="l"><span class="c-dim">$</span> oblione browser click 3</div>
+            <div class="l"><span class="c-dim">$</span> oblione browser wait "Order placed"</div>
+            <div class="l"><span class="c-dim">$</span> oblione browser console</div>
             <div class="l"><span class="c-dim">$</span> oblione open src/total.ts</div>
             <div class="l"><span class="c-dim">$</span> oblione notify "Tests pass" "Rounding fixed"</div>
             <div class="l c-ok" data-i18n="m.tools.ok">✓ The page is open beside this pane</div>
@@ -1017,7 +1029,7 @@
         <span class="how pixel" data-i18n="l.how">How to</span>
         <ol class="steps">
           <li data-i18n="s16.1">Nothing to set up. omp gets the tools built in; Claude Code, Codex and other agents started in ObliChat get them as an MCP server; any terminal in ObliOne has the <code>oblione</code> command.</li>
-          <li data-i18n="s16.2">Browser: open a page, a local server or a file beside the agent, read its text and links, take a screenshot, click, type, run a script, go back or reload. An agent only uses the browser in its own tab.</li>
+          <li data-i18n="s16.2">Browser: open a page, a local server or a file beside the agent, take a screenshot, run a script, go back or reload. Reading a page numbers its controls and links, so the agent clicks or types by number, picks from a list or presses Enter. It can wait until some text or an element appears, and on pages from this computer (localhost and files) read the errors, warnings and failed requests. An agent only uses the browser in its own tab.</li>
           <li data-i18n="s16.3">Reader and notices: the agent opens a file in the reader for you, or sends a notice (a card at the corner of the screen when you're in another app).</li>
           <li data-i18n="s16.4">Project search: a ranked search of the project's code and a map of where functions, types and components are defined. ObliOne keeps a small index per project on your PC and brings it up to date before each search.</li>
           <li data-i18n="s16.5">ObliOne adds the <code>oblione</code>, <code>oblione-browser</code> and <code>video-studio</code> skills to the supported agents. Ask for a video to use <b>Video Studio</b>: approve the plan and a four-second preview before the full render, then review the checked MP4. It asks before downloading its tools.</li>
@@ -1042,7 +1054,7 @@
         </div>
         <span class="how pixel" data-i18n="l.how">How to</span>
         <ol class="steps">
-          <li data-i18n="s17.1">Click the coffee cup in the status bar, at the bottom right of the window.</li>
+          <li data-i18n="s17.1">Click the coffee cup at the right end of the title bar.</li>
           <li data-i18n="s17.2">Pick a mode: <b>Off</b> (Windows' own sleep settings), <b>Agents</b> (awake while any agent works), <b>Timed</b> (30 min to 4 h, <b>+30</b> adds more) or <b>Always</b> (until you turn it off, even after a restart).</li>
           <li data-i18n="s17.3">In Agents mode, <b>When done</b> sets how long to stay up after the last agent finishes: <b>Sleep</b> right away, or 5, 15 or 30 more minutes.</li>
           <li data-i18n="s17.4"><b>Keep the screen on</b> keeps the display lit too; <b>Only when plugged in</b> pauses on battery.</li>
@@ -1097,7 +1109,7 @@
         <p class="what" data-i18n="s18.what">Every preference in one place, saved automatically. Open it with <kbd>Ctrl+,</kbd> or from the bottom of the sidebar.</p>
         <div class="why"><span class="pixel" data-i18n="l.why">Why you'd use it</span><p data-i18n="s18.why">Make ObliOne look and behave the way you like, and know where each switch lives.</p></div>
         <div class="setgrid">
-          <div><b data-i18n="st.app">Appearance</b><span data-i18n="st.app.d">Theme, the lit pane edge and the interface font.</span></div>
+          <div><b data-i18n="st.app">Appearance</b><span data-i18n="st.app.d">Theme, the lit pane edge, motion and the interface font.</span></div>
           <div><b>Terminal</b><span data-i18n="st.term.d">Text size, line height, cursor and font for every terminal.</span></div>
           <div><b data-i18n="st.launch">Launchers</b><span data-i18n="st.launch.d">Your own commands in the + menu.</span></div>
           <div><b data-i18n="st.agents">Agents</b><span data-i18n="st.agents.d">Accounts and fallbacks, notices, the limit guard, images in omp, local models, ACP agents, several agents at once.</span></div>
@@ -1109,7 +1121,8 @@
         </div>
         <div class="mock" aria-hidden="true">
           <div class="themes">
-            <div class="sw oled card lit"><div class="pv"></div><b>OLED</b><small data-i18n="m.oled">True black, hairlines and light. Neon pink, violet and cyan.</small></div>
+            <div class="sw orbit card lit"><div class="pv"></div><b data-i18n="m.orbit.name">Orbit</b><small data-i18n="m.orbit">Deep space with a softly lit panel. Calm teal greys.</small></div>
+            <div class="sw oled card"><div class="pv"></div><b>OLED</b><small data-i18n="m.oled">True black, hairlines and light. Neon pink, violet and cyan.</small></div>
             <div class="sw pastel card"><div class="pv"></div><b>Pastel</b><small data-i18n="m.pastel">Warm graphite with peach, lavender and periwinkle. Softer contrast.</small></div>
             <div class="sw atlas card"><div class="pv"></div><b>Atlas</b><small data-i18n="m.atlas">Midnight blue, ice blue accents and crisp corners.</small></div>
             <div class="sw grove card"><div class="pv"></div><b data-i18n="m.grove.name">Grove</b><small data-i18n="m.grove">Forest green, soft mint and rounded panels.</small></div>
@@ -1122,9 +1135,10 @@
         <ol class="steps">
           <li data-i18n="s18.1"><b>Appearance</b>: hover over a palette to preview the workspace. Click to apply it to panels, chat, code and terminals. Customize the pane edge separately.</li>
           <li data-i18n="s18.2"><b>Terminal</b>: font (built-in or any installed one), size, line height, cursor shape and blink. Changes apply to open terminals right away.</li>
-          <li data-i18n="s18.3"><b>Agents → Notices</b>: news stays on one line in the status bar. <b>Tell me while I'm in another app</b> also shows a small card at the bottom right of the screen when an agent finishes, fails or waits on you. <b>Images in omp</b> lets omp make pictures when you ask for one.</li>
+          <li data-i18n="s18.3"><b>Agents → Notices</b>: the station bot brings the news as a card above the message box, where you can read the answer, review, push or allow a command. <b>Tell me while I'm in another app</b> also shows a small card at the bottom right of the screen when an agent finishes, fails or waits on you. <b>Images in omp</b> lets omp make pictures when you ask for one.</li>
           <li data-i18n="s18.4"><b>General → Language</b>: <b>System</b> follows Windows, or choose English or Türkçe. The window reloads to switch; your spaces, tabs and chats stay. <b>General → Updates</b> checks by itself or on <b>Check for updates</b>.</li>
           <li data-i18n="s18.5">Appearance and Terminal each have <b>Reset</b>. <b>General → Reset → Reset all</b> brings every setting back; launchers and spaces stay.</li>
+          <li data-i18n="s18.6"><b>Appearance → Motion</b>: <b>Animations</b>; <b>Station bot and star dust</b> (a pixel bot on the message box, dust drifting behind chats); and <b>Christmas snow</b>. With the last two on, it snows from mid-December to the first week of January, and the bot wears a hat.</li>
         </ol>
         <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s18.tip">Settings opens on the page you used last. The intro can be replayed from <b>General → Startup</b>.</p></div>
       </section>
@@ -1145,6 +1159,9 @@
             <tr><td><kbd>Ctrl+Shift+J</kbd></td><td data-i18n="k.wait">Jump to a waiting agent</td><td>03</td></tr>
             <tr><td><kbd>Ctrl+Shift+P</kbd></td><td data-i18n="k.jumpFull">Jump to anything, and search chat history</td><td>03</td></tr>
             <tr><td><kbd>Ctrl+Shift+S</kbd></td><td data-i18n="k.sidebar">Sidebar</td><td>04</td></tr>
+            <tr><td><kbd>Ctrl+Shift+L</kbd></td><td data-i18n="k.panel">Right panel</td><td>07</td></tr>
+            <tr><td><kbd>Ctrl+Shift+M</kbd></td><td data-i18n="k.panelFull">Right panel, full page</td><td>07</td></tr>
+            <tr><td><kbd>Ctrl+Shift+G</kbd></td><td data-i18n="k.changes">Changes</td><td>14</td></tr>
             <tr><td><kbd>Ctrl+Shift+F</kbd></td><td data-i18n="k.files">Files</td><td>15</td></tr>
             <tr><td><kbd>Ctrl+Shift+U</kbd></td><td data-i18n="k.usage">Token usage</td><td>11</td></tr>
             <tr><td><kbd>Ctrl+Shift+K</kbd></td><td data-i18n="k.push">Push when the focused agent finishes</td><td>14</td></tr>
@@ -1160,13 +1177,18 @@
             <tr class="sec"><td colspan="3" class="pixel" data-i18n="kt.side">In the sidebar</td></tr>
             <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd></td><td data-i18n="k.treeMove">Move between rows</td><td>04</td></tr>
             <tr><td><kbd>→</kbd> / <kbd>←</kbd></td><td data-i18n="k.treeOpen">Open or step in / close or step out</td><td>04</td></tr>
+            <tr><td><kbd>Ctrl+Enter</kbd> / <kbd>Ctrl+Shift+Enter</kbd></td><td data-i18n="k.beside">Open the session on the right / below</td><td>03</td></tr>
+            <tr><td><kbd>Ctrl+Backspace</kbd></td><td data-i18n="k.putBack">Put a split pane back on its own page</td><td>03</td></tr>
             <tr><td><kbd>F2</kbd> · <span data-i18n="kt.dblc">double-click</span></td><td data-i18n="k.rename">Rename topic</td><td>04</td></tr>
             <tr><td><kbd>Delete</kbd> · <span data-i18n="kt.mid">middle-click</span></td><td data-i18n="k.closeTopic">Close topic</td><td>04</td></tr>
             <tr class="sec"><td colspan="3" class="pixel" data-i18n="kt.else">Elsewhere</td></tr>
             <tr><td data-i18n="kt.dbl">Double-click a pane header</td><td data-i18n="k.zoom">Zoom the pane / restore the split</td><td>03</td></tr>
-            <tr><td data-i18n="kt.midTab">Middle-click a tab</td><td data-i18n="k.closeTab">Close the tab</td><td>03</td></tr>
+            <tr><td data-i18n="kt.midTab">Middle-click a sidebar row</td><td data-i18n="k.closeTab">Close the tab</td><td>03</td></tr>
             <tr><td><kbd>Ctrl</kbd> + <span data-i18n="kt.click">click a link</span></td><td data-i18n="k.sys">Open it in your system browser</td><td>15</td></tr>
             <tr><td><kbd>Ctrl+Enter</kbd></td><td data-i18n="k.several">Start “Ask several agents”</td><td>14</td></tr>
+            <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <span data-i18n="kt.sep">on a split separator</span></td><td data-i18n="k.sepResize">Resize the split</td><td>03</td></tr>
+            <tr><td><kbd>Home</kbd> <kbd>End</kbd> / <kbd>Enter</kbd> <span data-i18n="kt.sep">on a split separator</span></td><td data-i18n="k.sepLimits">Go to a limit / two equal halves</td><td>03</td></tr>
+            <tr><td><kbd>Esc</kbd> <span data-i18n="kt.drag">while dragging</span></td><td data-i18n="k.dragCancel">Cancel the drag</td><td>03</td></tr>
           </tbody>
         </table>
         <div class="tip"><span class="pixel"><i></i><span data-i18n="l.tip">Tip</span></span><p data-i18n="s19.tip">On macOS every <kbd>Ctrl</kbd> above is <kbd>⌘</kbd>, except <kbd>Ctrl+Tab</kbd>. <b>Settings → Keyboard</b> lists the app keys too.</p></div>
@@ -1201,7 +1223,7 @@
           <div class="term-c"><dt><span data-i18n="w.ctx">Context</span><small data-i18n="w.ctx.s">memory</small></dt><dd data-i18n="w.ctx.d">How much of the conversation the model can keep in mind at once. When it fills up, the agent sums up the older part to make room.</dd></div>
           <div class="term-c"><dt><span data-i18n="w.limit">Plan limit</span><small data-i18n="w.limit.s">session · weekly</small></dt><dd data-i18n="w.limit.d">How much your subscription lets you use in a stretch of time, like a few hours or a week. When it's used up, you wait for it to reset or switch to another model.</dd></div>
           <div class="term-c"><dt><span data-i18n="w.topic">Topic</span><small>ObliChat</small></dt><dd data-i18n="w.topic.d">A separate conversation inside one chat, with its own memory. Start one for each job so they don't mix.</dd></div>
-          <div class="term-c"><dt><span data-i18n="w.skill">Skill</span><small>/skill</small></dt><dd data-i18n="w.skill.d">A written recipe an agent can follow for a kind of job, like making a video. Pick one from the Skills chip.</dd></div>
+          <div class="term-c"><dt><span data-i18n="w.skill">Skill</span><small>/skill</small></dt><dd data-i18n="w.skill.d">A written recipe an agent can follow for a kind of job, like making a video. Type <b>/</b> in the message box to pick one.</dd></div>
           <div class="term-c"><dt><span>ACP · MCP</span><small data-i18n="w.proto.s">protocols</small></dt><dd data-i18n="w.proto.d">Two shared languages. ACP lets ObliChat talk to many different agents; MCP lets an agent use outside tools, like ObliOne's browser.</dd></div>
           <div class="term-c"><dt><span>Git</span><small data-i18n="w.git.s">history</small></dt><dd data-i18n="w.git.d">A save history for a project. Every change is recorded, so you can see what changed and undo it.</dd></div>
           <div class="term-c"><dt><span>Commit</span><small data-i18n="w.commit.s">snapshot</small></dt><dd data-i18n="w.commit.d">One saved step in that history: a snapshot of changes with a short note about what was done.</dd></div>
@@ -1343,11 +1365,14 @@ const TR = {
   "s2.tip": "Her başlatıcı <b>+</b>'nın başlattığı şey olabilir: + menüsünde <b>Varsayılan</b> üzerine sürükle ya da sağ tıkla → <b>+ için varsayılan yap</b>.",
 
   // 03
-  "s3.what": "Alan bir proje klasörüdür. İçinde sekmeler, sekmelerde de paneller olur; her panel bir terminal, ajan, sohbet, tarayıcı ya da dosyadır.",
+  "s3.what": "Alan bir proje klasörüdür. İçinde her sekme bir ya da birkaç panelden oluşan bir sayfadır; her panel bir terminal, ajan, sohbet, tarayıcı ya da dosyadır. Sayfayı kenar çubuğundan seçersin; başlık çubuğu bulunduğun sayfayı gösterir.",
   "s3.why": "Birkaç ajan aynı projede yan yana çalışabilir; istediğini o an baktığın şeyin yanına getirebilirsin.",
-  "s3.1": "Bir klasör açmak için <b>Alanlar</b>'ın yanındaki <b>+</b>'ya tıkla. Klasör kendi sohbetleri, terminalleri ve ajanlarıyla bir alan olur.",
+  "s3.1": "Kenar çubuğunun altındaki <b>Bir Klasörü Alan Olarak Aç</b> düğmesine bas. Klasör kendi sohbetleri, terminalleri ve ajanlarıyla bir alan olur.",
   "s3.2": "Odaktaki paneli <kbd>Ctrl+Shift+D</kbd> ile sağa, <kbd>Ctrl+Shift+E</kbd> ile aşağı böl. Bir paneli başlığından sürükleyerek başka bir panelle yer değiştir ya da yanına taşı. Paneli büyütmek için başlığına çift tıkla; bölmeyi geri getirmek için yine çift tıkla.",
-  "s3.3": "Başka bir sekmedeki ya da alandaki ajanı buraya mı istiyorsun? Kenar çubuğunda ona sağ tıkla → <b>Bu ekranın yanına getir</b>, ya da bir panel başlığına sağ tıkla → <b>Yanına bir panel getir</b>. Başka alandan gelen panel o alanın rengini ve adını taşır; işin bitince başlığına sağ tıkla → <b>… alanına geri gönder</b>.",
+  "s3.3": "Kenar çubuğundan bir oturumu ekrana sürükle: bir panelin kenarına bırakırsan o tarafı böler, ortasına bırakırsan orada açılır. <kbd>Esc</kbd> vazgeçer. Klavyeden, satırında <kbd>Ctrl+Enter</kbd> sağda, <kbd>Ctrl+Shift+Enter</kbd> altta açar; ya da sağ tıkla → <b>Yanında Aç</b>.",
+  "s3.5": "Başka bir sayfadaki ya da alandaki paneli getirmek için bir panel başlığına sağ tıkla → <b>Yanına bir panel getir</b>. Başka alandan gelen panel o alanın rengini ve adını taşır; işin bitince başlığına sağ tıkla → <b>… alanına geri gönder</b>.",
+  "s3.6": "Bölünmüş bir paneli yeniden kendi sayfasına almak için başlığını, kenar çubuğundaki satırını ya da yan düğmesini kenar çubuğuna sürükle. Ya da panel başlığındaki <b>Geri Koy</b>'a bas, sağ tıkla → <b>Geri Koy</b>, veya kenar çubuğu satırında <kbd>Ctrl+Backspace</kbd>.",
+  "s3.7": "İki panel arasındaki çizgi klavyeyle de çalışır: <kbd>Tab</kbd> ile üstüne gel, ok tuşlarıyla boyutlandır, <kbd>Home</kbd> ya da <kbd>End</kbd> ile sınıra git, <kbd>Enter</kbd> ile iki eşit yarıya böl.",
   "s3.4": "<kbd>Ctrl+Shift+P</kbd> ile <b>Her Şeye Atla</b>: alanlar, sekmeler, ajanlar, yeni sekmeler, odaktaki sohbetin becerileri ve eylemler. Üç harf ya da daha fazlasını yazınca kapalı konular dahil her ObliChat sohbetinde de arar; sonuçlar <b>Geçmiş</b> altında çıkar.",
   "m.jumpQ": "yuvarla",
   "m.g.agent": "Ajan",
@@ -1357,7 +1382,7 @@ const TR = {
   "m.h.skill": "fikirden MP4'e video yap",
   "m.h.hit": "Sen: toplam neden iki kez <b>yuvarla</b>nıyor?",
   "m.fixing": "toplamları düzeltiyor",
-  "s3.tip": "<kbd>Ctrl+Shift+J</kbd> seni bekleyen sonraki ajana doğrudan atlar. Bir sekmeyi kapatmak için orta tıkla; yeniden adlandırmak, başka alana taşımak ya da diğerlerini kapatmak için sağ tıkla. Bir alanı yeniden adlandırmak yalnızca ObliOne'daki adını değiştirir; diskteki klasör olduğu gibi kalır.",
+  "s3.tip": "<kbd>Ctrl+Shift+J</kbd> seni bekleyen sonraki ajana doğrudan atlar. Açık olanlar arasında kenar çubuğundan geçersin: bir satırı kapatmak için orta tıkla; yeniden adlandırmak, başka alana taşımak ya da diğerlerini kapatmak için başlık çubuğundaki ada sağ tıkla. Bir alanı yeniden adlandırmak yalnızca ObliOne'daki adını değiştirir; diskteki klasör olduğu gibi kalır.",
   "k.jump": "Her şeye atla",
   "k.split": "Sağa / aşağı böl",
   "k.close": "Paneli kapat",
@@ -1365,7 +1390,7 @@ const TR = {
   "k.wait": "Bekleyen bir ajana atla",
 
   // 04
-  "s4.what": "Projelerin ve her birinin altında sohbetleri, ajanları, terminalleri. İşine yer gerekince ince bir şeride daraltabilirsin.",
+  "s4.what": "Projelerin ve her birinin altında sohbetleri, ajanları, terminalleri. İşine yer gerekince gizleyebilirsin.",
   "s4.resize": "Sol panelin sağ kenarını sürükleyerek genişliği 180–420 px arasında ayarla. ObliOne bu genişliği hatırlar. Kenara çift tıklayarak 248 px'e dön.",
   "s4.why": "Kimin meşgul olduğunu, kimin bitirdiğini ve kimin seni beklediğini bir bakışta gör; tek tıkla ya da birkaç tuşla oraya git.",
   "m.jump": "Her yerde ara",
@@ -1381,12 +1406,12 @@ const TR = {
   "m.d.d": "Bitti", "m.d.d2": "iş tamam; neyin değiştiğini görmek için aç",
   "m.d.e": "Başarısız", "m.d.e2": "bir sorunla durdu",
   "m.d.i": "Boşta", "m.d.i2": "çalışan bir şey yok",
-  "s4.1": "Bir alanı göstermek için ona tıkla. Ajanları altında, ne üzerinde çalıştıkları ve ne zamandır çalıştıklarıyla durur; seni bekleyenler en üstte, soruları ikinci satırda. Bir ajana gitmek için tıkla.",
+  "s4.1": "Bir alanı göstermek için ona tıkla. Alanda açık olan her şey altında birer satır durur: neyle ilgili olduğu, ardından ne durumda olduğu ya da ne zamandır açık olduğu. Mesajın ya da sorunun tamamı için satırın üzerine gel, oraya gitmek için tıkla.",
   "s4.2": "Projeyi katlamak için satırının sonundaki oka tıkla. Sırasını değiştirmek için iki projenin arasına sürükle. Grup kurmak için onu başka bir projenin üzerinde gruplama önerisi çıkana kadar tut, bırak ve adını yaz. <b>Grubu Kaldır</b> projeleri silmez.",
-  "s4.3": "Yeni konu için sohbetin yanındaki <b>+</b> düğmesine tıkla. Varsayılan olarak iki konu görünür. Diğerleri için listeyi genişlet. ObliChat eski konuları <b>Geçmiş</b>’e taşımayı önerirse açık bırakabilir ya da taşıyıp sonra yeniden açabilirsin.",
+  "s4.3": "En üstteki <b>Yeni sohbet</b>, içinde olduğun sohbette yeni bir konu başlatır ya da yeni bir sohbet açar. Sohbetin diğer açık konuları satırının hemen altında durur; kapattıkların kenar çubuğunun altındaki saat düğmesinde, <b>Geçmiş</b>'te.",
   "s4.4": "Bir konuda: çift tıklama ya da <kbd>F2</kbd> yeniden adlandırır, <kbd>Delete</kbd> ya da orta tık onu Geçmiş'e kapatır. Hâlâ çalışan bir konu kapatılamaz.",
   "s4.5": "Klavyeyle kullan: <kbd>↑</kbd> <kbd>↓</kbd> satırlar arasında gezer, <kbd>→</kbd> bir alanı ya da katlanmış listeyi açar (ya da içine girer), <kbd>←</kbd> kapatır (ya da üst satıra çıkar), <kbd>Home</kbd> <kbd>End</kbd> uçlara atlar.",
-  "s4.tip": "<kbd>Ctrl+Shift+S</kbd> ile kenar çubuğunu daralt. Şeritte her projenin harfi ve açık sohbetleri kalır; içini görmek için üzerine gel. Alttaki <b>Süreçler</b>, çalışan programları ve portlarını listeler.",
+  "s4.tip": "Kenar çubuğunu <kbd>Ctrl+Shift+S</kbd> ile ya da en üstündeki düğmeyle gizle; sol üstteki düğme geri getirir. Alttaki <b>Süreçler</b>, çalışan programları ve portlarını listeler.",
   "k.tree": "Gez, aç, kapat",
   "k.rename": "Konuyu yeniden adlandır",
   "k.closeTopic": "Konuyu kapat",
@@ -1410,7 +1435,8 @@ const TR = {
   "s5.3": "Ajan çalışırken yazıp <kbd>Enter</kbd>'a basarak onu yönlendir: mesaj ajanı durdurmadan bir sonraki adımında ona ulaşır. <kbd>Esc</kbd> turu durdurur.",
   "s5.4": "Dosyalardan bahsetmek için <b>@</b>, komutlar için <b>/</b> yaz. Ajan henüz başlarken gönderdiğin mesaj bekler, hazır olunca kendiliğinden gider.",
   "s5.5": "Ataş düğmesiyle görsel ekle, <kbd>Ctrl+V</kbd> ile ekran görüntüsü yapıştır ya da dosyayı sürükleyip bırak. Uzun bir yapıştırma (1.200 karakter ya da 20 satır ve üstü) mesajının yanında bir Markdown kartı olur; okuyucuda okumak için tıkla.",
-  "s5.6": "Kutunun altındaki halka, ajanın hafızasının (bağlam) ne kadar dolduğunu ve kaç token kaldığını gösterir; dolunca ajan onu kendiliğinden toparlar. Planının penceresi %80 kullanılınca bir limit rozeti çıkar. <b>Push</b> konuyu mesaj yaparak her şeyi commit'ler ve push'lar.",
+  "s5.6": "Kutunun altındaki halka, ajanın hafızasının (bağlam) ne kadar dolduğunu ve kaç token kaldığını gösterir; dolunca ajan onu kendiliğinden toparlar, halkaya tıklayınca <b>Bağlam</b> görünümü açılır. Planının penceresi %80 kullanılınca bir limit rozeti çıkar. İşi GitHub'a göndermek için <b>bitince push</b>'u kur (sayfa çubuğundaki ok düğmesi ya da <kbd>Ctrl+Shift+K</kbd>) ya da <b>Değişiklikler</b> panelinde <b>Commit ve Push</b> kullan (14).",
+  "s5.8": "Bir ajan işini bitirdiğinde ya da seni beklediğinde, istasyon robotu mesaj kutusunun üstüne bir kart getirir. Sohbete oradan yanıt yazabilir, çalıştırmak istediği şeye izin verebilir ya da reddedebilir, değiştirdiklerini inceleyip push edebilirsin. Karttaki <b>+1</b>, bekleyen başka bildirim olduğunu gösterir; tıklayınca sıradaki gelir.",
   "s5.7": "Yazmak yerine konuş: ataşın yanındaki mikrofona ya da <kbd>Ctrl+Shift+Space</kbd>'e bas, konuş, sonra yeniden bas. Sözlerin imlecin olduğu yere yazılır; bakıp kendin gönderirsin. İlk seferde ObliOne konuşma modelini indirir (281 MB); sonrası internetsiz çalışır ve söylediklerin bilgisayarından çıkmaz. Dili ya da daha hassas modeli <b>Ayarlar → Genel → Dikte</b>'den seç.",
   "s5.tip": "Her yanıtın altında <b>Yanıtı Kopyala</b> vardır; yanında model, düşünme seviyesi, süre, token ve hız yazar. Kendi mesajının üzerine gelince onu kopyalayabilir ya da <b>Yazma Alanında Düzenle</b>'yi seçebilirsin; sağ tıklayınca <b>Bu Mesajdan Yeni Konu</b> çıkar.",
   "k.send": "Gönder",
@@ -1420,16 +1446,14 @@ const TR = {
   "k.paste": "Görsel yapıştır",
 
   // 06
-  "s6.what": "Tek bir çip, sohbeti hangi programın çalıştıracağını, hangi modeli kullanacağını ve ne kadar düşüneceğini seçer.",
+  "s6.what": "Bir çip sohbeti hangi programın çalıştıracağını ve hangi modeli kullanacağını seçer; yanındaki çip modelin ne kadar düşüneceğini ayarlar.",
   "s6.why": "Ödediğin planı kullan; küçük düzeltmelere hızlı, zor hatalara derin bir model seç; sohbetin ortasında baştan başlamadan değiştir.",
   "m.runsin": "Çalıştığı yer",
   "m.r1": "omp · hesapların",
   "m.r2": "Claude aboneliği",
   "m.r3": "Codex girişi",
   "m.r4": "ACP ajanı",
-  "m.effHint": "Titiz",
-  "m.effBack": "Orta seviyesine dön",
-  "s6.1": "Kutunun altındaki model çipine tıkla. Model daha uzun ya da kısa düşünebiliyorsa önce <b>Düşünme Seviyesi</b> kartı açılır: kaydırıcıyı sürükle, bir noktaya tıkla ya da ok tuşlarını kullan. <b>… seviyesine dön</b> ortadaki seviyeye döndürür.",
+  "s6.1": "Modeli seçmek için kutunun altındaki model çipine tıkla. Model daha uzun ya da kısa düşünebiliyorsa yanında efor çipi durur: basılı tutup yukarı aşağı sürükle, istediğin seviyede bırak. Çipin üstünde kaydırmak seviyeleri tek tek değiştirir. Tıklarsan seviyeler açık kalır: sürükle, bir seviyeye tıkla ya da <kbd>↑</kbd> <kbd>↓</kbd>, bir rakam tuşu ve <kbd>Enter</kbd> kullan.",
   "s6.2": "Seçiciyi açmak için model adına tıkla. Tüm ajanlarda arama yapabilir veya modelin yanındaki yıldıza tıklayarak onu kaydedebilirsin. Yalnızca kaydettiklerini görmek için <b>Favoriler</b>’i aç.",
   "s6.3": "Üstteki kartlardan ajanı seç: <b>ObliChat</b> omp’ye bağladığın hesapları, <b>Claude Code</b> Claude aboneliğini, <b>Codex</b> kendi oturumunu kullanır. Kurduğun ACP ajanları da burada görünür (bkz. 09).",
   "s6.4": "Aynı programın başka bir modelini seçmek onu yerinde değiştirir. Sohbetin ortasında başka bir program seçmek araya bir ayraç koyar; yeni program bir sonraki mesajınla birlikte şimdiye kadarki sohbeti alır. Her program her konuda kendi oturumunu tutar; geri döndüğünde kaldığı yerden devam eder.",
@@ -1448,9 +1472,12 @@ const TR = {
   "s7.1": "<b>Yeni Konu</b> (ya da <kbd>Ctrl+Shift+N</kbd>, ya da <code>/new</code>) aynı program ve modelle temiz bir hafıza başlatır. Sohbetin üstündeki başlık düğmesi hangi konuda olduğunu gösterir ve listeyi açar: konu değiştir, <b>Geçmiş</b>, <b>Konuyu Yeniden Adlandır…</b>, <b>Konuyu Kapat</b>. Diğer konular arka planda çalışmaya devam eder; biri bitince ya da seni bekleyince bir sayaç ve bildirim haber verir.",
   "s7.2": "Ajanın işi mesajların arasında adımlar olarak görünür: okumalar, düzenlemeler, komutlar, aramalar. Farkını ya da çıktısını görmek için bir adıma tıkla. Tur bitince dört ve daha fazla adım <b>1 dk 42 sn çalıştı · 9 adım · 3 dosya düzenlendi</b> gibi tek bir karta katlanır; açmak için tıkla.",
   "s7.3": "Sorular ve izinler kart olarak gelir. Bir soruyu tıklayarak ya da numara tuşuyla yanıtla; izin için <b>İzin Ver</b> (<kbd>Enter</kbd>), <b>Bu Oturum İçin İzin Ver</b> ya da <b>Reddet</b> (<kbd>Esc</kbd>).",
-  "s7.4": "Ajan bir plan yaptığında sağ panel onu ilerlemesiyle gösterir. Panel kapalıysa plan geniş sohbette solda bir sütun, dar sohbette kutunun üstünde bir şerit olur. Her adım bitince kaybolur.",
+  "s7.4": "Ajan bir plan yaptığında sağ panelin <b>Özet</b> sekmesi onu ilerlemesiyle gösterir. Panel kapalıysa plan geniş sohbette solda bir sütun, dar sohbette kutunun üstünde bir şerit olur. Her adım bitince kaybolur.",
   "s7.5": "omp yardımcı ajanlar başlattığında sağda <b>Alt Ajanlar</b> açılır: her biri ilerlemesi, token'ı ve maliyetiyle. Canlı dökümünü okumak, ona mesaj göndermek ya da durdurmak için birini aç.",
   "s7.6": "Sohbetin sekmesinde uygulaman bir tarayıcı panelinde de açıksa, ObliOne bir tur başlarken sayfayı yakalar, arayüz dosyalarını değiştiren bir turdan sonra yine yakalar. Ardından <b>Öncesi / sonrası</b> ikisini gösterir: aralarında <b>Kaydır</b> ya da onları <b>Yan yana</b> koy, sonra <b>Kodu incele</b>.",
+  "s7.9": "Sağ panelde (<kbd>Ctrl+Shift+L</kbd> ya da başlık çubuğunun sağ ucundaki düğme) <b>Özet</b>, <b>Değişiklikler</b>, <b>Dosyalar</b>, <b>Bağlam</b> ve <b>Kullanım</b>, varsa <b>Öncesi / sonrası</b> bulunur. <b>Özet</b>, bakılan ajanı, klasörün sayılarını, sıradaki adımı (commit ya da push gibi), planı, diğer ajanları ve çalışan sunucuları gösterir. Kenarından sürükleyip boyutlandır ya da <b>Tam sayfa</b> (<kbd>Ctrl+Shift+M</kbd>) ile tüm alanı ver.",
+  "s7.7": "Başlık çubuğundaki halka, sohbetin bağlam penceresinin ne kadar dolu olduğunu gösterir. Tıklayınca <b>Bağlam</b> sekmesi açılır: pencereyi neyin doldurduğu (sohbetten tahmin edilir), en ağır parçalar, ajan destekliyorsa <b>Şimdi sıkıştır</b> ve ham sohbeti açma (<b>Ham</b>) ya da <b>İndir</b> düğmeleri.",
+  "s7.8": "Başlık çubuğundaki fiş düğmesi, yani <b>Uzantılar</b>, ajanlarının bu bilgisayardaki MCP sunucularını, eklentilerini ve becerilerini arama kutusuyla listeler. Sohbetin sunduğu bir beceri ona komut olarak girer; diğerleri onu tanımlayan dosyayı açar. <b>Ajanla sunucu ekle</b>, sunucu kurmana yardım eden bir sohbet başlatır.",
   "s7.tip": "Konuyu değiştirdiğinde ObliChat “Bu yeni bir konuya benziyor. Temiz bir hafızayla başlatalım mı?” diye sorabilir. Kalmak için <b>Burada Kalsın</b>'ı seç. Ajanın ürettiği görseller <b>Görseli Kopyala</b>, <b>Farklı Kaydet…</b>, <b>Klasörde Göster</b> ve <b>Sonraki mesaja ekle</b> düğmeli kartlar olarak gelir.",
   "k.newTopic": "Yeni konu",
   "k.answer": "Bir soruyu yanıtla",
@@ -1531,8 +1558,8 @@ const TR = {
   "m.guard.d": "3g 2sa içinde sıfırlanır · Bu planı 2 ajan kullanıyor.",
   "m.guard.go": "Omp Ajanına Devret",
   "m.guard.open": "Kullanımı Aç",
-  "s11u.1": "Kenar çubuğunun altındaki karta göz at: son yedi günle birlikte bugünkü token'lar, ardından odaktaki ajan için <b>Bağlam</b> ve planının her penceresi (<b>Oturum</b>, <b>Haftalık</b>…): ne kadar kaldığı, eşit hızda nerede olacağını gösteren çizgi ve ne zaman sıfırlanacağı.",
-  "s11u.2": "Tam panel için karta tıkla ya da <kbd>Ctrl+Shift+U</kbd>'ya bas: bugün, 7 ya da 30 gün için <b>Genel Bakış</b>, <b>Modeller</b> ve <b>Ajanlar</b>. <b>Tam sayfa</b> üçünü yan yana gösterir.",
+  "s11u.1": "Kenar çubuğunun altındaki karta göz at: kullandığın planın en dar limiti, ne kadar kaldığı ve ne zaman sıfırlanacağı. Kenar çubuğu gizliyken bu bilgi başlık çubuğuna geçer. Tıklayınca bugünkü token'lar ve tüm pencereler açılır: odaktaki ajanın <b>Bağlam</b>'ı ve planı (<b>Oturum</b>, <b>Haftalık</b>…).",
+  "s11u.2": "Tam panel için oradaki <b>Ayrıntılar</b>'a ya da <kbd>Ctrl+Shift+U</kbd>'ya bas: bugün, 7 ya da 30 gün için <b>Genel Bakış</b>, <b>Modeller</b> ve <b>Ajanlar</b>. <b>Tam sayfa</b> üçünü yan yana gösterir.",
   "s11u.3": "<b>Ayarlar → Ajanlar → Limit Koruması</b>'nda <b>Plan Bitmeden Uyar</b>'ı açık tut, <b>Uyarı Eşiği</b>'ni (%10–40 kalınca) ayarla ve <b>Devredilecek Ajan</b>'ı seç.",
   "s11u.4": "Uyarı çıktığında <b>… Ajanına Devret</b>'e tıkla; iş bağlamıyla birlikte devam eder.",
   "s11u.tip": "Plan limitleri canlı olarak omp'nin hesap kontrollerinden ve Codex'ten gelir. Token sayıları bilgisayarındaki ajanların kendi günlüklerinden (son 30 gün) okunur; bunun için makinenden hiçbir şey dışarı çıkmaz. Her pencere, yeniden başlatsan bile, sıfırlanana kadar bir kez uyarır.",
@@ -1566,7 +1593,7 @@ const TR = {
   "m.name": "Ad",
   "m.cmd": "Komut",
   "m.runs": "bun 2 argümanla çalışır",
-  "s13t.1": "Sekme çubuğundaki <b>+</b>'nın üzerinde biraz bekle, menüsü açılsın; sonra <b>Sohbet</b>, <b>Terminaldeki ajanlar</b>, <b>Kabuklar</b> ya da <b>Araçlar</b>'dan birini seç. +'ya düz bir tık varsayılanı başlatır. <kbd>Ctrl+Shift+T</kbd> bir terminal, <kbd>Ctrl+Shift+O</kbd> omp açar (ya da kurmayı önerir).",
+  "s13t.1": "Başlık çubuğundaki <b>+</b>'nın üzerinde biraz bekle, menüsü açılsın; sonra <b>Sohbet</b>, <b>Terminaldeki ajanlar</b>, <b>Kabuklar</b> ya da <b>Araçlar</b>'dan birini seç. +'ya düz bir tık varsayılanı başlatır. <kbd>Ctrl+Shift+T</kbd> bir terminal, <kbd>Ctrl+Shift+O</kbd> omp açar (ya da kurmayı önerir).",
   "s13t.2": "Kurmadığın ajanlar “kurulu değil” diye işaretlenir; kurduğunda kullanılabilir olurlar.",
   "s13t.3": "<b>Ayarlar → Başlatıcılar</b>'da kendi komutunu ekle: bir ad ve bir komut. + menüsünde <b>Seninkiler</b> altında görünür.",
   "s13t.4": "İstediğini varsayılan yap: + menüsünde <b>Varsayılan</b> üzerine sürükle ya da sağ tıkla → <b>+ için varsayılan yap</b>. Artık +'ya tek tık onu başlatır.",
@@ -1594,6 +1621,16 @@ const TR = {
   "k.push": "Odaktaki ajan bitince push et",
   "k.dictate": "Dikteyi başlat, yeniden basınca bitir",
   "k.several": "“Birkaç Ajana Sor”u başlat",
+  "k.panel": "Sağ panel",
+  "k.panelFull": "Sağ panel, tam sayfa",
+  "k.changes": "Değişiklikler",
+  "k.beside": "Oturumu sağda / altta aç",
+  "k.putBack": "Bölünmüş paneli kendi sayfasına geri koy",
+  "kt.sep": "ayırıcının üstündeyken",
+  "k.sepResize": "Bölmeyi boyutlandır",
+  "k.sepLimits": "Sınıra git / iki eşit yarı",
+  "kt.drag": "sürüklerken",
+  "k.dragCancel": "Sürüklemekten vazgeç",
 
   // 15
   "s15b.what": "Yerleşik bir tarayıcı paneli, bir Dosyalar paneli ve kod, Markdown ve görseller için görüntüleyiciler.",
@@ -1637,7 +1674,7 @@ const TR = {
   "m.aw.sleep": "Uyu",
   "m.aw.screen": "Ekranı da açık tut",
   "m.aw.plug": "Yalnızca prizdeyken",
-  "s17.1": "Pencerenin sağ altında, durum çubuğundaki kahve fincanına tıkla.",
+  "s17.1": "Başlık çubuğunun sağ ucundaki kahve fincanına tıkla.",
   "s17.2": "Bir mod seç: <b>Kapalı</b> (Windows'un kendi uyku ayarları), <b>Ajanlar</b> (herhangi bir ajan çalışırken ayık), <b>Süreli</b> (30 dk ile 4 sa arası, <b>+30</b> süre ekler) ya da <b>Sürekli</b> (sen kapatana kadar, yeniden başlatmadan sonra bile).",
   "s17.3": "Ajanlar modunda <b>Bitince</b>, son ajan bittikten sonra ne kadar ayık kalınacağını ayarlar: hemen <b>Uyu</b>, ya da 5, 15 veya 30 dakika daha.",
   "s17.4": "<b>Ekranı da açık tut</b> ekranı da açık tutar; <b>Yalnızca prizdeyken</b> pilde duraklar.",
@@ -1655,7 +1692,7 @@ const TR = {
   // 18
   "s18.what": "Tüm tercihler tek yerde, otomatik kaydedilir. <kbd>Ctrl+,</kbd> ile ya da kenar çubuğunun altından aç.",
   "s18.why": "ObliOne'ın istediğin gibi görünmesini ve davranmasını sağla; hangi ayarın nerede olduğunu bil.",
-  "st.app": "Görünüm", "st.app.d": "Tema, ışıklı panel kenarı ve arayüz yazı tipi.",
+  "st.app": "Görünüm", "st.app.d": "Tema, ışıklı panel kenarı, hareket ve arayüz yazı tipi.",
   "st.term.d": "Tüm terminaller için metin boyutu, satır yüksekliği, imleç ve yazı tipi.",
   "st.launch": "Başlatıcılar", "st.launch.d": "+ menüsünde kendi komutların.",
   "st.agents": "Ajanlar", "st.agents.d": "Hesaplar ve yedekler, bildirimler, limit koruması, omp'de görseller, yerel modeller, ACP ajanları, aynı anda birkaç ajan.",
@@ -1670,15 +1707,18 @@ const TR = {
   "m.system": "Sistem",
   "m.notify": "Başka Uygulamadayken Haber Ver",
   "m.atlas": "Gece laciverti, buz mavisi vurgular ve keskin köşeler.",
+  "m.orbit.name": "Yörünge",
+  "m.orbit": "Derin uzay ve yumuşak ışıklı panel. Sakin, yeşile çalan griler.",
   "m.grove.name": "Koru",
   "m.grove": "Orman yeşili, nane tonları ve yuvarlak paneller.",
   "m.paper.name": "Kâğıt",
   "m.paper": "Krem zemin, koyu mürekkep ve kiremit tonları.",
   "s18.1": "<b>Görünüm</b>: Önizleme için imleci temanın üzerine getir. Panellere, sohbete, koda ve terminallere uygulamak için tıkla. Panel kenarını ayrıca özelleştirebilirsin.",
   "s18.2": "<b>Terminal</b>: yazı tipi (yerleşik ya da kurulu herhangi biri), boyut, satır yüksekliği, imleç şekli ve yanıp sönme. Değişiklikler açık terminallere hemen uygulanır.",
-  "s18.3": "<b>Ajanlar → Bildirimler</b>: haberler durum çubuğunda tek satırda kalır. <b>Başka Uygulamadayken Haber Ver</b> açıksa bir ajan bitirdiğinde, hata verdiğinde ya da seni beklediğinde ekranın sağ altında küçük bir kart da çıkar. <b>Omp'de Görseller</b>, istediğinde omp'nin görsel üretmesine izin verir.",
+  "s18.3": "<b>Ajanlar → Bildirimler</b>: haberi istasyon robotu mesaj kutusunun üstünde bir kart olarak getirir; cevabı oradan okur, inceler, push eder ya da bir komuta izin verirsin. <b>Başka Uygulamadayken Haber Ver</b> açıksa bir ajan bitirdiğinde, hata verdiğinde ya da seni beklediğinde ekranın sağ altında küçük bir kart da çıkar. <b>Omp'de Görseller</b>, istediğinde omp'nin görsel üretmesine izin verir.",
   "s18.4": "<b>Genel → Dil</b>: <b>Sistem</b> Windows'u izler, ya da English veya Türkçe'yi seç. Dil değişince pencere yeniden yüklenir; alanların, sekmelerin ve sohbetlerin kalır. <b>Genel → Güncellemeler</b> kendiliğinden ya da <b>Güncellemeleri Denetle</b> ile denetler.",
   "s18.5": "Görünüm ve Terminal sayfalarının her birinde <b>Sıfırla</b> var. <b>Genel → Sıfırla → Tümünü Sıfırla</b> tüm ayarları geri getirir; başlatıcılar ve alanlar kalır.",
+  "s18.6": "<b>Görünüm → Hareket</b>: <b>Animasyonlar</b>; <b>İstasyon botu ve yıldız tozu</b> (mesaj kutusunun üstünde piksel bir bot, sohbetlerin arkasında süzülen toz); ve <b>Yılbaşı karı</b>. Son ikisi açıkken aralık ortasından ocağın ilk haftasına kadar kar yağar, bot da şapka takar.",
   "s18.tip": "Ayarlar en son kullandığın sayfada açılır. Giriş animasyonunu <b>Genel → Açılış</b>'tan yeniden oynatabilirsin.",
   "k.settings": "Ayarlar",
 
@@ -1705,7 +1745,7 @@ const TR = {
   "kt.else": "Diğer",
   "kt.dbl": "Panel başlığına çift tıkla",
   "k.zoom": "Paneli büyüt / bölmeyi geri getir",
-  "kt.midTab": "Sekmeye orta tıkla",
+  "kt.midTab": "Kenar çubuğu satırına orta tıkla",
   "k.closeTab": "Sekmeyi kapat",
   "kt.click": "bağlantıya tıkla",
   "k.sys": "Sistem tarayıcında aç",
@@ -1757,7 +1797,7 @@ const TR = {
   "w.topic": "Konu",
   "w.topic.d": "Tek bir sohbetin içinde, kendi hafızası olan ayrı bir konuşma. Her iş için bir tane aç ki birbirine karışmasınlar.",
   "w.skill": "Beceri",
-  "w.skill.d": "Bir ajanın belli bir iş türü için izleyebileceği yazılı bir tarif, örneğin video yapmak. Beceriler çipinden seç.",
+  "w.skill.d": "Bir ajanın belli bir iş türü için izleyebileceği yazılı bir tarif, örneğin video yapmak. Seçmek için mesaj kutusuna <b>/</b> yaz.",
   "w.proto.s": "protokoller",
   "w.proto.d": "İki ortak dil. ACP, ObliChat'in birçok farklı ajanla konuşmasını; MCP, bir ajanın ObliOne'ın tarayıcısı gibi dış araçları kullanmasını sağlar.",
   "w.git.s": "geçmiş",
